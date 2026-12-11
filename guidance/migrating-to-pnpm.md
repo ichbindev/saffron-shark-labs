@@ -4,9 +4,9 @@
 
 ## Why it is a small job here
 
-The site has no workspaces, no postinstall scripts, no native dependencies, and eleven devDependencies with no runtime dependencies at all. The only consumers of the package manager are Netlify and CI, and both are one line each. `.npmrc` already carries `shamefully-hoist=true` — a pnpm-only setting someone added in anticipation, inert under npm.
+The site has no workspaces, no postinstall scripts, no native dependencies, and eleven devDependencies with no runtime dependencies at all. The only consumers of the package manager are Vercel and CI, and both are one line each. `.npmrc` already carries `shamefully-hoist=true` — a pnpm-only setting someone added in anticipation, inert under npm.
 
-The one thing that genuinely bites: **two lockfiles in the repo will break the Netlify build**, because Netlify picks its package manager by which lockfile it finds. `package-lock.json` has to be deleted in the same commit that adds `pnpm-lock.yaml`.
+The one thing that genuinely bites: **two lockfiles in the repo will break the Vercel build**, because Vercel picks its package manager by which lockfile it finds. `package-lock.json` has to be deleted in the same commit that adds `pnpm-lock.yaml`.
 
 ## Steps
 
@@ -20,7 +20,7 @@ The one thing that genuinely bites: **two lockfiles in the repo will break the N
    pnpm install
    ```
 
-2. **Pin the package manager** so CI, Netlify, and contributors all agree. In `package.json`:
+2. **Pin the package manager** so CI, Vercel, and contributors all agree. In `package.json`:
 
    ```json
    "packageManager": "pnpm@9.15.0"
@@ -42,15 +42,13 @@ The one thing that genuinely bites: **two lockfiles in the repo will break the N
    "check": "pnpm lint && pnpm typecheck && pnpm test"
    ```
 
-5. **Update `netlify.toml`:**
+5. **Update `vercel.json`:**
 
-   ```toml
-   [build]
-     publish = "dist/"
-     command = "pnpm build"
+   ```json
+   "buildCommand": "pnpm build"
    ```
 
-   Netlify detects `pnpm-lock.yaml` and installs with pnpm automatically. If it does not, set `NETLIFY_USE_PNPM = "true"` under `[build.environment]`.
+   Vercel detects `pnpm-lock.yaml` and installs with pnpm automatically. If it picks the wrong version, `packageManager` in `package.json` (step 2) is what it reads.
 
 6. **Update `.github/workflows/ci.yml`** — `pnpm/action-setup` must run _before_ `setup-node`, or the `cache: pnpm` line has no pnpm to find:
 
@@ -58,7 +56,7 @@ The one thing that genuinely bites: **two lockfiles in the repo will break the N
    - uses: pnpm/action-setup@v4
    - uses: actions/setup-node@v4
      with:
-       node-version: 20
+       node-version: 22
        cache: pnpm
    - run: pnpm install --frozen-lockfile
    ```
@@ -78,7 +76,7 @@ pnpm build
 pnpm test:build
 ```
 
-Then confirm the Netlify deploy preview builds green before merging — that is the only step this checklist cannot prove locally.
+Then confirm the Vercel preview deployment builds green before merging — that is the only step this checklist cannot prove locally.
 
 ## What to expect to go wrong
 

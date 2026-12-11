@@ -1,3 +1,6 @@
+# Validation only. Deploys come from Vercel's Git integration — a push to main
+# ships, a pull request gets a preview URL — so this workflow must never deploy,
+# or the site gets built twice.
 name: CI
 
 on:
