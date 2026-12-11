@@ -1,5 +1,5 @@
 # Saffron Shark Labs
 
-Static Astro 4 marketing site, deployed to Netlify. Built on the Odyssey theme.
+Static Astro 7 marketing site, deployed to Vercel. Built on the Odyssey theme.
 
 @AGENTS.md
