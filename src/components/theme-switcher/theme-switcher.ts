@@ -67,7 +67,10 @@ export class ThemeSwitcher extends HTMLElement {
 
 	connectedCallback() {
 		if (!this.shadowRoot) this.#render();
-		this.#setTheme(this.#preferredTheme());
+		// Syncing on load must not persist: writing the OS-derived fallback here
+		// would pin the visitor to whatever their system preference happened to be
+		// on their first visit, with no way back to following the system.
+		this.#setTheme(this.#preferredTheme(), { persist: false });
 	}
 
 	/** A stored choice wins; otherwise follow the operating system preference. */
@@ -111,10 +114,10 @@ export class ThemeSwitcher extends HTMLElement {
 		root.append(style, container);
 	}
 
-	#setTheme(theme: string) {
+	#setTheme(theme: string, { persist = true } = {}) {
 		document.firstElementChild?.setAttribute('data-theme', theme);
 		this.#setHeroImage(theme);
-		localStorage.setItem('theme', theme);
+		if (persist) localStorage.setItem('theme', theme);
 
 		for (const [name, button] of this.#buttons) {
 			const active = name === theme;

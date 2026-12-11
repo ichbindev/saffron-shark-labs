@@ -77,7 +77,15 @@ const { footerSocials, footerLists, copyrightName, background, color } =
 	.footer-grid__container {
 		padding: 10vh 0 1rem 0;
 		display: grid;
-		grid-template-columns: 2fr repeat(auto-fit, minmax(0, 1fr));
+		/*
+		 * The brand block gets the wide first track; every remaining child — one
+		 * per footer list, plus the theme switcher — gets an equal share. An
+		 * auto-repeat track list cannot sit beside a flexible track, so the extra
+		 * columns come from grid-auto-* instead of repeat(auto-fit, ...).
+		 */
+		grid-template-columns: 2fr;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
 	}
 	.footer-logo__link {
 		width: fit-content;
@@ -121,7 +129,8 @@ const { footerSocials, footerLists, copyrightName, background, color } =
 		}
 		.footer-grid__container {
 			padding: 5vh 0;
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-flow: row;
 			gap: 1rem;
 		}
 	}
@@ -129,6 +138,7 @@ const { footerSocials, footerLists, copyrightName, background, color } =
 		.footer-grid__container {
 			padding: 5vh 0;
 			grid-template-columns: 1fr;
+			grid-auto-flow: row;
 			gap: 1rem;
 		}
 		.footer-copyright__container {

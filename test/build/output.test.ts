@@ -149,7 +149,7 @@ describe.each(eachPage)('%s', page => {
 
 describe('site output', () => {
 	// @astrojs/sitemap v3 emits an index plus numbered files, where v0.1 emitted a
-	// single sitemap.xml. netlify.toml redirects the old URL to the new index.
+	// single sitemap.xml. vercel.json redirects the old URL to the new index.
 	it('emits a sitemap index pointing at a sitemap that lists the public pages', () => {
 		const index = readFileSync(join(DIST, 'sitemap-index.xml'), 'utf8');
 		expect(index).toContain('https://saffronsharklabs.com/sitemap-0.xml');
@@ -248,11 +248,20 @@ describe('site output', () => {
 		).not.toBeNull();
 	});
 
+	// The @font-face rules are bundled into dist/_astro/*.css, not inlined into
+	// the HTML — reading index.html here matched nothing and asserted nothing.
 	it('references only font files that exist', () => {
-		const css = readFileSync(join(DIST, 'index.html'), 'utf8');
-		const fonts = [...css.matchAll(/\/assets\/fonts\/([\w.-]+\.woff2?)/g)].map(
-			m => m[1],
+		const stylesheets = readdirSync(join(DIST, '_astro'), { recursive: true })
+			.map(String)
+			.filter(file => file.endsWith('.css'))
+			.map(file => readFileSync(join(DIST, '_astro', file), 'utf8'));
+		expect(stylesheets.length).toBeGreaterThan(0);
+
+		const fonts = stylesheets.flatMap(css =>
+			[...css.matchAll(/\/assets\/fonts\/([\w.-]+\.woff2?)/g)].map(m => m[1]),
 		);
+		expect(fonts.length).toBeGreaterThan(0);
+
 		for (const font of new Set(fonts)) {
 			expect(existsSync(join(DIST, 'assets/fonts', font)), font).toBe(true);
 		}
