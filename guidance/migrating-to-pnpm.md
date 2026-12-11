@@ -54,19 +54,45 @@ build**, because Vercel picks its package manager by which lockfile it finds.
 7. **Deleted `.npmrc`.** Its only line was `shamefully-hoist=true`, a pnpm-only
    setting added in anticipation and inert under npm. It flattens `node_modules`
    and defeats most of what pnpm's strict layout buys you, so the install was
-   tried without it first — and nothing failed to resolve. No phantom
-   dependencies surfaced; `astro check` found its types.
+   tried without it first. One phantom dependency surfaced — see below — and the
+   fix was to declare it, not to put the hoisting back.
 
-8. **Swapped `package-lock.json` for `pnpm-lock.yaml` in `.prettierignore`.**
+8. **Added `sharp` as a direct devDependency** at the version already in the
+   lockfile (0.35.4), so nothing moved.
+
+9. **Swapped `package-lock.json` for `pnpm-lock.yaml` in `.prettierignore`.**
    Prettier formats `.yaml` and will happily reformat a generated lockfile that
    pnpm then rewrites on the next install.
 
-9. **Updated the docs** that named npm: `AGENTS.md` (Tech Stack, Commands,
-   Things to Avoid — the "do not install with pnpm" bullet now reads the other
-   way round), `conventions/site-config-and-assets.md` (Build and deploy) and
-   `conventions/testing.md` (the command column).
+10. **Updated the docs** that named npm: `AGENTS.md` (Tech Stack, Commands,
+    Things to Avoid — the "do not install with pnpm" bullet now reads the other
+    way round), `conventions/site-config-and-assets.md` (Build and deploy) and
+    `conventions/testing.md` (the command column).
 
-## The one surprise: `pnpm-workspace.yaml`
+## The phantom dependency: `sharp`
+
+`astro:assets` optimizes the four content images at build time through `sharp`,
+which the repo never declared — it is an optional dependency of `astro`, and
+npm's flat tree hoisted it to the top-level `node_modules` where Astro's image
+service could resolve it. Under pnpm's strict layout it is not visible from the
+project root, and the build fails every image with
+`MissingSharp: Could not find Sharp`, then exits 1.
+
+The fix is `sharp` as a direct devDependency, pinned to the 0.35.4 the lockfile
+already resolved. Astro's own error message asks for exactly this. Reaching for
+`shamefully-hoist=true` instead would have hidden it again.
+
+**This one got through local verification, and the reason is worth knowing.**
+The migration was done in a git worktree under `.claude/worktrees/` _inside_ the
+main checkout, whose `node_modules` was still the old flat npm one. Node resolves
+`node_modules` by walking up parent directories, so the build in the worktree
+found the parent's hoisted `sharp` and optimized the images happily. CI, with
+nothing above the checkout, failed. If you are verifying an install-layout change
+from a worktree nested inside the repo, build a clean copy somewhere outside the
+tree — `git ls-files | tar` into a temp directory, install, build — or you are
+testing the parent's `node_modules`.
+
+## The other surprise: `pnpm-workspace.yaml`
 
 pnpm refuses to run a dependency's install scripts unless it is listed, and
 exits with `ERR_PNPM_IGNORED_BUILDS` rather than skipping them quietly. Two
