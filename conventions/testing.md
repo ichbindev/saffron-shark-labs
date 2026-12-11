@@ -6,13 +6,13 @@ The config must stay `.mts`. Vitest loads a `.ts` config through esbuild's CJS p
 
 ## The three suites
 
-| Path               | What it covers                            | Command              |
-| ------------------ | ----------------------------------------- | -------------------- |
-| `test/unit/`       | Plain functions and config modules        | `npm test`           |
-| `test/components/` | `.astro` components rendered in isolation | `npm test`           |
-| `test/build/`      | The real built site in `dist/`            | `npm run test:build` |
+| Path               | What it covers                            | Command           |
+| ------------------ | ----------------------------------------- | ----------------- |
+| `test/unit/`       | Plain functions and config modules        | `pnpm test`       |
+| `test/components/` | `.astro` components rendered in isolation | `pnpm test`       |
+| `test/build/`      | The real built site in `dist/`            | `pnpm test:build` |
 
-`npm test` runs the first two and needs no build, so it stays fast. `test/build` reads `dist/` and therefore requires `npm run build` first — which is why CI orders it after the build step and why it is not part of `npm test`.
+`pnpm test` runs the first two and needs no build, so it stays fast. `test/build` reads `dist/` and therefore requires `pnpm build` first — which is why CI orders it after the build step and why it is not part of `pnpm test`.
 
 ## Component tests
 
