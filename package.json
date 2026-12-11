@@ -7,6 +7,7 @@
 		"type": "git",
 		"url": "git@github.com:ichbindev/saffron-shark-labs.git"
 	},
+	"packageManager": "pnpm@12.29.0",
 	"engines": {
 		"node": ">=22.12.0"
 	},
@@ -21,7 +22,7 @@
 		"test": "vitest run test/unit test/components",
 		"test:watch": "vitest test/unit test/components",
 		"test:build": "vitest run test/build",
-		"check": "npm run lint && npm run typecheck && npm run test",
+		"check": "pnpm lint && pnpm typecheck && pnpm test",
 		"prepare": "simple-git-hooks"
 	},
 	"devDependencies": {
@@ -36,11 +37,12 @@
 		"prettier": "^3.9.6",
 		"prettier-plugin-astro": "^0.14.1",
 		"pretty-quick": "^4.2.2",
+		"sharp": "^0.35.4",
 		"simple-git-hooks": "^2.14.0",
 		"typescript": "^5.9.3",
 		"vitest": "^4.1.11"
 	},
 	"simple-git-hooks": {
-		"pre-commit": "npx pretty-quick --staged"
+		"pre-commit": "pnpm dlx pretty-quick --staged"
 	}
 }

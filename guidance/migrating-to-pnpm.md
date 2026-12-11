@@ -1,16 +1,28 @@
 # Migrating from npm to pnpm
 
-**Status: not done.** This is the plan, not a record. The repo uses npm today.
+**Status: done.** This is a record of the migration, not a plan. The repo uses
+pnpm today: `pnpm-lock.yaml` is the committed lockfile, `packageManager` in
+`package.json` pins the version, and `package-lock.json` is gone.
 
-## Why it is a small job here
+Kept because the reasoning behind a few of the odder files — `pnpm-workspace.yaml`
+in a repo with no workspaces, the ordering inside `ci.yml` — is not obvious from
+the files themselves, and because the "what went wrong" notes below are the part
+worth having if the repo ever changes package manager again.
 
-The site has no workspaces, no postinstall scripts, no native dependencies, and eleven devDependencies with no runtime dependencies at all. The only consumers of the package manager are Vercel and CI, and both are one line each. `.npmrc` already carries `shamefully-hoist=true` — a pnpm-only setting someone added in anticipation, inert under npm.
+## Why it was a small job here
 
-The one thing that genuinely bites: **two lockfiles in the repo will break the Vercel build**, because Vercel picks its package manager by which lockfile it finds. `package-lock.json` has to be deleted in the same commit that adds `pnpm-lock.yaml`.
+The site has no workspaces, no runtime dependencies, and fourteen
+devDependencies. The only consumers of the package manager are Vercel and CI,
+and both are one line each.
 
-## Steps
+The one thing that genuinely bites: **two lockfiles in the repo break the Vercel
+build**, because Vercel picks its package manager by which lockfile it finds.
+`package-lock.json` was deleted in the same commit that added `pnpm-lock.yaml`.
 
-1. **Generate the lockfile from the existing one**, so resolved versions do not move:
+## What was done
+
+1. **Generated the lockfile from the existing one**, so resolved versions did not
+   move:
 
    ```bash
    corepack enable
@@ -20,54 +32,87 @@ The one thing that genuinely bites: **two lockfiles in the repo will break the V
    pnpm install
    ```
 
-2. **Pin the package manager** so CI, Vercel, and contributors all agree. In `package.json`:
+2. **Pinned the package manager** so CI, Vercel, and contributors all agree —
+   `"packageManager": "pnpm@12.29.0"` in `package.json`, the version
+   `corepack enable` installed. Vercel reads this field if its lockfile
+   detection picks the wrong pnpm version.
 
-   ```json
-   "packageManager": "pnpm@9.15.0"
-   ```
+3. **Changed the pre-commit hook command** off `npx`, which is npm's runner, to
+   `pnpm dlx pretty-quick --staged`, then re-ran `pnpm exec simple-git-hooks` to
+   rewrite `.git/hooks/pre-commit`.
 
-   Use whatever `pnpm --version` reports after `corepack enable`.
+4. **Changed the `check` script** to `pnpm lint && pnpm typecheck && pnpm test`;
+   it shelled out to `npm run` before.
 
-3. **Update the pre-commit hook command** in `package.json` — `npx` is npm's runner:
+5. **`vercel.json`:** `"buildCommand": "pnpm build"`.
 
-   ```json
-   "simple-git-hooks": { "pre-commit": "pnpm dlx pretty-quick --staged" }
-   ```
+6. **`.github/workflows/ci.yml`:** added `pnpm/action-setup@v4` _before_
+   `setup-node`, or the `cache: pnpm` line has no pnpm to find. `npm ci` became
+   `pnpm install --frozen-lockfile` and each `npm run <x>` step became
+   `pnpm <x>`. Still validation-only — Vercel's Git integration deploys.
 
-   Then re-run `pnpm exec simple-git-hooks` to rewrite `.git/hooks/pre-commit`.
+7. **Deleted `.npmrc`.** Its only line was `shamefully-hoist=true`, a pnpm-only
+   setting added in anticipation and inert under npm. It flattens `node_modules`
+   and defeats most of what pnpm's strict layout buys you, so the install was
+   tried without it first. One phantom dependency surfaced — see below — and the
+   fix was to declare it, not to put the hoisting back.
 
-4. **Update the `check` script**, which shells out to npm today:
+8. **Added `sharp` as a direct devDependency** at the version already in the
+   lockfile (0.35.4), so nothing moved.
 
-   ```json
-   "check": "pnpm lint && pnpm typecheck && pnpm test"
-   ```
+9. **Swapped `package-lock.json` for `pnpm-lock.yaml` in `.prettierignore`.**
+   Prettier formats `.yaml` and will happily reformat a generated lockfile that
+   pnpm then rewrites on the next install.
 
-5. **Update `vercel.json`:**
+10. **Updated the docs** that named npm: `AGENTS.md` (Tech Stack, Commands,
+    Things to Avoid — the "do not install with pnpm" bullet now reads the other
+    way round), `conventions/site-config-and-assets.md` (Build and deploy) and
+    `conventions/testing.md` (the command column).
 
-   ```json
-   "buildCommand": "pnpm build"
-   ```
+## The phantom dependency: `sharp`
 
-   Vercel detects `pnpm-lock.yaml` and installs with pnpm automatically. If it picks the wrong version, `packageManager` in `package.json` (step 2) is what it reads.
+`astro:assets` optimizes the four content images at build time through `sharp`,
+which the repo never declared — it is an optional dependency of `astro`, and
+npm's flat tree hoisted it to the top-level `node_modules` where Astro's image
+service could resolve it. Under pnpm's strict layout it is not visible from the
+project root, and the build fails every image with
+`MissingSharp: Could not find Sharp`, then exits 1.
 
-6. **Update `.github/workflows/ci.yml`** — `pnpm/action-setup` must run _before_ `setup-node`, or the `cache: pnpm` line has no pnpm to find:
+The fix is `sharp` as a direct devDependency, pinned to the 0.35.4 the lockfile
+already resolved. Astro's own error message asks for exactly this. Reaching for
+`shamefully-hoist=true` instead would have hidden it again.
 
-   ```yaml
-   - uses: pnpm/action-setup@v4
-   - uses: actions/setup-node@v4
-     with:
-       node-version: 22
-       cache: pnpm
-   - run: pnpm install --frozen-lockfile
-   ```
+**This one got through local verification, and the reason is worth knowing.**
+The migration was done in a git worktree under `.claude/worktrees/` _inside_ the
+main checkout, whose `node_modules` was still the old flat npm one. Node resolves
+`node_modules` by walking up parent directories, so the build in the worktree
+found the parent's hoisted `sharp` and optimized the images happily. CI, with
+nothing above the checkout, failed. If you are verifying an install-layout change
+from a worktree nested inside the repo, build a clean copy somewhere outside the
+tree — `git ls-files | tar` into a temp directory, install, build — or you are
+testing the parent's `node_modules`.
 
-   and change each `npm run <x>` step to `pnpm <x>`.
+## The other surprise: `pnpm-workspace.yaml`
 
-7. **Revisit `.npmrc`.** `shamefully-hoist=true` flattens `node_modules` and defeats most of what pnpm's strict layout buys you. Try the install without it first; keep it only if something actually fails to resolve.
+pnpm refuses to run a dependency's install scripts unless it is listed, and
+exits with `ERR_PNPM_IGNORED_BUILDS` rather than skipping them quietly. Two
+packages here have postinstall scripts that also ran under npm: `esbuild`
+fetches its platform binary and `simple-git-hooks` writes
+`.git/hooks/pre-commit`. Both are allowed in `pnpm-workspace.yaml`:
 
-8. **Update the docs** that name npm: `AGENTS.md` (Tech Stack, Commands, Things to Avoid) and `conventions/site-config-and-assets.md` (Build and deploy).
+```yaml
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true
+```
 
-## Verify before merging
+That file is **not** a workspace manifest — this repo has no workspaces. From
+pnpm 10 onward it is simply where pnpm reads settings from; the `pnpm` field in
+`package.json` is no longer read, and pnpm warns if you put the setting there.
+The key is `allowBuilds` on pnpm 12; older majors spell it
+`onlyBuiltDependencies` as a list.
+
+## Verifying a change to the toolchain
 
 ```bash
 pnpm install --frozen-lockfile
@@ -76,9 +121,6 @@ pnpm build
 pnpm test:build
 ```
 
-Then confirm the Vercel preview deployment builds green before merging — that is the only step this checklist cannot prove locally.
-
-## What to expect to go wrong
-
-- **A phantom dependency surfaces.** Something imports a package it never declared and got away with it under npm's flat tree. The fix is to add the real dependency, not to reach for hoisting.
-- **`astro check` cannot find its types.** `@astrojs/check` and `typescript` are already direct devDependencies, so this should not happen; if it does, it is the strict layout doing its job.
+`test:build` reads `dist/`, so it has to come after the build. The Vercel
+preview deployment is the only check this list cannot do locally — confirm it
+builds green before merging anything that touches install or build config.
