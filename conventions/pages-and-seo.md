@@ -62,4 +62,4 @@ Adding a page does not add it to the nav. Update `src/config/nav.js` for the hea
 
 ## 404
 
-`src/pages/404.astro` renders through `Page.astro` and is served by Netlify for unmatched paths. It keeps the site's voice ("Go Fish 🎣") and offers a route home. Preserve both if you touch it.
+`src/pages/404.astro` renders through `Page.astro` and is served by Vercel for unmatched paths. It keeps the site's voice ("Go Fish 🎣") and offers a route home. Preserve both if you touch it.
