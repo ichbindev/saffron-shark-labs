@@ -1,0 +1,10 @@
+# Not a workspace. This is where pnpm 10+ reads its settings from — the `pnpm`
+# field in package.json is no longer read.
+#
+# pnpm blocks dependency postinstall scripts unless they are listed here. Both
+# of these ran under npm, so allowing them keeps install behaviour identical
+# rather than silently skipping them: esbuild fetches its platform binary, and
+# simple-git-hooks writes .git/hooks/pre-commit.
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true

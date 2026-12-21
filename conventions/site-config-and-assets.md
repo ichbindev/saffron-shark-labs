@@ -47,7 +47,7 @@ Only the `ic` and `mdi` icon sets are installed. Using a name from another set m
 
 The Lit theme switcher imports its own SVG strings from `src/components/theme-switcher/icons.ts`, because a custom element's shadow DOM cannot use the Astro component. That file is the only place a hand-pasted SVG belongs. (`src/icons/icons.js` held four more, imported by nothing, and was deleted.)
 
-Pass icon dimensions as numbers (`width={24}`), not strings (`width="24px"`) — `astro-icon` types them as numbers, and `npm run typecheck` fails on the string form.
+Pass icon dimensions as numbers (`width={24}`), not strings (`width="24px"`) — `astro-icon` types them as numbers, and `pnpm typecheck` fails on the string form.
 
 ## Images: `src/assets/`, not `public/`
 
@@ -85,11 +85,13 @@ Served verbatim at the site root and **never processed**. Only three kinds of fi
 
 ## Build and deploy
 
-**Production is served by Vercel** — `curl -I https://saffronsharklabs.com` answers `server: Vercel`. `vercel.json` is the only deploy config in the repo, and it is the one that takes effect: **a redirect or header has to go there to reach production.** It declares `framework`, `buildCommand` and `outputDirectory` explicitly rather than leaning on Vercel's auto-detection, so the build is the same one CI runs.
+**Production is served by Vercel** — `curl -I https://saffronsharklabs.com` answers `server: Vercel`. `vercel.json` is the only deploy config in the repo, and it is the one that takes effect: **a redirect or header has to go there to reach production.** It declares `framework`, `buildCommand` (`pnpm build`) and `outputDirectory` explicitly rather than leaning on Vercel's auto-detection, so the build is the same one CI runs.
 
 Deploys come from Vercel's Git integration, not from GitHub Actions — a push to `main` ships, a pull request gets a preview URL. `.github/workflows/ci.yml` only validates (lint, typecheck, tests, build, build-output tests); it never deploys, and it should stay that way or the site gets built twice.
 
 `@astrojs/sitemap` v3 emits `dist/sitemap-index.xml` and `dist/sitemap-0.xml` from `site` in `astro.config.mjs`, where the v0.1 this repo used before emitted a single `sitemap.xml`. `vercel.json` redirects the old URL to the new index so anything already pointing at it keeps working — Search Console submissions, crawler caches. **If you resubmit the sitemap to Search Console, submit `/sitemap-index.xml`.**
+
+Dependencies are installed with pnpm: `pnpm-lock.yaml` is the committed lockfile and the only one in the repo — Vercel picks its package manager by which lockfile it finds, so a second one breaks the build — and `packageManager` in `package.json` pins the pnpm version Vercel and CI use. `pnpm-workspace.yaml` is not a workspace manifest; it is where pnpm 10+ reads settings from, and it lists the two dependencies allowed to run postinstall scripts.
 
 Node is pinned to >=22.12 in `engines` (Astro 7's minimum) — Vercel reads that field to pick its Node version. `.nvmrc` pins the same major locally, and CI runs Node 22.
 
