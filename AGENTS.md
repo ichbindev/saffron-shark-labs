@@ -15,7 +15,7 @@ Because the site is small and static, the bar for changes is different from an a
 - **Styling:** Plain CSS — global stylesheets in `src/styles/` plus Astro scoped `<style>` blocks. No Tailwind, no CSS framework, no preprocessor.
 - **Icons:** `astro-icon` with the `@iconify-json/ic` and `@iconify-json/mdi` sets
 - **Images:** `astro:assets` — content images live in `src/assets/` and are re-encoded to webp at build time. `sharp` is a direct devDependency: it does the encoding, and under pnpm it has to be declared rather than inherited from `astro`.
-- **Content:** `@astrojs/mdx` is installed but no MDX content exists today
+- **Content:** none — no content collections, no Markdown routes; every page is hand-written `.astro`. `@astrojs/mdx` was removed as unused, so adding a blog means adding it back.
 - **Package Manager:** pnpm, pinned by `packageManager` in `package.json` (`pnpm-lock.yaml` is the committed lockfile; Vercel runs `pnpm build`)
 
 ## Commands
