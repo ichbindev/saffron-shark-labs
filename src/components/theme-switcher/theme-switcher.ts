@@ -64,6 +64,14 @@ const styles = `
  */
 export class ThemeSwitcher extends HTMLElement {
 	#buttons = new Map<string, HTMLButtonElement>();
+	#darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+	// Until the visitor picks a theme, keep matching the OS if it changes while
+	// the page is open (an automatic light/dark schedule, say).
+	#onSystemChange = () => {
+		if (localStorage.getItem('theme') === null) {
+			this.#setTheme(this.#preferredTheme(), { persist: false });
+		}
+	};
 
 	connectedCallback() {
 		if (!this.shadowRoot) this.#render();
@@ -71,6 +79,11 @@ export class ThemeSwitcher extends HTMLElement {
 		// would pin the visitor to whatever their system preference happened to be
 		// on their first visit, with no way back to following the system.
 		this.#setTheme(this.#preferredTheme(), { persist: false });
+		this.#darkQuery?.addEventListener('change', this.#onSystemChange);
+	}
+
+	disconnectedCallback() {
+		this.#darkQuery?.removeEventListener('change', this.#onSystemChange);
 	}
 
 	/** A stored choice wins; otherwise follow the operating system preference. */
@@ -78,9 +91,7 @@ export class ThemeSwitcher extends HTMLElement {
 		const storedTheme = localStorage.getItem('theme');
 		if (storedTheme !== null) return storedTheme;
 
-		return window.matchMedia?.('(prefers-color-scheme: dark)').matches
-			? 'dark'
-			: 'default';
+		return this.#darkQuery?.matches ? 'dark' : 'default';
 	}
 
 	#render() {
