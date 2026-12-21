@@ -38,8 +38,10 @@ build**, because Vercel picks its package manager by which lockfile it finds.
    detection picks the wrong pnpm version.
 
 3. **Changed the pre-commit hook command** off `npx`, which is npm's runner, to
-   `pnpm dlx pretty-quick --staged`, then re-ran `pnpm exec simple-git-hooks` to
-   rewrite `.git/hooks/pre-commit`.
+   `pnpm exec pretty-quick --staged`, then re-ran `pnpm exec simple-git-hooks` to
+   rewrite `.git/hooks/pre-commit`. It is `exec` and not `dlx` on purpose: `dlx`
+   ignores the installed copy and fetches the latest `pretty-quick` and Prettier,
+   so the hook could format differently from the locked Prettier `pnpm lint` runs.
 
 4. **Changed the `check` script** to `pnpm lint && pnpm typecheck && pnpm test`;
    it shelled out to `npm run` before.

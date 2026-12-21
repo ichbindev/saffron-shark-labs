@@ -42,6 +42,6 @@
 		"vitest": "^4.1.11"
 	},
 	"simple-git-hooks": {
-		"pre-commit": "pnpm dlx pretty-quick --staged"
+		"pre-commit": "pnpm exec pretty-quick --staged"
 	}
 }
