@@ -20,7 +20,18 @@ const image = new URL(Astro.props.image || './social.png', Astro.site);
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Browser chrome colour; matches --theme-bg in each palette in theme.css -->
+<meta
+	name="theme-color"
+	content="#f4e8c5"
+	media="(prefers-color-scheme: light)"
+/>
+<meta
+	name="theme-color"
+	content="#0b1f2e"
+	media="(prefers-color-scheme: dark)"
+/>
 <link rel="icon" type="image/png" href="/favicon.png" />
 <!-- Primary Meta Tags -->
 <title>{title}</title>
