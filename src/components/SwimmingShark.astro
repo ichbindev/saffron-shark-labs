@@ -1,0 +1,242 @@
+---
+/*
+ * The brand shark as an inline SVG that swims: the tail wags, the fins flap,
+ * it blinks, and it patrols back and forth, turning at each end. CSS only, no
+ * JavaScript. Purely decorative, so it is hidden from assistive tech, and
+ * reset.css stops every animation for visitors who prefer reduced motion.
+ *
+ * Each body part is its own group so it can move independently; the pivot of
+ * each is set as transform-origin in view-box units below.
+ */
+const { patrol = true } = Astro.props;
+
+const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
+	.filter(Boolean)
+	.join(' ');
+---
+
+<div class={classList} aria-hidden="true">
+	<svg
+		class="swimming-shark__svg"
+		viewBox="30 30 1390 600"
+		xmlns="http://www.w3.org/2000/svg"
+		focusable="false"
+	>
+		<g class="swimming-shark__tail">
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 372 318 C 280 270 160 200 62 160 C 120 230 200 300 245 352 C 225 400 205 450 185 500 C 250 460 320 420 372 396 Z"
+			></path>
+		</g>
+		<g>
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 418 318 L 430 272 L 474 304 Z"></path>
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 392 408 L 402 446 L 438 424 Z"></path>
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 448 428 L 458 464 L 498 446 Z"></path>
+		</g>
+		<g class="swimming-shark__pelvic">
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 968 536 C 995 560 1025 585 1052 602 C 1058 580 1060 560 1062 536 Z"
+			></path>
+		</g>
+		<g class="swimming-shark__dorsal">
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 688 244 C 698 180 700 110 706 62 C 770 85 830 150 880 222 Z"
+			></path>
+		</g>
+		<g>
+			<path
+				class="swimming-shark__fill"
+				d="M 345 326 C 450 300 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 345 392 Z"
+			></path>
+			<path
+				class="swimming-shark__belly"
+				d="M 345 392 C 520 432 700 470 880 456 C 1050 442 1210 392 1372 336 C 1340 372 1290 404 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 345 392 Z"
+			></path>
+			<path
+				class="swimming-shark__ink swimming-shark__line"
+				d="M 360 322 C 460 298 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 360 396"
+			></path>
+			<g class="swimming-shark__ink swimming-shark__line swimming-shark__thin">
+				<path d="M 1372 336 C 1250 380 1120 420 1000 440"></path>
+				<path d="M 832 392 C 838 420 842 445 842 470"></path>
+				<path d="M 856 362 C 866 400 870 435 866 466"></path>
+				<path d="M 884 350 C 896 390 900 425 894 458"></path>
+				<path d="M 914 342 C 926 380 930 418 922 452"></path>
+				<path d="M 1250 352 L 1243 378"></path>
+			</g>
+		</g>
+		<g>
+			<path
+				class="swimming-shark__ink swimming-shark__ink-fill swimming-shark__mouth"
+				d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428 C 1205 446 1160 450 1118 442 C 1098 438 1078 438 1058 442 Z"
+			></path>
+			<g class="swimming-shark__belly">
+				<path d="M 1124 418 L 1130 432 L 1136 419 Z"></path>
+				<path d="M 1146 419 L 1152 433 L 1158 420 Z"></path>
+				<path d="M 1168 421 L 1174 434 L 1180 422 Z"></path>
+				<path d="M 1190 423 L 1196 435 L 1202 424 Z"></path>
+				<path d="M 1210 425 L 1215 435 L 1220 426 Z"></path>
+			</g>
+		</g>
+		<g class="swimming-shark__eye">
+			<circle class="swimming-shark__ink-fill" cx="1135" cy="342" r="20"
+			></circle>
+			<circle class="swimming-shark__belly" cx="1142" cy="335" r="6"></circle>
+		</g>
+		<g class="swimming-shark__pectoral">
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 872 466 C 760 498 600 548 462 570 C 446 574 448 592 466 590 C 610 576 740 550 840 524 Z"
+			></path>
+		</g>
+	</svg>
+</div>
+
+<style>
+	.swimming-shark {
+		/* Saffron body, sand belly, navy ink — the same in both themes. */
+		--shark-body: var(--theme-primary);
+		--shark-belly: var(--theme-on-surface-1);
+		--shark-ink: var(--theme-on-primary);
+		/* How far the patrol travels before it turns around. */
+		--shark-patrol-distance: clamp(4rem, 14vw, 11rem);
+		width: clamp(6rem, 10vw, 8.5rem);
+	}
+	/* On the deep background the navy outline vanishes; a sand halo keeps it. */
+	:global([data-theme='dark']) .swimming-shark {
+		filter: drop-shadow(
+			0 0 3px color-mix(in srgb, var(--theme-on-surface-1) 55%, transparent)
+		);
+	}
+	.swimming-shark__svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+		animation: shark-bob 3.6s ease-in-out infinite;
+	}
+	.swimming-shark__svg * {
+		transform-box: view-box;
+	}
+
+	.swimming-shark__fill {
+		fill: var(--shark-body);
+	}
+	.swimming-shark__belly {
+		fill: var(--shark-belly);
+	}
+	.swimming-shark__ink {
+		stroke: var(--shark-ink);
+		stroke-width: 14;
+		stroke-linejoin: round;
+		stroke-linecap: round;
+	}
+	.swimming-shark__ink-fill {
+		fill: var(--shark-ink);
+	}
+	.swimming-shark__line {
+		fill: none;
+	}
+	.swimming-shark__thin,
+	.swimming-shark__mouth {
+		stroke-width: 10;
+	}
+
+	.swimming-shark__tail {
+		transform-origin: 360px 357px;
+		animation: shark-tail 0.9s ease-in-out infinite alternate;
+	}
+	.swimming-shark__pectoral {
+		transform-origin: 860px 480px;
+		animation: shark-fin 1.8s ease-in-out infinite alternate;
+	}
+	.swimming-shark__pelvic {
+		transform-origin: 1000px 540px;
+		animation: shark-fin 1.8s ease-in-out infinite alternate-reverse;
+	}
+	.swimming-shark__dorsal {
+		transform-origin: 760px 235px;
+		animation: shark-dorsal 1.8s ease-in-out infinite alternate;
+	}
+	.swimming-shark__eye {
+		transform-origin: 1135px 342px;
+		animation: shark-blink 5s infinite;
+	}
+
+	/*
+	 * Patrol: swim right, turn (scaleX passes through 0, which reads as the
+	 * shark turning side-on), swim back, turn again.
+	 */
+	.swimming-shark--patrol {
+		animation: shark-patrol 16s ease-in-out infinite;
+	}
+
+	@keyframes shark-patrol {
+		0% {
+			transform: translateX(0) scaleX(1);
+		}
+		44% {
+			transform: translateX(var(--shark-patrol-distance)) scaleX(1);
+		}
+		50% {
+			transform: translateX(var(--shark-patrol-distance)) scaleX(-1);
+		}
+		94% {
+			transform: translateX(0) scaleX(-1);
+		}
+		100% {
+			transform: translateX(0) scaleX(1);
+		}
+	}
+	@keyframes shark-bob {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0deg);
+		}
+		50% {
+			transform: translateY(-6px) rotate(-1.5deg);
+		}
+	}
+	@keyframes shark-tail {
+		from {
+			transform: rotate(-9deg) scaleY(1.04);
+		}
+		to {
+			transform: rotate(9deg) scaleY(0.96);
+		}
+	}
+	@keyframes shark-fin {
+		from {
+			transform: rotate(-4deg);
+		}
+		to {
+			transform: rotate(5deg);
+		}
+	}
+	@keyframes shark-dorsal {
+		from {
+			transform: skewX(-2deg);
+		}
+		to {
+			transform: skewX(2deg);
+		}
+	}
+	@keyframes shark-blink {
+		0%,
+		92%,
+		100% {
+			transform: scaleY(1);
+		}
+		95% {
+			transform: scaleY(0.1);
+		}
+	}
+</style>
