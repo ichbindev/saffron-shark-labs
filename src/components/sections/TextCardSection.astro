@@ -15,7 +15,9 @@ const { surfaceNumber = 1 } = Astro.props;
 
 <style>
 	.constrained-text-hero__section {
+		--theme-heading: currentColor;
 		margin: var(--section-margin) auto;
+		box-shadow: var(--theme-shadow-md);
 		padding: clamp(10vh, 12vh, 18vh) 2rem;
 		border-radius: var(--theme-shape-radius);
 	}

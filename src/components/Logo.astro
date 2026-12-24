@@ -24,16 +24,46 @@ import logoImage from '../assets/images/logo.png';
 	#saffron-shark-logo-image {
 		width: 75px;
 		height: auto;
+		transform-origin: 60% 50%;
+	}
+	/* Give the shark a little tail-wiggle when the logo is hovered. */
+	.logo__image:hover #saffron-shark-logo-image {
+		animation: logo-shark-wiggle 0.6s ease-in-out;
 	}
 	.saffron-shark-logo-text {
 		width: fit-content;
 		margin: 0;
 		font-family: var(--theme-font-family-serif);
 		font-size: var(--font-size-md);
-		color: var(--theme-primary);
+		font-weight: 700;
+		white-space: nowrap;
+		/* The footer overrides --logo-color; on sand it needs a deeper saffron. */
+		color: var(--logo-color, var(--theme-logo-color, var(--theme-primary)));
 	}
-	.saffron-shark-logo-text:hover {
-		text-decoration: underline;
-		cursor: pointer;
+	@keyframes logo-shark-wiggle {
+		0%,
+		100% {
+			transform: rotate(0deg) translateX(0);
+		}
+		25% {
+			transform: rotate(-6deg) translateX(2px);
+		}
+		50% {
+			transform: rotate(4deg) translateX(4px);
+		}
+		75% {
+			transform: rotate(-3deg) translateX(2px);
+		}
+	}
+	@media (max-width: 600px) {
+		#saffron-shark-logo-image {
+			width: 56px;
+		}
+		/* Let the wordmark break onto two lines so it clears the Contact button. */
+		.saffron-shark-logo-text {
+			font-size: var(--font-size-base);
+			line-height: 1.1;
+			white-space: normal;
+		}
 	}
 </style>

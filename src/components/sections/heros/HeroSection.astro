@@ -33,6 +33,8 @@ import { Container } from '@components/odyssey-theme';
 	}
 	.hero-section__image {
 		display: flex;
+		position: relative;
+		animation: hero-float 7s ease-in-out infinite;
 	}
 	.hero-section__image :global(img) {
 		width: 100%;
@@ -40,11 +42,74 @@ import { Container } from '@components/odyssey-theme';
 		max-height: 80vh;
 		object-fit: cover;
 		border-radius: var(--theme-shape-radius);
+		box-shadow: var(--theme-shadow-md);
+	}
+	.hero-section__image::after {
+		--bubble: color-mix(in srgb, var(--theme-on-surface-1) 75%, transparent);
+		content: '';
+		position: absolute;
+		inset: 40% 0 0 0;
+		pointer-events: none;
+		background:
+			radial-gradient(
+				circle at 18% 85%,
+				transparent 5px,
+				var(--bubble) 6px 7px,
+				transparent 8px
+			),
+			radial-gradient(
+				circle at 26% 70%,
+				transparent 3px,
+				var(--bubble) 4px 5px,
+				transparent 6px
+			),
+			radial-gradient(
+				circle at 74% 92%,
+				transparent 7px,
+				var(--bubble) 8px 9px,
+				transparent 10px
+			),
+			radial-gradient(
+				circle at 82% 78%,
+				transparent 3px,
+				var(--bubble) 4px 5px,
+				transparent 6px
+			);
+		animation: hero-bubbles 6s ease-in infinite;
+	}
+	/*
+	 * The art bobs gently, like it is floating in the current, and a few bubbles
+	 * rise off it. Both are switched off by reset.css for reduced motion.
+	 */
+	@keyframes hero-float {
+		0%,
+		100% {
+			transform: translateY(0) rotate(0deg);
+		}
+		50% {
+			transform: translateY(-10px) rotate(-0.4deg);
+		}
+	}
+	@keyframes hero-bubbles {
+		0% {
+			opacity: 0;
+			transform: translateY(0);
+		}
+		20% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translateY(-55%);
+		}
 	}
 	@media (max-width: 768px) {
 		.hero-section__section {
 			margin: 2rem auto 0 auto;
 			grid-template-columns: 1fr;
+		}
+		.hero-section__image :global(img) {
+			max-height: 45vh;
 		}
 	}
 </style>

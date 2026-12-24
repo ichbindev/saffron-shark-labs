@@ -10,6 +10,19 @@ const { id, label, name, options, required } = Astro.props;
 	</select>
 </div>
 <style>
+	/*
+	 * Space the label with a grid gap rather than giving the label a display of
+	 * its own: ContactForm hides its honeypot label with display: none, and any
+	 * display set here would out-rank that and show the trap to real visitors.
+	 */
+	.form-field__container {
+		display: grid;
+		gap: 0.3rem;
+	}
+	.form-field__container label {
+		font-weight: 700;
+		font-size: var(--font-size-sm);
+	}
 	.form-field__container select {
 		width: 100%;
 		padding: 0.5rem;
@@ -25,12 +38,38 @@ const { id, label, name, options, required } = Astro.props;
 		 * `color-scheme: dark`, so the background has to be set explicitly here.
 		 */
 		-webkit-appearance: none;
-		background-color: var(--form-field-bg, #fff);
+		appearance: none;
+		padding-right: 2.5rem;
+		/* appearance: none drops the native arrow; draw a chevron from two gradients */
+		background:
+			linear-gradient(
+					45deg,
+					transparent 50%,
+					var(--form-field-border-color, #ccc) 50%
+				)
+				calc(100% - 1.15rem) 50% / 0.4rem 0.4rem no-repeat,
+			linear-gradient(
+					135deg,
+					var(--form-field-border-color, #ccc) 50%,
+					transparent 50%
+				)
+				calc(100% - 0.75rem) 50% / 0.4rem 0.4rem no-repeat,
+			var(--form-field-bg, #fff);
+		cursor: pointer;
+		transition:
+			border-color var(--theme-transition),
+			box-shadow var(--theme-transition);
 	}
 	.form-field__container select:valid {
 		color: var(--form-field-input-color, #000000);
 	}
 	.form-field__container select:focus {
 		border: 2px solid var(--form-field-border-focus-color, #000);
+		box-shadow: 0 0 0 4px
+			color-mix(
+				in srgb,
+				var(--form-field-border-focus-color, #000) 30%,
+				transparent
+			);
 	}
 </style>

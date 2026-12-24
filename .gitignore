@@ -24,3 +24,6 @@ pnpm-debug.log*
 .claude/
 
 *.cache
+
+# Local scratch output (reports, notes) — not for GitHub
+.scratch/

@@ -98,6 +98,8 @@ h2,
 h3 {
 	font-family: var(--theme-font-family-serif);
 	font-weight: 700;
+	color: var(--theme-heading, inherit);
+	text-wrap: balance;
 }
 
 h1 {
@@ -116,10 +118,16 @@ h1,
 h2 {
 	line-height: 1.1;
 	font-weight: 700;
+	letter-spacing: -0.01em;
 }
 
+/* Roboto Serif ships 600 and 700 only; 500 was being faked. */
 h3 {
-	font-weight: 500;
+	font-weight: 600;
+}
+
+p {
+	text-wrap: pretty;
 }
 
 h6 {
@@ -139,8 +147,8 @@ p {
 blockquote {
 	font-style: italic;
 	font-size: var(--font-size-base);
-	font-weight: 500;
+	font-weight: 700;
 	margin-bottom: 1rem;
 	padding-left: 1.5rem;
-	border-left: 0.25rem solid var(--theme-on-bg);
+	border-left: 0.25rem solid var(--theme-primary);
 }

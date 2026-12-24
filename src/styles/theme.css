@@ -8,27 +8,43 @@
  */
 
 :root {
+	color-scheme: light;
+
 	/* Theme Colors — same palette as [data-theme='default'] */
 	--theme-primary: #f2a123;
-	--theme-primary-hover: #e7a518;
-	--theme-on-primary: #f4e8c5;
+	--theme-primary-hover: #f7b445;
+	--theme-on-primary: #0b2a3f;
 
 	--theme-bg: #f4e8c5;
-	--theme-on-bg: #1987b6;
+	--theme-on-bg: #0e5a80;
+	/*
+	 * Headings are large enough to carry the brighter brand blue (3.3:1). A
+	 * coloured surface resets this to currentColor so its headings take the
+	 * surface's ink instead.
+	 */
+	--theme-heading: #1987b6;
+	/* The wordmark beside the logo; plain saffron is 1.7:1 on sand. */
+	--theme-logo-color: #b5650a;
 
-	--theme-surface-1: #1987b6;
+	--theme-surface-1: #0e5a80;
 	--theme-on-surface-1: #f4e8c5;
 
 	--theme-surface-2: #cce6d0;
-	--theme-on-surface-2: #000;
+	--theme-on-surface-2: #0b2a3f;
 
 	/* Theme Shapes */
 	/* Set this to 0 if you want all of the rounded cards, images, etc to be straight edges */
-	--theme-shape-radius: clamp(1rem, 2rem, 3rem);
+	--theme-shape-radius: clamp(1rem, 1.5vw + 0.5rem, 2rem);
 	--theme-button-border-radius: 3rem;
+
+	/* Theme Shadows — tinted with the page's ink, so they work in both themes */
+	--theme-shadow-sm: 0 2px 6px -2px rgb(11 42 63 / 0.25);
+	--theme-shadow-md: 0 12px 32px -12px rgb(11 42 63 / 0.45);
 
 	/* Theme Transition */
 	--theme-transition: 0.2s ease-in-out;
+	/* A little overshoot for things that should feel springy */
+	--theme-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
 	/* Theme Layout */
 	--section-margin: 3rem;
@@ -58,32 +74,37 @@
 	color-scheme: light;
 
 	--theme-primary: #f2a123;
-	--theme-primary-hover: #e7a518;
-	--theme-on-primary: #f4e8c5;
+	--theme-primary-hover: #f7b445;
+	--theme-on-primary: #0b2a3f;
 
 	--theme-bg: #f4e8c5;
-	--theme-on-bg: #1987b6;
+	--theme-on-bg: #0e5a80;
+	--theme-heading: #1987b6;
+	--theme-logo-color: #b5650a;
 
-	--theme-surface-1: #1987b6;
+	--theme-surface-1: #0e5a80;
 	--theme-on-surface-1: #f4e8c5;
 
 	--theme-surface-2: #cce6d0;
-	--theme-on-surface-2: #000;
+	--theme-on-surface-2: #0b2a3f;
 }
 
+/* The deep end: abyss navy instead of grey cards floating on bright blue. */
 [data-theme='dark'] {
 	color-scheme: dark;
 
 	--theme-primary: #f2a123;
-	--theme-primary-hover: #e7a518;
-	--theme-on-primary: #f4e8c5;
+	--theme-primary-hover: #f7b445;
+	--theme-on-primary: #0b2a3f;
 
-	--theme-bg: #1987b6;
+	--theme-bg: #0b1f2e;
 	--theme-on-bg: #f4e8c5;
+	--theme-heading: #f2a123;
+	--theme-logo-color: #f2a123;
 
-	--theme-surface-1: hsl(0, 0%, 20%);
+	--theme-surface-1: #164a6b;
 	--theme-on-surface-1: #f4e8c5;
 
-	--theme-surface-2: hsl(0, 0%, 25%);
+	--theme-surface-2: #123b55;
 	--theme-on-surface-2: #f4e8c5;
 }
