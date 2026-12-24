@@ -3,6 +3,31 @@ body {
 	height: 100%;
 }
 
+/* Paint past body's 1920px cap so ultra-wide screens don't get white gutters. */
+html {
+	background-color: var(--theme-bg);
+}
+
+::selection {
+	background-color: var(--theme-primary);
+	color: var(--theme-on-primary);
+}
+
+:focus-visible {
+	outline: 3px solid var(--theme-primary);
+	outline-offset: 3px;
+}
+
+a:not([class]) {
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.2em;
+	transition: text-decoration-color var(--theme-transition);
+}
+
+a:not([class]):hover {
+	text-decoration-color: var(--theme-primary);
+}
+
 body {
 	max-width: 1920px;
 	margin: 0 auto;

@@ -33,7 +33,7 @@ const classList = [
 <style>
 	.btn {
 		width: fit-content;
-		padding: 0.36rem 0.92rem;
+		padding: 0.55rem 1.35rem;
 		margin-bottom: 0;
 		display: flex;
 		align-items: center;
@@ -42,24 +42,41 @@ const classList = [
 		color: var(--theme-on-primary);
 		border: none;
 		border-radius: var(--theme-button-border-radius);
-		font-weight: 500;
+		box-shadow: var(--theme-shadow-sm);
+		font-weight: 700;
+		transition:
+			background-color var(--theme-transition),
+			box-shadow var(--theme-transition),
+			transform 0.25s var(--theme-ease-bounce);
 	}
 	.btn:hover {
 		background-color: var(--theme-primary-hover);
+		box-shadow: var(--theme-shadow-md);
+		transform: translateY(-2px);
+	}
+	.btn:active {
+		box-shadow: var(--theme-shadow-sm);
+		transform: translateY(0) scale(0.97);
+	}
+	.btn:focus-visible {
+		outline: 3px solid var(--theme-on-bg);
+		outline-offset: 3px;
 	}
 	.btn--unelevated {
 		background-color: transparent;
 		color: var(--theme-on-bg);
+		box-shadow: none;
 	}
 	.btn--unelevated:hover {
 		background-color: transparent;
+		box-shadow: none;
 		opacity: 0.72;
 	}
 	.btn--outlined {
 		color: var(--theme-primary);
 		background-color: transparent;
 		border: 2px solid var(--theme-primary);
-		transition: background-color var(--theme-transition);
+		box-shadow: none;
 	}
 	.btn--outlined:hover {
 		background-color: var(--theme-primary);
@@ -67,8 +84,13 @@ const classList = [
 	}
 	.custom-icon__span {
 		margin-left: 0.25rem;
+		margin-right: -0.35rem;
 		display: flex;
 		align-items: center;
+		transition: transform 0.25s var(--theme-ease-bounce);
+	}
+	.btn:hover .custom-icon__span {
+		transform: translateX(4px);
 	}
 
 	.custom-icon__span :global(svg) {
@@ -81,6 +103,5 @@ const classList = [
 	}
 	button.btn {
 		cursor: pointer;
-		outline: none;
 	}
 </style>

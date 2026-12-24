@@ -31,12 +31,16 @@ The token families:
 | Family      | Tokens                                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Color       | `--theme-primary`, `--theme-primary-hover`, `--theme-on-primary`, `--theme-bg`, `--theme-on-bg`, `--theme-surface-1` / `--theme-on-surface-1`, `--theme-surface-2` / `--theme-on-surface-2` |
+| Text accent | `--theme-heading` (h1–h3), `--theme-logo-color` (the wordmark)                                                                                                                              |
+| Elevation   | `--theme-shadow-sm`, `--theme-shadow-md`                                                                                                                                                    |
 | Shape       | `--theme-shape-radius`, `--theme-button-border-radius`                                                                                                                                      |
-| Motion      | `--theme-transition`                                                                                                                                                                        |
+| Motion      | `--theme-transition`, `--theme-ease-bounce`                                                                                                                                                 |
 | Layout      | `--section-margin`, `--theme-grid-gap`, `--container-max-width`, `--container-max-width-narrow`, `--container-padding`, `--navbar-height`                                                   |
 | Form field  | `--form-field-border-color`, `--form-field-border-focus-color`, `--form-field-border-radius`, `--form-field-input-color`                                                                    |
 | Font family | `--theme-font-family-serif`, `--theme-font-family-sans`                                                                                                                                     |
 | Font size   | `--font-size-sm` … `--font-size-xxxl` (in `typography.css`)                                                                                                                                 |
+
+**A coloured surface resets `--theme-heading: currentColor`**, so headings inside it take the surface's ink instead of the page's heading colour — `TextCardSection`, the contact card and the footer all do this. Do the same on any new surface.
 
 **Surface and on-surface travel together.** Setting a background without its paired `--theme-on-*` color is the most common way to produce unreadable text in one of the themes. `contact.astro` and `Page.astro`'s `<Footer>` both set the pair.
 
@@ -53,11 +57,15 @@ Form fields keep their literal fallbacks — `var(--form-field-border-color, #cc
 Theme selection happens in two places that must agree:
 
 - `ThemeProvider.astro` — an inline, render-blocking script that reads `localStorage.theme`, falls back to `prefers-color-scheme`, and sets `data-theme` before first paint.
-- `theme-switcher.ts` — the Lit element in the footer, which does the same on hydration and writes the user's choice back to `localStorage`.
+- `theme-switcher.ts` — the custom element in the footer, which does the same on hydration and writes the user's choice back to `localStorage`.
 
 Change the fallback logic in one and you must change it in the other. They diverged once, and the result was a visible flash: the page painted the `:root` palette, then snapped to a different one when the footer hydrated.
 
 Adding a theme means a `[data-theme]` block, an entry in `themes`, and — only if it needs its own hero art — an entry in the `heroImages` map. A theme with no `heroImages` entry leaves the hero image alone, which is the right default.
+
+**Contrast:** body text and button labels must reach 4.5:1 against their background; headings and the wordmark (large, bold) need 3:1. Plain saffron on sand is 1.7:1, which is why button labels use navy ink and the wordmark uses `--theme-logo-color`.
+
+**Motion** must be decorative only. `reset.css` collapses every animation under `prefers-reduced-motion`, so nothing may depend on an animation finishing.
 
 **Check any visual change in both light and dark before calling it done.**
 

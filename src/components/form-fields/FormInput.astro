@@ -23,6 +23,19 @@ const {
 </div>
 
 <style>
+	/*
+	 * Space the label with a grid gap rather than giving the label a display of
+	 * its own: ContactForm hides its honeypot label with display: none, and any
+	 * display set here would out-rank that and show the trap to real visitors.
+	 */
+	.form-field__container {
+		display: grid;
+		gap: 0.3rem;
+	}
+	.form-field__container label {
+		font-weight: 700;
+		font-size: var(--font-size-sm);
+	}
 	.form-field__container input[type='text'],
 	.form-field__container input[type='email'],
 	.form-field__container input[type='date'],
@@ -34,6 +47,9 @@ const {
 		background-color: var(--form-field-bg, #fff);
 		border-radius: var(--form-field-border-radius, 0.25rem);
 		outline-style: none;
+		transition:
+			border-color var(--theme-transition),
+			box-shadow var(--theme-transition);
 	}
 	.form-field__container input::placeholder {
 		color: var(--form-field-placeholder-color, gray);
@@ -41,5 +57,11 @@ const {
 	}
 	.form-field__container input:focus {
 		border: 2px solid var(--form-field-border-focus-color, #000);
+		box-shadow: 0 0 0 4px
+			color-mix(
+				in srgb,
+				var(--form-field-border-focus-color, #000) 30%,
+				transparent
+			);
 	}
 </style>

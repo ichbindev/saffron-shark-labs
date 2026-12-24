@@ -48,13 +48,47 @@ const seo = {
 		gap: 3rem;
 	}
 	.contact-hero__text-section {
-		padding: 2rem;
+		--theme-heading: currentColor;
+		--bubble: color-mix(in srgb, var(--theme-on-surface-1) 22%, transparent);
+		padding: clamp(2rem, 4vw, 3.5rem);
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		background-color: var(--theme-surface-1);
 		color: var(--theme-on-surface-1);
 		border-radius: var(--theme-shape-radius);
+		box-shadow: var(--theme-shadow-md);
+		/* A few drifting bubble rings over a sunlit-to-deep gradient */
+		background:
+			radial-gradient(
+				circle at 85% 18%,
+				transparent 14px,
+				var(--bubble) 15px 17px,
+				transparent 18px
+			),
+			radial-gradient(
+				circle at 92% 30%,
+				transparent 6px,
+				var(--bubble) 7px 8px,
+				transparent 9px
+			),
+			radial-gradient(
+				circle at 78% 34%,
+				transparent 4px,
+				var(--bubble) 5px 6px,
+				transparent 7px
+			),
+			linear-gradient(
+				160deg,
+				color-mix(
+					in srgb,
+					var(--theme-surface-1) 80%,
+					var(--theme-on-surface-1)
+				),
+				var(--theme-surface-1) 55%
+			);
+	}
+	.contact-hero__text-section a {
+		text-decoration-color: var(--theme-primary);
 	}
 	.col-2__container {
 		display: flex;

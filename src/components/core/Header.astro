@@ -101,7 +101,6 @@ const { navData, rightMenu } = Astro.props;
 		z-index: 100;
 	}
 	#menuButton {
-		outline: none;
 		border: none;
 		background-color: transparent;
 		margin-right: 0.5rem;
@@ -123,14 +122,28 @@ const { navData, rightMenu } = Astro.props;
 		display: flex;
 	}
 	nav ul li a {
-		text-decoration: none;
-		margin-right: 1rem;
+		margin-right: 1.25rem;
+		padding-bottom: 0.2rem;
 		color: inherit;
-		opacity: 0.72;
-		transition: opacity linear 150ms;
+		font-weight: 700;
+		text-decoration: none;
+		opacity: 0.8;
+		/* A saffron underline that swims in from the left */
+		background-image: linear-gradient(
+			var(--theme-primary),
+			var(--theme-primary)
+		);
+		background-position: 0 100%;
+		background-repeat: no-repeat;
+		background-size: 0% 3px;
+		transition:
+			opacity var(--theme-transition),
+			background-size 0.3s var(--theme-ease-bounce);
 	}
-	nav ul li a:hover {
+	nav ul li a:hover,
+	nav ul li a:focus-visible {
 		opacity: 1;
+		background-size: 100% 3px;
 	}
 	@media (max-width: 600px) {
 		#menuButton {

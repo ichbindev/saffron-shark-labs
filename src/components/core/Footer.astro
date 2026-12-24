@@ -68,14 +68,33 @@ const { footerSocials, footerLists, copyrightName, background, color } =
 	footer {
 		--footer-bg: var(--theme-primary);
 		--footer-color: var(--theme-on-primary);
-		min-height: 40vh;
+		--theme-heading: currentColor;
+		--wave-height: 1.25rem;
+		position: relative;
+		margin-top: var(--wave-height);
 		background-color: var(--footer-bg);
 		color: var(--footer-color);
-		border-top-left-radius: var(--theme-shape-radius);
-		border-top-right-radius: var(--theme-shape-radius);
+	}
+	/* A rolling wave crest along the top edge, drawn in the footer's own colour */
+	footer::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 100%;
+		height: var(--wave-height);
+		background: radial-gradient(
+				60% 100% at 50% 100%,
+				var(--footer-bg) 97%,
+				transparent 100%
+			)
+			0 0 / calc(var(--wave-height) * 5) 100% repeat-x;
+	}
+	.footer-logo__link {
+		--logo-color: var(--theme-primary);
 	}
 	.footer-grid__container {
-		padding: 10vh 0 1rem 0;
+		padding: 4rem 0 2rem 0;
 		display: grid;
 		/*
 		 * The brand block gets the wide first track; every remaining child — one
@@ -111,20 +130,35 @@ const { footerSocials, footerLists, copyrightName, background, color } =
 	}
 	.footer-link__list li a {
 		text-decoration: none;
+		transition: color var(--theme-transition);
 	}
 	.footer-link__list li a:hover {
-		opacity: 0.84;
+		color: var(--theme-primary);
+	}
+	.footer-socials__link {
+		display: inline-flex;
+		transition:
+			color var(--theme-transition),
+			transform 0.25s var(--theme-ease-bounce);
+	}
+	.footer-socials__link:hover {
+		color: var(--theme-primary);
+		transform: translateY(-3px);
 	}
 	.footer-copyright__container {
+		padding: 1rem 0;
 		display: flex;
 		flex-direction: column;
-		/* justify-content: space-between; */
+		border-top: 1px solid
+			color-mix(in srgb, var(--footer-color) 20%, transparent);
 	}
 	.footer-copyright__container p {
+		margin: 0;
 		font-size: var(--font-size-sm);
+		opacity: 0.85;
 	}
 	@media (max-width: 768px) {
-		.footer-grid__container :first-child {
+		.footer-grid__container > :first-child {
 			grid-column: 1/-1;
 		}
 		.footer-grid__container {
