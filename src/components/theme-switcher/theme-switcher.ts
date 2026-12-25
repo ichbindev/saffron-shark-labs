@@ -5,12 +5,25 @@ type ThemeOption = {
 	name: string;
 	/** Preview SVG, authored in ./icons.ts. */
 	icon: string;
+	/** Visible caption under the swatch — on-brand, punny. */
 	label: string;
+	/** Plain-English tooltip, so the pun never hides what the button does. */
+	title: string;
 };
 
 const themes: ThemeOption[] = [
-	{ name: 'default', icon: classicThemeIcon, label: 'Light' },
-	{ name: 'dark', icon: darkThemeIcon, label: 'Dark' },
+	{
+		name: 'default',
+		icon: classicThemeIcon,
+		label: 'Shallows',
+		title: 'Switch to the light theme',
+	},
+	{
+		name: 'dark',
+		icon: darkThemeIcon,
+		label: 'Deep End',
+		title: 'Switch to the dark theme',
+	},
 ];
 
 /*
@@ -106,7 +119,7 @@ export class ThemeSwitcher extends HTMLElement {
 		for (const theme of themes) {
 			const button = document.createElement('button');
 			button.type = 'button';
-			button.title = `Enable ${theme.label} Theme`;
+			button.title = theme.title;
 			// Build-time constant markup from ./icons.ts, never user input.
 			button.innerHTML = theme.icon;
 			button.addEventListener('click', () => this.#setTheme(theme.name));
