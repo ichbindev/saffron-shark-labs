@@ -1,0 +1,33 @@
+---
+import { Button, Container, TextCardSection } from '@components/odyssey-theme';
+import Layout from '../../layouts/Page.astro';
+
+const seo = {
+	title: 'Thanks | Saffron Shark Labs',
+	description:
+		'Your message reached Saffron Shark Labs. We will get back to you soon.',
+};
+---
+
+<Layout {seo}>
+	<Container narrow>
+		<TextCardSection>
+			<h1>Shark Hooked 🦈</h1>
+			<p>Thanks for reaching out — we'll get back to you soon.</p>
+			<div class="cta-buttons__container">
+				<Button href="/">Return Home</Button>
+			</div>
+		</TextCardSection>
+	</Container>
+</Layout>
+
+<style>
+	.cta-buttons__container {
+		display: flex;
+		flex-wrap: wrap;
+	}
+	.cta-buttons__container :global(a) {
+		margin: 1rem;
+		margin-left: 0;
+	}
+</style>

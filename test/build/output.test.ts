@@ -18,6 +18,7 @@ const PAGES = {
 	'/': 'index.html',
 	'/company/about': 'company/about/index.html',
 	'/company/contact': 'company/contact/index.html',
+	'/company/thanks': 'company/thanks/index.html',
 	'/404': '404.html',
 } as const;
 
@@ -163,6 +164,12 @@ describe('site output', () => {
 	it('keeps the 404 page out of the sitemap', () => {
 		expect(readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8')).not.toContain(
 			'/404',
+		);
+	});
+
+	it('keeps the post-submit thanks page out of the sitemap', () => {
+		expect(readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8')).not.toContain(
+			'/company/thanks',
 		);
 	});
 

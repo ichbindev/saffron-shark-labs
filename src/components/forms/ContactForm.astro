@@ -5,19 +5,28 @@ import {
 	FormSelect,
 	FormTextarea,
 } from '@components/odyssey-theme';
+import settings from '@config/settings.js';
 
 const selectOptions = [
 	'Google Search',
 	'LinkedIn',
 	'Referral (include details in message!)',
 ];
+
+// Web3Forms access keys are public by design — they only route to our inbox.
+const accessKey = 'fa03e1af-acb2-4038-8d92-d23333b39a7b';
+const redirect = new URL('/company/thanks', settings.url).href;
 ---
 
 <form
 	name="Contact Form"
 	method="POST"
-	action="https://www.formbackend.com/f/a87d3fbfb9e67690"
+	action="https://api.web3forms.com/submit"
 >
+	<input type="hidden" name="access_key" value={accessKey} />
+	<input type="hidden" name="subject" value="New contact form submission" />
+	<input type="hidden" name="from_name" value={settings.name} />
+	<input type="hidden" name="redirect" value={redirect} />
 	<FormInput
 		type="text"
 		label="Username"
@@ -32,6 +41,7 @@ const selectOptions = [
 		name="Name"
 		id="Name"
 		autocomplete="name"
+		required
 		placeholder="John Doe"
 	/>
 	<FormInput
@@ -40,6 +50,7 @@ const selectOptions = [
 		name="Email"
 		id="Email"
 		autocomplete="email"
+		required
 		placeholder="hello@example.com"
 	/>
 	<FormSelect
@@ -52,6 +63,7 @@ const selectOptions = [
 		label="Message"
 		name="Message"
 		id="Message"
+		required
 		placeholder="Your message here..."
 	/>
 	<Button>Submit</Button>
