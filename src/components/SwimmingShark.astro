@@ -15,6 +15,13 @@
  */
 const { patrol = true } = Astro.props;
 
+/* The three-quarter view is drawn once and used twice: as drawn (nose to
+ * the right) and mirrored (nose to the left). */
+const quarterViews = [
+	'swimming-shark__quarter',
+	'swimming-shark__quarter swimming-shark__quarter--mirrored',
+];
+
 const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	.filter(Boolean)
 	.join(' ');
@@ -148,6 +155,71 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		<span class="swimming-shark__bubble"></span>
 		<span class="swimming-shark__bubble"></span>
 	</div>
+	<!--
+		Three-quarter view: nose toward you and to the right, body receding
+		behind it. Shown either side of the head-on view mid-turn.
+	-->
+	{
+		quarterViews.map(viewClass => (
+			<svg
+				class={viewClass}
+				viewBox="40 30 600 390"
+				xmlns="http://www.w3.org/2000/svg"
+				focusable="false"
+			>
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 380 270 C 350 300 320 322 288 334 C 330 334 370 314 402 282 Z"
+				/>
+				<g class="swimming-shark__quarter-tail">
+					<path
+						class="swimming-shark__fill swimming-shark__ink"
+						d="M 162 160 C 124 122 94 92 70 70 C 88 118 108 148 132 170 C 114 198 102 220 92 242 C 122 222 142 202 164 182 Z"
+					/>
+				</g>
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 330 152 C 348 104 366 74 380 52 C 398 92 418 122 440 150 Z"
+				/>
+				<path
+					class="swimming-shark__fill"
+					d="M 602 240 C 602 180 542 148 470 148 C 380 146 262 150 160 160 L 152 180 C 262 202 362 262 452 300 C 522 322 592 302 602 240 Z"
+				/>
+				<path
+					class="swimming-shark__belly"
+					d="M 602 240 C 592 302 522 322 452 300 C 382 280 262 212 152 180 C 262 198 382 238 462 252 C 522 262 572 260 602 240 Z"
+				/>
+				<path
+					class="swimming-shark__ink swimming-shark__line"
+					d="M 602 240 C 602 180 542 148 470 148 C 380 146 262 150 160 160 L 152 180 C 262 202 362 262 452 300 C 522 322 592 302 602 240 Z"
+				/>
+				<path
+					class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
+					d="M 400 196 C 408 214 410 232 404 250 M 422 192 C 432 212 434 234 426 254 M 444 190 C 456 212 458 236 448 258"
+				/>
+				<path
+					class="swimming-shark__ink swimming-shark__ink-fill swimming-shark__thin"
+					d="M 498 268 C 530 288 572 282 598 254 C 572 272 530 276 498 268 Z"
+				/>
+				<g class="swimming-shark__belly">
+					<path d="M 518 273 L 523 284 L 528 274 Z" />
+					<path d="M 540 275 L 545 285 L 550 274 Z" />
+					<path d="M 562 272 L 567 281 L 572 270 Z" />
+				</g>
+				<g class="swimming-shark__eye">
+					<circle class="swimming-shark__ink-fill" cx="520" cy="198" r="16" />
+					<circle class="swimming-shark__belly" cx="515" cy="193" r="5" />
+					<circle class="swimming-shark__ink-fill" cx="586" cy="204" r="8" />
+				</g>
+				<g class="swimming-shark__quarter-fin">
+					<path
+						class="swimming-shark__fill swimming-shark__ink"
+						d="M 476 288 C 446 330 404 364 350 386 C 404 392 462 360 508 298 Z"
+					/>
+				</g>
+			</svg>
+		))
+	}
 	<!-- Head-on view, shown for the moment the shark faces you mid-turn. -->
 	<svg
 		class="swimming-shark__front"
@@ -328,7 +400,39 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		animation-delay: 1.6s;
 	}
 
-	/* Head-on view: centred over the side view, hidden until mid-turn. */
+	/* The turn frames: centred over the side view, hidden until mid-turn. */
+	.swimming-shark__quarter {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 66%;
+		height: auto;
+		overflow: visible;
+		opacity: 0;
+		translate: -50% -50%;
+	}
+	.swimming-shark__quarter--mirrored {
+		scale: -1 1;
+	}
+	:global([data-theme='dark']) .swimming-shark__quarter {
+		filter: drop-shadow(
+			0 0 3px color-mix(in srgb, var(--theme-on-surface-1) 55%, transparent)
+		);
+	}
+	.swimming-shark__quarter * {
+		transform-box: view-box;
+	}
+	.swimming-shark__quarter-tail {
+		transform-origin: 160px 170px;
+		animation: shark-tail 2s ease-in-out infinite;
+	}
+	.swimming-shark__quarter-fin {
+		transform-origin: 492px 294px;
+		animation: shark-front-fin 3s ease-in-out infinite;
+	}
+	.swimming-shark__quarter .swimming-shark__eye {
+		transform-origin: 550px 200px;
+	}
 	.swimming-shark__front {
 		position: absolute;
 		top: 50%;
@@ -360,11 +464,13 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	}
 
 	/*
-	 * Patrol: swim right, turn, swim back a little deeper, turn again. The
-	 * turn is three moves on one 16s clock: the side view swings round in 3D
-	 * (rotateY, nose toward you, so it narrows to an edge with perspective),
-	 * the head-on view fades in as it does, and the side view comes out the
-	 * other side mirrored.
+	 * Patrol: swim right, turn, swim back a little deeper, turn again, all on
+	 * one 16s clock. Each turn takes 1.3s in five steps: the side view swings
+	 * away in 3D (rotateY, nose toward you, with perspective) and fades, then
+	 * three drawn frames follow each other at about 0.25s apiece —
+	 * three-quarter, head-on, three-quarter mirrored — and the side view
+	 * swings back in facing the other way. The return turn runs the frames
+	 * in the opposite order.
 	 */
 	.swimming-shark--patrol {
 		animation: shark-patrol 16s ease-in-out infinite;
@@ -372,8 +478,14 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	.swimming-shark--patrol .swimming-shark__side {
 		animation: shark-turn 16s ease-in-out infinite;
 	}
+	.swimming-shark--patrol .swimming-shark__quarter {
+		animation: shark-quarter 16s linear infinite;
+	}
+	.swimming-shark--patrol .swimming-shark__quarter--mirrored {
+		animation-name: shark-quarter-mirrored;
+	}
 	.swimming-shark--patrol .swimming-shark__front {
-		animation: shark-face 16s ease-in-out infinite;
+		animation: shark-face 16s linear infinite;
 	}
 
 	@keyframes shark-patrol {
@@ -399,47 +511,88 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 			transform: translate(0, 0);
 		}
 	}
-	/* Edge-on, the side view is only a sliver: it fades out as it gets there. */
+	/* The side view fades as it nears edge-on, where it is only a sliver. */
 	@keyframes shark-turn {
 		0%,
 		42% {
 			opacity: 1;
 			transform: rotateY(0deg) scale(1);
 		}
-		46% {
+		43.7% {
 			opacity: 0;
-			transform: rotateY(-90deg) scale(1.08);
+			transform: rotateY(-55deg) scale(1.04);
+		}
+		47.8% {
+			opacity: 0;
+			transform: rotateY(-125deg) scale(1.04);
 		}
 		50%,
 		92% {
 			opacity: 1;
 			transform: rotateY(-180deg) scale(1);
 		}
-		96% {
+		93.7% {
 			opacity: 0;
-			transform: rotateY(-90deg) scale(1.08);
+			transform: rotateY(-125deg) scale(1.04);
+		}
+		97.8% {
+			opacity: 0;
+			transform: rotateY(-55deg) scale(1.04);
 		}
 		100% {
 			opacity: 1;
 			transform: rotateY(0deg) scale(1);
 		}
 	}
-	@keyframes shark-face {
+	/* Frame 1 going out, frame 3 coming back (nose right). */
+	@keyframes shark-quarter {
 		0%,
-		43%,
-		49%,
-		93%,
-		99%,
+		43.3%,
+		45.2%,
+		96.3%,
+		98.2%,
 		100% {
 			opacity: 0;
-			transform: scale(0.85);
 		}
-		45.5%,
-		46.5%,
-		95.5%,
-		96.5% {
+		43.7%,
+		44.8%,
+		96.7%,
+		97.8% {
 			opacity: 1;
-			transform: scale(1.05);
+		}
+	}
+	/* Frame 2 both ways: facing you. */
+	@keyframes shark-face {
+		0%,
+		44.8%,
+		46.7%,
+		94.8%,
+		96.7%,
+		100% {
+			opacity: 0;
+		}
+		45.2%,
+		46.3%,
+		95.2%,
+		96.3% {
+			opacity: 1;
+		}
+	}
+	/* Frame 3 going out, frame 1 coming back (nose left). */
+	@keyframes shark-quarter-mirrored {
+		0%,
+		46.3%,
+		48.2%,
+		93.3%,
+		95.2%,
+		100% {
+			opacity: 0;
+		}
+		46.7%,
+		47.8%,
+		93.7%,
+		94.8% {
+			opacity: 1;
 		}
 	}
 	@keyframes shark-front-fin {
