@@ -1,0 +1,477 @@
+---
+/*
+ * A little reef for the swimming shark: water with drifting light, a sand
+ * floor, coral behind and in front of the shark so it swims between them,
+ * passing fish and rising bubbles. Inline SVG and CSS only, no JavaScript.
+ * Decorative, so hidden from assistive tech; reset.css stops the motion for
+ * visitors who prefer reduced motion, and the scene still reads standing
+ * still.
+ *
+ * The scene is drawn on a 480 × 180 grid and the tank keeps that 8:3 shape,
+ * so the shark and fish are sized in container units (cqi) to match.
+ */
+import SwimmingShark from './SwimmingShark.astro';
+---
+
+<div class="shark-tank" aria-hidden="true">
+	<svg
+		class="shark-tank__scene"
+		viewBox="0 0 480 180"
+		preserveAspectRatio="xMidYMax slice"
+		xmlns="http://www.w3.org/2000/svg"
+		focusable="false"
+	>
+		<path
+			class="shark-tank__reef-far"
+			d="M 0 132 C 60 112 120 130 180 118 C 260 102 320 128 400 112 C 440 104 465 114 480 108 L 480 180 L 0 180 Z"
+		></path>
+		<g class="shark-tank__coral-back">
+			<path
+				d="M 330 156 L 330 112 M 330 132 L 314 116 L 312 98 M 330 124 L 346 106 L 350 90 M 330 112 L 326 94 M 314 116 L 304 110 M 346 106 L 358 102"
+			></path>
+		</g>
+		<g class="shark-tank__sway shark-tank__sway--back">
+			<path d="M 268 158 C 262 136 274 120 266 100"></path>
+			<path d="M 276 158 C 282 140 272 126 280 112"></path>
+		</g>
+		<path
+			class="shark-tank__brain-coral"
+			d="M 176 156 C 176 128 228 128 228 156 Z"></path>
+		<path
+			class="shark-tank__brain-coral-lines"
+			d="M 186 150 C 190 140 198 146 202 138 C 206 146 214 140 218 150 M 194 154 C 198 148 206 152 210 146"
+		></path>
+		<path
+			class="shark-tank__sand"
+			d="M 0 154 C 70 146 140 162 220 154 C 300 146 380 162 480 150 L 480 180 L 0 180 Z"
+		></path>
+		<path
+			class="shark-tank__ripples"
+			d="M 110 166 C 120 162 130 162 140 166 M 300 168 C 312 164 322 164 334 168 M 380 164 C 388 161 396 161 404 164"
+		></path>
+		<ellipse class="shark-tank__pebble" cx="160" cy="170" rx="5" ry="3"
+		></ellipse>
+		<ellipse class="shark-tank__pebble" cx="354" cy="160" rx="4" ry="2.5"
+		></ellipse>
+		<path
+			class="shark-tank__starfish"
+			d="M 250 157 L 252.2 162.9 L 258.6 163.2 L 253.6 167.2 L 255.3 173.3 L 250 169.8 L 244.7 173.3 L 246.4 167.2 L 241.4 163.2 L 247.8 162.9 Z"
+		></path>
+	</svg>
+
+	<svg
+		class="shark-tank__fish shark-tank__fish--school"
+		viewBox="0 0 60 30"
+		xmlns="http://www.w3.org/2000/svg"
+		focusable="false"
+	>
+		<path d="M 2 8 C 8 2 16 4 18 8 L 24 4 L 24 12 L 18 8 C 16 12 8 14 2 8 Z"
+		></path>
+		<path
+			d="M 22 22 C 28 16 36 18 38 22 L 44 18 L 44 26 L 38 22 C 36 26 28 28 22 22 Z"
+		></path>
+		<path
+			d="M 34 10 C 40 4 48 6 50 10 L 56 6 L 56 14 L 50 10 C 48 14 40 16 34 10 Z"
+		></path>
+	</svg>
+	<svg
+		class="shark-tank__fish shark-tank__fish--coral"
+		viewBox="0 0 40 20"
+		xmlns="http://www.w3.org/2000/svg"
+		focusable="false"
+	>
+		<path
+			d="M 3 10 C 8 2 20 2 27 10 L 38 3 L 35 10 L 38 17 L 27 10 C 20 18 8 18 3 10 Z"
+		></path>
+		<path class="shark-tank__fish-stripe" d="M 14 4.5 L 14 15.5"></path>
+		<circle class="shark-tank__fish-eye" cx="8.5" cy="8.5" r="1.6"></circle>
+	</svg>
+
+	<span class="shark-tank__bubble"></span>
+	<span class="shark-tank__bubble"></span>
+	<span class="shark-tank__bubble"></span>
+	<span class="shark-tank__bubble"></span>
+
+	<div class="shark-tank__swimmer">
+		<SwimmingShark />
+	</div>
+
+	<svg
+		class="shark-tank__fish shark-tank__fish--seagrass"
+		viewBox="0 0 40 20"
+		xmlns="http://www.w3.org/2000/svg"
+		focusable="false"
+	>
+		<path
+			d="M 3 10 C 8 2 20 2 27 10 L 38 3 L 35 10 L 38 17 L 27 10 C 20 18 8 18 3 10 Z"
+		></path>
+		<circle class="shark-tank__fish-eye" cx="8.5" cy="8.5" r="1.6"></circle>
+	</svg>
+
+	<svg
+		class="shark-tank__scene"
+		viewBox="0 0 480 180"
+		preserveAspectRatio="xMidYMax slice"
+		xmlns="http://www.w3.org/2000/svg"
+		focusable="false"
+	>
+		<g class="shark-tank__coral-front">
+			<path
+				d="M 36 180 L 36 124 M 36 152 L 18 134 L 16 112 M 36 140 L 54 120 L 56 100 M 36 124 L 30 102 M 18 134 L 8 126 M 54 120 L 66 114"
+			></path>
+		</g>
+		<g class="shark-tank__sway">
+			<path d="M 82 180 C 76 160 88 146 80 128"></path>
+			<path d="M 90 180 C 96 164 86 150 94 138"></path>
+		</g>
+		<g class="shark-tank__tubes">
+			<rect x="418" y="132" width="12" height="50" rx="6"></rect>
+			<rect x="432" y="114" width="13" height="68" rx="6.5"></rect>
+			<rect x="447" y="140" width="11" height="42" rx="5.5"></rect>
+		</g>
+		<g class="shark-tank__tube-mouths">
+			<ellipse cx="424" cy="136" rx="4" ry="2"></ellipse>
+			<ellipse cx="438.5" cy="118" rx="4.5" ry="2.2"></ellipse>
+			<ellipse cx="452.5" cy="144" rx="3.5" ry="1.8"></ellipse>
+		</g>
+		<g class="shark-tank__sway shark-tank__sway--slow">
+			<path d="M 402 180 C 396 164 408 152 400 138"></path>
+		</g>
+		<path
+			class="shark-tank__sand shark-tank__sand--front"
+			d="M 0 174 C 100 168 200 178 300 172 C 380 168 440 176 480 171 L 480 180 L 0 180 Z"
+		></path>
+	</svg>
+</div>
+
+<style>
+	.shark-tank {
+		/* Ocean blue with a little seagrass in it, so the water reads teal. */
+		--water: color-mix(
+			in srgb,
+			var(--theme-surface-1) 75%,
+			var(--theme-seagrass)
+		);
+		--water-top: color-mix(in srgb, var(--water) 12%, transparent);
+		--water-bottom: color-mix(in srgb, var(--water) 36%, transparent);
+		--water-light: color-mix(
+			in srgb,
+			var(--theme-on-surface-1) 45%,
+			transparent
+		);
+		--reef-far: color-mix(in srgb, var(--theme-surface-1) 22%, transparent);
+		--sand: color-mix(
+			in srgb,
+			var(--theme-primary) 35%,
+			var(--theme-on-surface-1)
+		);
+		--sand-shade: color-mix(in srgb, var(--sand) 70%, var(--theme-primary));
+		--tank-bubble: color-mix(in srgb, var(--theme-surface-1) 50%, transparent);
+		/* Coral behind the shark is hazed by the water in front of it. */
+		--coral-far: color-mix(
+			in srgb,
+			var(--theme-coral) 55%,
+			var(--theme-surface-1)
+		);
+		position: relative;
+		container-type: inline-size;
+		width: 100%;
+		max-width: 32rem;
+		aspect-ratio: 8 / 3;
+		margin-block-end: 1.5rem;
+		overflow: hidden;
+		border-radius: var(--theme-shape-radius);
+		background: linear-gradient(var(--water-top), var(--water-bottom));
+		box-shadow: inset 0 0 0 1px
+			color-mix(in srgb, var(--theme-surface-1) 18%, transparent);
+	}
+	:global([data-theme='dark']) .shark-tank {
+		--water-top: color-mix(in srgb, var(--water) 40%, transparent);
+		--water-bottom: color-mix(in srgb, var(--water) 85%, transparent);
+		--water-light: color-mix(
+			in srgb,
+			var(--theme-on-surface-1) 14%,
+			transparent
+		);
+		--reef-far: color-mix(in srgb, var(--theme-bg) 45%, transparent);
+		/* Moonlit sand: the sand ink sunk into the deep blue. */
+		--sand: color-mix(
+			in srgb,
+			var(--theme-on-surface-1) 40%,
+			var(--theme-surface-1)
+		);
+		--tank-bubble: color-mix(
+			in srgb,
+			var(--theme-on-surface-1) 55%,
+			transparent
+		);
+		--coral-far: color-mix(
+			in srgb,
+			var(--theme-coral) 45%,
+			var(--theme-surface-1)
+		);
+	}
+
+	/* Sunlight: slanted shafts that slowly drift, fading toward the floor. */
+	.shark-tank::before {
+		content: '';
+		position: absolute;
+		inset: 0 -30%;
+		background: repeating-linear-gradient(
+			105deg,
+			transparent 0 2.5rem,
+			var(--water-light) 2.5rem 3.5rem,
+			transparent 3.5rem 6rem
+		);
+		mask-image: linear-gradient(black, transparent 80%);
+		opacity: 0.6;
+		animation: shark-tank-rays 14s ease-in-out infinite alternate;
+	}
+	/* The surface: a rolling wave line along the top edge. */
+	.shark-tank::after {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		height: 0.6rem;
+		background: radial-gradient(
+				60% 100% at 50% 0%,
+				var(--water-light) 96%,
+				transparent 100%
+			)
+			0 0 / 2.4rem 100% repeat-x;
+		animation: shark-tank-surface 6s linear infinite;
+	}
+
+	.shark-tank__scene {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.shark-tank__reef-far {
+		fill: var(--reef-far);
+	}
+	.shark-tank__sand {
+		fill: var(--sand);
+	}
+	.shark-tank__sand--front {
+		fill: var(--sand-shade);
+	}
+	.shark-tank__ripples,
+	.shark-tank__brain-coral-lines {
+		fill: none;
+		stroke: var(--sand-shade);
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.shark-tank__pebble {
+		fill: var(--sand-shade);
+	}
+	.shark-tank__starfish {
+		fill: var(--theme-primary);
+		stroke: var(--theme-primary);
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
+	.shark-tank__brain-coral {
+		fill: color-mix(in srgb, var(--theme-seagrass) 70%, var(--theme-surface-1));
+	}
+	.shark-tank__brain-coral-lines {
+		stroke: color-mix(
+			in srgb,
+			var(--theme-seagrass) 50%,
+			var(--theme-surface-1)
+		);
+	}
+	.shark-tank__coral-back,
+	.shark-tank__coral-front {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.shark-tank__coral-back {
+		stroke: var(--coral-far);
+		stroke-width: 7;
+	}
+	.shark-tank__coral-front {
+		stroke: var(--theme-coral);
+		stroke-width: 9;
+	}
+	.shark-tank__tubes {
+		fill: var(--theme-coral);
+	}
+	.shark-tank__tube-mouths {
+		fill: color-mix(in srgb, var(--theme-coral) 55%, var(--theme-on-primary));
+	}
+
+	/* Seagrass rocks gently from its root. */
+	.shark-tank__sway {
+		fill: none;
+		stroke: var(--theme-seagrass);
+		stroke-width: 4;
+		stroke-linecap: round;
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
+		animation: shark-tank-sway 4s ease-in-out infinite alternate;
+	}
+	.shark-tank__sway--back {
+		stroke: color-mix(
+			in srgb,
+			var(--theme-seagrass) 60%,
+			var(--theme-surface-1)
+		);
+		animation-delay: -1.5s;
+	}
+	.shark-tank__sway--slow {
+		animation-duration: 5.5s;
+	}
+
+	/* The shark's depth layer: between the back reef and the front coral. */
+	.shark-tank__swimmer {
+		--shark-width: 26cqi;
+		--shark-patrol-distance: 62cqi;
+		--shark-patrol-dive: 7cqi;
+		position: absolute;
+		top: 16%;
+		left: 6cqi;
+	}
+
+	/*
+	 * Fish cross the tank right to left and are clipped by its edges. At rest
+	 * (reduced motion) each sits at its --fish-rest spot instead.
+	 */
+	.shark-tank__fish {
+		position: absolute;
+		left: 0;
+		translate: var(--fish-rest) 0;
+		animation: shark-tank-fish var(--fish-time) linear var(--fish-delay)
+			infinite;
+	}
+	.shark-tank__fish path {
+		fill: currentColor;
+	}
+	.shark-tank__fish-stripe {
+		fill: none;
+		stroke: var(--theme-on-surface-1);
+		stroke-width: 2.5;
+		stroke-linecap: round;
+	}
+	.shark-tank__fish-eye {
+		fill: var(--theme-on-primary);
+	}
+	.shark-tank__fish--school {
+		--fish-rest: 70cqi;
+		--fish-time: 26s;
+		--fish-delay: -9s;
+		top: 12%;
+		width: 9cqi;
+		color: color-mix(in srgb, var(--theme-on-surface-1) 70%, transparent);
+	}
+	.shark-tank__fish--coral {
+		--fish-rest: 22cqi;
+		--fish-time: 17s;
+		--fish-delay: -3s;
+		top: 58%;
+		width: 7cqi;
+		color: var(--theme-coral);
+	}
+	/* The one in front swims the other way, faster, close to the glass. */
+	.shark-tank__fish--seagrass {
+		--fish-rest: 52cqi;
+		--fish-time: 12s;
+		--fish-delay: -7s;
+		top: 70%;
+		width: 8cqi;
+		color: var(--theme-seagrass);
+		scale: -1 1;
+		animation-direction: reverse;
+	}
+
+	/* Bubbles rise from the back coral and the brain coral. */
+	.shark-tank__bubble {
+		position: absolute;
+		bottom: 18%;
+		left: 69%;
+		width: 1.6cqi;
+		aspect-ratio: 1;
+		border: 1.5px solid var(--tank-bubble);
+		border-radius: 50%;
+		opacity: 0;
+		animation: shark-tank-bubble 5s ease-in infinite;
+	}
+	.shark-tank__bubble:nth-of-type(2) {
+		left: 70.5%;
+		width: 1.1cqi;
+		animation-delay: 1.3s;
+	}
+	.shark-tank__bubble:nth-of-type(3) {
+		left: 42%;
+		bottom: 22%;
+		width: 1.4cqi;
+		animation-delay: 2.4s;
+	}
+	.shark-tank__bubble:nth-of-type(4) {
+		left: 43%;
+		bottom: 22%;
+		width: 0.9cqi;
+		animation-delay: 3.6s;
+	}
+
+	@keyframes shark-tank-rays {
+		from {
+			transform: translateX(-4%);
+		}
+		to {
+			transform: translateX(4%);
+		}
+	}
+	@keyframes shark-tank-surface {
+		to {
+			background-position: 2.4rem 0;
+		}
+	}
+	@keyframes shark-tank-sway {
+		from {
+			rotate: -6deg;
+		}
+		to {
+			rotate: 6deg;
+		}
+	}
+	@keyframes shark-tank-fish {
+		0% {
+			translate: 105cqi 0;
+		}
+		25% {
+			translate: 76cqi -1.5cqi;
+		}
+		50% {
+			translate: 47cqi 0;
+		}
+		75% {
+			translate: 18cqi 1.5cqi;
+		}
+		100% {
+			translate: -12cqi 0;
+		}
+	}
+	@keyframes shark-tank-bubble {
+		0% {
+			opacity: 0;
+			transform: translate(0, 0);
+		}
+		10% {
+			opacity: 1;
+		}
+		50% {
+			transform: translate(1cqi, -14cqi);
+		}
+		90% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			transform: translate(-0.5cqi, -30cqi);
+		}
+	}
+</style>
