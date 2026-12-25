@@ -4,13 +4,14 @@ There is exactly one form on the site: `src/components/forms/ContactForm.astro`,
 
 ## How it submits
 
-A plain HTML `POST` to [Web3Forms](https://web3forms.com), which emails each submission to the inbox tied to the access key. There is no JavaScript, no fetch, no validation library, and no server of our own:
+A plain HTML `POST` to [Web3Forms](https://web3forms.com), which emails each submission to the inbox tied to the access key. There is no validation library and no server of our own. The form works with JavaScript off; a small script improves it when JavaScript is on (see below):
 
 ```astro
 <form
 	name="Contact Form"
 	method="POST"
 	action="https://api.web3forms.com/submit"
+	data-contact-form
 >
 	<input type="hidden" name="access_key" value={accessKey} />
 	<input type="hidden" name="subject" value="New contact form submission" />
@@ -24,7 +25,16 @@ A plain HTML `POST` to [Web3Forms](https://web3forms.com), which emails each sub
 - These hidden inputs are the one place a raw `<input>` is allowed in a form: `FormInput` renders a label and a visible field, which a hidden value has no use for.
 - Web3Forms runs its own server-side spam filter on every submission. Its captcha options (hCaptcha, reCAPTCHA, Turnstile) all load a third-party script, which this site doesn't ship, so none is enabled.
 
-Keep it that way. If a change seems to need client-side submission handling, the static-site premise is worth re-examining first.
+## The submit script
+
+Without JavaScript, a failed submission lands on a Web3Forms error page with no way back to the site. So `ContactForm.astro` carries a `<script>` that takes over the submit when JavaScript runs:
+
+- It posts the same `FormData` with `fetch` and `Accept: application/json`, leaving out `redirect`.
+- While sending, the button is disabled and reads "Sending…".
+- On success it goes to the **path** of `redirect` (`/company/thanks`), not the absolute URL, so a preview deploy stays on its own host.
+- On failure it puts the error, including Web3Forms' reason when there is one, into the `.form-status` paragraph (`role="alert"`, set with `textContent`), and points to the email address as a fallback.
+
+The form stays a working plain HTML `POST`, so the script is an enhancement, not a requirement. Don't make the form depend on it: keep `method`, `action` and `redirect` in the markup. Astro inlines the script, so no `.js` file is emitted; `test/build/output.test.ts` fails if one is.
 
 ## The honeypot — do not remove
 

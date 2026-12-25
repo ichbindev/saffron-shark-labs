@@ -249,6 +249,27 @@ describe('site output', () => {
 		}
 	});
 
+	/*
+	 * The contact form submits in the background when JavaScript runs. That
+	 * script must be inlined, and the form must still work without it.
+	 */
+	it('inlines the contact submit script and keeps the no-JS fallback', () => {
+		const contact = documents['/company/contact'];
+		const scripts = [...contact.querySelectorAll('script')];
+		expect(scripts.some(script => script.getAttribute('src'))).toBe(false);
+		expect(
+			scripts.some(script =>
+				script.textContent?.includes('[data-contact-form]'),
+			),
+		).toBe(true);
+
+		const form = contact.querySelector('[data-contact-form]');
+		expect(form?.getAttribute('action')).toBe(
+			'https://api.web3forms.com/submit',
+		);
+		expect(contact.querySelector('input[name="redirect"]')).not.toBeNull();
+	});
+
 	it('keeps the contact honeypot in the built page', () => {
 		expect(
 			documents['/company/contact'].querySelector('[name="Username"]'),

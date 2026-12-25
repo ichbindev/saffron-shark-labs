@@ -79,6 +79,14 @@ describe('ContactForm', () => {
 		expect(honeypot?.hasAttribute('hidden')).toBe(false);
 	});
 
+	// The submit script reports failures here. It starts hidden and is announced
+	// to screen readers when it appears.
+	it('has a hidden status line for submit errors', () => {
+		const status = document.querySelector('[data-contact-form] .form-status');
+		expect(status?.getAttribute('role')).toBe('alert');
+		expect(status?.hasAttribute('hidden')).toBe(true);
+	});
+
 	it('has a submit button', () => {
 		expect(document.querySelector('button')).not.toBeNull();
 	});
