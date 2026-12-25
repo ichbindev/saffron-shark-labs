@@ -18,6 +18,7 @@ const PAGES = {
 	'/': 'index.html',
 	'/company/about': 'company/about/index.html',
 	'/company/contact': 'company/contact/index.html',
+	'/company/thanks': 'company/thanks/index.html',
 	'/404': '404.html',
 } as const;
 
@@ -166,6 +167,12 @@ describe('site output', () => {
 		);
 	});
 
+	it('keeps the post-submit thanks page out of the sitemap', () => {
+		expect(readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8')).not.toContain(
+			'/company/thanks',
+		);
+	});
+
 	/*
 	 * Every content image goes through astro:assets, which re-encodes it at build
 	 * time — the four originals were 3.7MB of jpeg/png and come out as 347kB of
@@ -240,6 +247,34 @@ describe('site output', () => {
 				page,
 			).not.toBeNull();
 		}
+	});
+
+	/*
+	 * The contact form submits in the background when JavaScript runs. That
+	 * script must be inlined, and the form must still work without it.
+	 */
+	it('inlines the contact submit script and keeps the no-JS fallback', () => {
+		const contact = documents['/company/contact'];
+		const scripts = [...contact.querySelectorAll('script')];
+		expect(scripts.some(script => script.getAttribute('src'))).toBe(false);
+		expect(
+			scripts.some(script =>
+				script.textContent?.includes('[data-contact-form]'),
+			),
+		).toBe(true);
+
+		const script = scripts.find(script =>
+			script.textContent?.includes('[data-contact-form]'),
+		)?.textContent;
+		// Reply-to from our PascalCase field, and a reset when Back restores the page.
+		expect(script).toContain('replyto');
+		expect(script).toContain('pageshow');
+
+		const form = contact.querySelector('[data-contact-form]');
+		expect(form?.getAttribute('action')).toBe(
+			'https://api.web3forms.com/submit',
+		);
+		expect(contact.querySelector('input[name="redirect"]')).not.toBeNull();
 	});
 
 	it('keeps the contact honeypot in the built page', () => {

@@ -47,7 +47,7 @@ If a change is visual, also run `pnpm dev` and look at the affected page **in bo
 - **Order every component the same way:** frontmatter, then markup, then `<style>`.
 - **Styles are colocated and scoped.** A component's CSS lives in its own `<style>` block. Only put a rule in `src/styles/` if it genuinely applies site-wide.
 - **Colors, spacing, radii, and fonts come from CSS custom properties** defined in `src/styles/theme.css`. Never hard-code a hex color in a component — the site has a light/dark theme switcher and a literal color breaks one of them.
-- **No client-side JavaScript unless the feature requires it.** Pages ship zero JS by default; keep it that way.
+- **No client-side JavaScript unless the feature requires it.** Pages ship zero JS by default; keep it that way. The few scripts that exist, and why each one earns its place, are listed in `conventions/astro-components.md`.
 - **TypeScript is optional here.** Config files (`src/config/*.js`), the icons module, and helpers are plain JavaScript. `.astro` frontmatter is TypeScript-capable and a few components declare `export interface Props`, but most do not. Match the file you are editing rather than converting it.
 
 ## Key Directories

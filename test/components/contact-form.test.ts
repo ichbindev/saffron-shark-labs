@@ -11,18 +11,51 @@ beforeAll(async () => {
 });
 
 describe('ContactForm', () => {
-	it('posts to the form backend', () => {
+	it('posts to Web3Forms', () => {
 		const form = document.querySelector('form');
 		expect(form?.getAttribute('method')).toBe('POST');
-		expect(form?.getAttribute('action')).toMatch(
-			/^https:\/\/www\.formbackend\.com\/f\//,
+		expect(form?.getAttribute('action')).toBe(
+			'https://api.web3forms.com/submit',
 		);
+	});
+
+	// Web3Forms keys are UUIDs. This fails while the placeholder is still in place.
+	it('sends a real Web3Forms access key', () => {
+		const key = document
+			.querySelector('input[type="hidden"][name="access_key"]')
+			?.getAttribute('value');
+		expect(key).toMatch(
+			/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+		);
+	});
+
+	// Without a redirect a no-JS submit lands on web3forms.com. Free plans only
+	// allow redirects back to our own domain.
+	it('redirects back to the site after submitting', () => {
+		expect(
+			document.querySelector('input[name="redirect"]')?.getAttribute('value'),
+		).toBe('https://saffronsharklabs.com/company/thanks');
 	});
 
 	it('sends the field names the form backend records', () => {
 		for (const field of REAL_FIELDS) {
 			expect(document.querySelector(`[name="${field}"]`)).not.toBeNull();
 		}
+	});
+
+	it('requires the fields a reply needs', () => {
+		for (const field of ['Name', 'Email', 'Message']) {
+			expect(
+				document.querySelector(`[name="${field}"]`)?.hasAttribute('required'),
+				field,
+			).toBe(true);
+		}
+	});
+
+	it('does not require the honeypot, which humans never see', () => {
+		expect(
+			document.querySelector('[name="Username"]')?.hasAttribute('required'),
+		).toBe(false);
 	});
 
 	it('labels every real field', () => {
@@ -44,6 +77,14 @@ describe('ContactForm', () => {
 		const honeypot = document.querySelector('[name="Username"]');
 		expect(honeypot?.getAttribute('type')).toBe('text');
 		expect(honeypot?.hasAttribute('hidden')).toBe(false);
+	});
+
+	// The submit script reports failures here. It starts hidden and is announced
+	// to screen readers when it appears.
+	it('has a hidden status line for submit errors', () => {
+		const status = document.querySelector('[data-contact-form] .form-status');
+		expect(status?.getAttribute('role')).toBe('alert');
+		expect(status?.hasAttribute('hidden')).toBe(true);
 	});
 
 	it('has a submit button', () => {
