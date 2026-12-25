@@ -96,12 +96,27 @@ const redirect = new URL('/company/thanks', settings.url).href;
 			status.hidden = false;
 		};
 
+		const resetButton = () => {
+			button.disabled = false;
+			button.textContent = label;
+		};
+
+		// After a successful send the button is left disabled while we navigate
+		// away. If the visitor comes Back, the browser can restore the page from
+		// its back/forward cache in that state, so put it right.
+		window.addEventListener('pageshow', event => {
+			if (event.persisted) resetButton();
+		});
+
 		form.addEventListener('submit', async event => {
 			event.preventDefault();
 			const data = new FormData(form);
 			// A path, not the absolute URL, so preview deploys stay on their own host.
 			const thanks = new URL(String(data.get('redirect'))).pathname;
 			data.delete('redirect');
+			// Web3Forms takes the reply-to address from a field named `email`, and ours
+			// is `Email`, so set it explicitly.
+			data.set('replyto', String(data.get('Email') ?? ''));
 
 			button.disabled = true;
 			button.textContent = 'Sending…';
@@ -115,6 +130,8 @@ const redirect = new URL('/company/thanks', settings.url).href;
 				});
 				const result = await response.json().catch(() => ({}));
 				if (response.ok && result.success) {
+					// Cleared so coming Back doesn't offer the same message to resend.
+					form.reset();
 					window.location.assign(thanks);
 					return;
 				}
@@ -123,8 +140,7 @@ const redirect = new URL('/company/thanks', settings.url).href;
 				showError();
 			}
 
-			button.disabled = false;
-			button.textContent = label;
+			resetButton();
 		});
 	}
 </script>

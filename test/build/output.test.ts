@@ -263,6 +263,13 @@ describe('site output', () => {
 			),
 		).toBe(true);
 
+		const script = scripts.find(script =>
+			script.textContent?.includes('[data-contact-form]'),
+		)?.textContent;
+		// Reply-to from our PascalCase field, and a reset when Back restores the page.
+		expect(script).toContain('replyto');
+		expect(script).toContain('pageshow');
+
 		const form = contact.querySelector('[data-contact-form]');
 		expect(form?.getAttribute('action')).toBe(
 			'https://api.web3forms.com/submit',

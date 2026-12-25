@@ -30,8 +30,10 @@ A plain HTML `POST` to [Web3Forms](https://web3forms.com), which emails each sub
 Without JavaScript, a failed submission lands on a Web3Forms error page with no way back to the site. So `ContactForm.astro` carries a `<script>` that takes over the submit when JavaScript runs:
 
 - It posts the same `FormData` with `fetch` and `Accept: application/json`, leaving out `redirect`.
+- It adds `replyto`, copied from `Email`, so hitting Reply on the notification reaches the visitor. Web3Forms takes the reply-to from a field named `email` by default, and ours is `Email`. Without JavaScript the plain POST sends no `replyto`.
 - While sending, the button is disabled and reads "Sending…".
-- On success it goes to the **path** of `redirect` (`/company/thanks`), not the absolute URL, so a preview deploy stays on its own host.
+- On success it clears the form, then goes to the **path** of `redirect` (`/company/thanks`), not the absolute URL, so a preview deploy stays on its own host.
+- On a `pageshow` from the back/forward cache it re-enables the button. Otherwise pressing Back after a send brings back a page with the button stuck on "Sending…".
 - On failure it puts the error, including Web3Forms' reason when there is one, into the `.form-status` paragraph (`role="alert"`, set with `textContent`), and points to the email address as a fallback.
 
 The form stays a working plain HTML `POST`, so the script is an enhancement, not a requirement. Don't make the form depend on it: keep `method`, `action` and `redirect` in the markup. Astro inlines the script, so no `.js` file is emitted; `test/build/output.test.ts` fails if one is.
