@@ -162,10 +162,15 @@ import Wrasse from './reef/Wrasse.astro';
 		animation: shark-tank-surface 6s linear infinite;
 	}
 
-	/* The shark's depth layer: between the back reef and the front coral. */
+	/*
+	 * The shark's depth layer: between the back reef and the front coral.
+	 * Its patrol runs from well past the left edge to well past the right,
+	 * so it turns around out of sight; at rest it sits at left: 6cqi.
+	 */
 	.shark-tank__swimmer {
 		--shark-width: 26cqi;
-		--shark-patrol-distance: 62cqi;
+		--shark-patrol-start: -44cqi;
+		--shark-patrol-distance: 142cqi;
 		--shark-patrol-dive: 7cqi;
 		position: absolute;
 		top: 16%;
@@ -189,7 +194,7 @@ import Wrasse from './reef/Wrasse.astro';
 		--cruise-time: 26s;
 		--cruise-delay: -9s;
 		top: 9%;
-		width: 10cqi;
+		width: 11.5cqi;
 		opacity: 0.75;
 	}
 	.shark-tank__cruiser--clownfish {
@@ -200,13 +205,13 @@ import Wrasse from './reef/Wrasse.astro';
 		width: 8.5cqi;
 	}
 	/*
-	 * The turtle comes by half as often as the clownfish (every 36s), takes
-	 * its time crossing, then is away for the rest of its cycle.
+	 * The turtle is the rarest visitor (once a minute) and the slowest: it
+	 * takes about 30s to cross, then is away for the rest of its cycle.
 	 */
 	.shark-tank__cruiser--turtle {
 		--cruise-rest: 58cqi;
-		--cruise-time: 36s;
-		--cruise-delay: -6s;
+		--cruise-time: 60s;
+		--cruise-delay: -8s;
 		top: 12%;
 		width: 13.5cqi;
 		animation-name: shark-tank-cruise;
@@ -286,10 +291,10 @@ import Wrasse from './reef/Wrasse.astro';
 		0% {
 			translate: 105cqi 0;
 		}
-		27% {
+		25% {
 			translate: 38cqi 2cqi;
 		}
-		55%,
+		50%,
 		100% {
 			translate: -25cqi 0;
 		}

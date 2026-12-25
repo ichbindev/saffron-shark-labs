@@ -283,7 +283,7 @@ const eel =
 	 */
 	.reef-back__eel-jaw {
 		transform-origin: 100% 0%;
-		animation: reef-eel-jaw 14s ease-in-out infinite;
+		animation: reef-eel-jaw 36s ease-in-out infinite;
 	}
 	.reef-back__eel-jaw-fill {
 		fill: color-mix(in srgb, var(--theme-seagrass) 40%, var(--theme-primary));
@@ -294,11 +294,11 @@ const eel =
 	.reef-back__eel-throat {
 		fill: var(--reef-ink);
 		opacity: 0;
-		animation: reef-eel-throat 14s ease-in-out infinite;
+		animation: reef-eel-throat 36s ease-in-out infinite;
 	}
 	.reef-back__eel-throat + .reef-back__eel-teeth {
 		opacity: 0;
-		animation: reef-eel-throat 14s ease-in-out infinite;
+		animation: reef-eel-throat 36s ease-in-out infinite;
 	}
 	.reef-back__eel-teeth {
 		fill: var(--theme-on-surface-1);
@@ -310,15 +310,16 @@ const eel =
 		fill: var(--reef-ink);
 	}
 	/*
-	 * Every 14s the eel slides out of the hole in the rock's side, lifts its
-	 * head, dips it, and slides back in. Hidden (inside the rock) is its
-	 * resting place, so with motion reduced it simply stays home. It pivots
-	 * where its body meets the hole.
+	 * Twice every 36s the eel slides out of the hole in the rock's side,
+	 * looks about and slides back in: a short visit (about 9s out, one
+	 * yawn) and a long one (about 12s out, two yawns). Hidden (inside the
+	 * rock) is its resting place, so with motion reduced it simply stays
+	 * home. It pivots where its body meets the hole.
 	 */
 	.reef-back__eel {
 		transform-origin: 100% 50%;
 		transform: translateX(58px);
-		animation: reef-eel 14s ease-in-out infinite;
+		animation: reef-eel 36s ease-in-out infinite;
 	}
 
 	.reef-back__sand {
@@ -353,49 +354,183 @@ const eel =
 		}
 	}
 	@keyframes reef-eel-jaw {
-		0%,
-		45%,
-		55%,
+		0% {
+			transform: rotate(0deg);
+		}
+		10.83% {
+			transform: rotate(0deg);
+		}
+		12.39% {
+			transform: rotate(-26deg);
+		}
+		13.17% {
+			transform: rotate(-26deg);
+		}
+		14.72% {
+			transform: rotate(0deg);
+		}
+		55.28% {
+			transform: rotate(0deg);
+		}
+		56.83% {
+			transform: rotate(-26deg);
+		}
+		57.61% {
+			transform: rotate(-26deg);
+		}
+		59.17% {
+			transform: rotate(0deg);
+		}
+		71.94% {
+			transform: rotate(0deg);
+		}
+		73.5% {
+			transform: rotate(-26deg);
+		}
+		74.28% {
+			transform: rotate(-26deg);
+		}
+		75.83% {
+			transform: rotate(0deg);
+		}
 		100% {
 			transform: rotate(0deg);
 		}
-		49%,
-		51% {
-			transform: rotate(-26deg);
-		}
 	}
 	@keyframes reef-eel-throat {
-		0%,
-		45%,
-		55%,
+		0% {
+			opacity: 0;
+		}
+		10.83% {
+			opacity: 0;
+		}
+		11.61% {
+			opacity: 1;
+		}
+		13.94% {
+			opacity: 1;
+		}
+		14.72% {
+			opacity: 0;
+		}
+		55.28% {
+			opacity: 0;
+		}
+		56.06% {
+			opacity: 1;
+		}
+		58.39% {
+			opacity: 1;
+		}
+		59.17% {
+			opacity: 0;
+		}
+		71.94% {
+			opacity: 0;
+		}
+		72.72% {
+			opacity: 1;
+		}
+		75.06% {
+			opacity: 1;
+		}
+		75.83% {
+			opacity: 0;
+		}
 		100% {
 			opacity: 0;
 		}
-		47%,
-		53% {
-			opacity: 1;
-		}
 	}
 	@keyframes reef-eel {
-		0%,
-		30%,
-		70%,
-		100% {
+		0% {
 			transform: translateX(58px) rotate(0deg);
 		}
-		38% {
-			transform: translateX(0) rotate(0deg);
+		5.56% {
+			transform: translateX(58px) rotate(0deg);
 		}
-		44%,
-		48% {
+		8.61% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		16.11% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		17.78% {
 			transform: translateX(-1px) rotate(7deg);
 		}
-		54%,
-		58% {
-			transform: translateX(0) rotate(-4deg);
+		20% {
+			transform: translateX(-1px) rotate(7deg);
 		}
-		62% {
-			transform: translateX(3px) rotate(0deg);
+		20.56% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		21.67% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		22.22% {
+			transform: translateX(0px) rotate(-4deg);
+		}
+		24.17% {
+			transform: translateX(0px) rotate(-4deg);
+		}
+		25.83% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		27.22% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		30.28% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		50% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		53.06% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		60% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		61.67% {
+			transform: translateX(-1px) rotate(6deg);
+		}
+		63.89% {
+			transform: translateX(-1px) rotate(6deg);
+		}
+		64.44% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		65.56% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		66.11% {
+			transform: translateX(0px) rotate(-5deg);
+		}
+		68.33% {
+			transform: translateX(0px) rotate(-5deg);
+		}
+		70% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		75.28% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		76.94% {
+			transform: translateX(-1px) rotate(4deg);
+		}
+		78.33% {
+			transform: translateX(-1px) rotate(4deg);
+		}
+		80% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		81.11% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		84.17% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		100% {
+			transform: translateX(58px) rotate(0deg);
 		}
 	}
 </style>
