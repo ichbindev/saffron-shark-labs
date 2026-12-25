@@ -1,0 +1,293 @@
+---
+/*
+ * The front of the reef, on the same 480 × 180 grid as ReefBack: the pieces
+ * the shark swims behind. Branch coral with polyps, swaying seagrass, a
+ * scallop shell, an anemone, a cluster of tube coral and a lip of sand.
+ * Each is outlined in the shark's navy ink: a branch is drawn twice, a wide
+ * ink stroke under a narrower coral one.
+ */
+const branch =
+	'M 36 180 L 36 124 M 36 152 L 18 134 L 16 112 M 36 140 L 54 120 L 56 100 M 36 124 L 30 102 M 18 134 L 8 126 M 54 120 L 66 114';
+const polyps = [
+	[16, 112],
+	[56, 100],
+	[30, 102],
+	[8, 126],
+	[66, 114],
+	[22, 140],
+	[48, 128],
+	[36, 160],
+];
+const grass = [
+	'M 82 180 C 76 160 88 146 80 128',
+	'M 90 180 C 96 164 86 150 94 138',
+	'M 98 180 C 100 170 96 162 100 154',
+];
+const tentacles = [
+	'M 336 166 C 330 158 328 150 330 144',
+	'M 340 165 C 338 156 338 148 342 142',
+	'M 345 165 C 346 156 348 148 352 143',
+	'M 350 166 C 354 158 358 152 362 149',
+	'M 333 167 C 326 162 322 156 320 150',
+];
+const tubes = [
+	{ x: 418, y: 132, w: 12 },
+	{ x: 432, y: 112, w: 13 },
+	{ x: 447, y: 140, w: 11 },
+];
+---
+
+<svg
+	class="reef-front"
+	viewBox="0 0 480 180"
+	preserveAspectRatio="xMidYMax slice"
+	xmlns="http://www.w3.org/2000/svg"
+	focusable="false"
+>
+	<g class="reef-front__branch">
+		<path class="reef-front__branch-ink" d={branch}></path>
+		<path class="reef-front__branch-fill" d={branch}></path>
+		<path class="reef-front__branch-light" d={branch}></path>
+		{
+			polyps.map(([cx, cy]) => (
+				<circle class="reef-front__polyp" cx={cx} cy={cy} r="1.6" />
+			))
+		}
+	</g>
+
+	<g class="reef-front__grass">
+		{
+			grass.map(d => (
+				<g class="reef-front__blade">
+					<path class="reef-front__blade-ink" d={d} />
+					<path class="reef-front__blade-fill" d={d} />
+				</g>
+			))
+		}
+	</g>
+
+	<g class="reef-front__shell">
+		<path
+			class="reef-front__shell-fill"
+			d="M 150 176 C 140 170 138 160 146 154 C 152 150 160 150 166 154 C 174 160 172 170 162 176 Z"
+		></path>
+		<path
+			class="reef-front__shell-ribs"
+			d="M 156 176 L 146 157 M 156 176 L 151 153 M 156 176 L 156 152 M 156 176 L 161 153 M 156 176 L 166 157"
+		></path>
+		<path
+			class="reef-front__shell-hinge"
+			d="M 150 176 L 152 180 L 160 180 L 162 176 Z"></path>
+	</g>
+
+	<g class="reef-front__anemone">
+		{
+			tentacles.map(d => (
+				<g class="reef-front__tentacle">
+					<path class="reef-front__tentacle-ink" d={d} />
+					<path class="reef-front__tentacle-fill" d={d} />
+				</g>
+			))
+		}
+		<path
+			class="reef-front__anemone-base"
+			d="M 330 176 C 330 170 334 164 342 164 C 350 164 354 170 354 176 Z"
+		></path>
+	</g>
+
+	<g class="reef-front__tubes">
+		{
+			tubes.map(({ x, y, w }) => (
+				<g>
+					<rect
+						class="reef-front__tube"
+						x={x}
+						y={y}
+						width={w}
+						height={182 - y}
+						rx={w / 2}
+					/>
+					<path
+						class="reef-front__tube-light"
+						d={`M ${x + 3} ${y + 8} L ${x + 3} 176`}
+					/>
+					<ellipse
+						class="reef-front__tube-mouth"
+						cx={x + w / 2}
+						cy={y + 4}
+						rx={w / 2 - 2}
+						ry="2"
+					/>
+				</g>
+			))
+		}
+	</g>
+	<g class="reef-front__grass reef-front__grass--slow">
+		<g class="reef-front__blade">
+			<path
+				class="reef-front__blade-ink"
+				d="M 402 180 C 396 164 408 152 400 138"></path>
+			<path
+				class="reef-front__blade-fill"
+				d="M 402 180 C 396 164 408 152 400 138"></path>
+		</g>
+	</g>
+
+	<path
+		class="reef-front__sand"
+		d="M 0 174 C 100 168 200 178 300 172 C 380 168 440 176 480 171 L 480 180 L 0 180 Z"
+	></path>
+	<path
+		class="reef-front__sand-edge"
+		d="M 0 174 C 100 168 200 178 300 172 C 380 168 440 176 480 171"></path>
+</svg>
+
+<style>
+	.reef-front {
+		--reef-ink: var(--theme-on-primary);
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.reef-front * {
+		transform-box: fill-box;
+	}
+	.reef-front__branch path,
+	.reef-front__blade path,
+	.reef-front__tentacle path {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.reef-front__branch-ink {
+		stroke: var(--reef-ink);
+		stroke-width: 12;
+	}
+	.reef-front__branch-fill {
+		stroke: var(--theme-coral);
+		stroke-width: 9;
+	}
+	.reef-front__branch-light {
+		stroke: color-mix(
+			in srgb,
+			var(--theme-coral) 60%,
+			var(--theme-on-surface-1)
+		);
+		stroke-width: 2.5;
+		translate: -2px 0;
+		opacity: 0.8;
+	}
+	.reef-front__polyp {
+		fill: color-mix(in srgb, var(--theme-coral) 45%, var(--theme-on-surface-1));
+	}
+
+	.reef-front__blade {
+		transform-origin: 50% 100%;
+		animation: reef-front-sway 4s ease-in-out infinite alternate;
+	}
+	.reef-front__blade:nth-child(2) {
+		animation-delay: -1.2s;
+	}
+	.reef-front__blade:nth-child(3) {
+		animation-delay: -2.4s;
+	}
+	.reef-front__grass--slow .reef-front__blade {
+		animation-duration: 5.5s;
+	}
+	.reef-front__blade-ink {
+		stroke: var(--reef-ink);
+		stroke-width: 6.5;
+	}
+	.reef-front__blade-fill {
+		stroke: var(--theme-seagrass);
+		stroke-width: 4;
+	}
+
+	.reef-front__shell-fill {
+		fill: color-mix(in srgb, var(--theme-coral) 35%, var(--theme-on-surface-1));
+		stroke: var(--reef-ink);
+		stroke-width: 1.4;
+		stroke-linejoin: round;
+	}
+	.reef-front__shell-ribs {
+		fill: none;
+		stroke: color-mix(in srgb, var(--theme-coral) 70%, var(--reef-ink));
+		stroke-width: 1.1;
+		stroke-linecap: round;
+	}
+	.reef-front__shell-hinge {
+		fill: color-mix(in srgb, var(--theme-coral) 60%, var(--theme-on-surface-1));
+		stroke: var(--reef-ink);
+		stroke-width: 1.2;
+		stroke-linejoin: round;
+	}
+
+	.reef-front__tentacle {
+		transform-origin: 50% 100%;
+		animation: reef-front-wave 2.8s ease-in-out infinite alternate;
+	}
+	.reef-front__tentacle:nth-child(even) {
+		animation-delay: -1.4s;
+	}
+	.reef-front__tentacle-ink {
+		stroke: var(--reef-ink);
+		stroke-width: 5;
+	}
+	.reef-front__tentacle-fill {
+		stroke: color-mix(in srgb, var(--theme-primary) 55%, var(--theme-coral));
+		stroke-width: 3;
+	}
+	.reef-front__anemone-base {
+		fill: color-mix(in srgb, var(--theme-coral) 70%, var(--reef-ink));
+		stroke: var(--reef-ink);
+		stroke-width: 1.4;
+	}
+
+	.reef-front__tube {
+		fill: var(--theme-coral);
+		stroke: var(--reef-ink);
+		stroke-width: 1.5;
+	}
+	.reef-front__tube-light {
+		fill: none;
+		stroke: color-mix(
+			in srgb,
+			var(--theme-coral) 55%,
+			var(--theme-on-surface-1)
+		);
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.reef-front__tube-mouth {
+		fill: color-mix(in srgb, var(--theme-coral) 40%, var(--reef-ink));
+		stroke: var(--reef-ink);
+		stroke-width: 1;
+	}
+
+	.reef-front__sand {
+		fill: var(--sand-shade);
+	}
+	.reef-front__sand-edge {
+		fill: none;
+		stroke: color-mix(in srgb, var(--sand-shade) 70%, var(--reef-ink));
+		stroke-width: 1;
+	}
+
+	@keyframes reef-front-sway {
+		from {
+			rotate: -6deg;
+		}
+		to {
+			rotate: 6deg;
+		}
+	}
+	@keyframes reef-front-wave {
+		from {
+			rotate: -10deg;
+		}
+		to {
+			rotate: 8deg;
+		}
+	}
+</style>

@@ -2,7 +2,8 @@
 /*
  * The brand shark as an inline SVG that swims: the tail sweeps side to side,
  * the jaw opens and shuts, the fins work, it blinks, bubbles trail from its
- * gills, and it patrols back and forth, turning at each end. CSS only, no
+ * gills, and it patrols back and forth, turning toward you at each end (a
+ * 3D swing through a head-on view). CSS only, no
  * JavaScript. Purely decorative, so it is hidden from assistive tech, and
  * reset.css stops every animation for visitors who prefer reduced motion.
  *
@@ -20,129 +21,193 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 ---
 
 <div class={classList} aria-hidden="true">
-	<svg
-		class="swimming-shark__svg"
-		viewBox="30 30 1390 600"
-		xmlns="http://www.w3.org/2000/svg"
-		focusable="false"
-	>
-		<defs>
-			<!-- The mouth's dark inside shows only below the upper lip. -->
-			<clipPath id="swimming-shark-mouth">
+	<div class="swimming-shark__side">
+		<svg
+			class="swimming-shark__svg"
+			viewBox="30 30 1390 600"
+			xmlns="http://www.w3.org/2000/svg"
+			focusable="false"
+		>
+			<defs>
+				<!-- The mouth's dark inside shows only below the upper lip. -->
+				<clipPath id="swimming-shark-mouth">
+					<path
+						d="M 1040 450 L 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428 L 1300 400 L 1300 620 L 1040 620 Z"
+					></path>
+				</clipPath>
+			</defs>
+			<g class="swimming-shark__tail">
 				<path
-					d="M 1040 450 L 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428 L 1300 400 L 1300 620 L 1040 620 Z"
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 372 318 C 280 270 160 200 62 160 C 120 230 200 300 245 352 C 225 400 205 450 185 500 C 250 460 320 420 372 396 Z"
 				></path>
-			</clipPath>
-		</defs>
-		<g class="swimming-shark__tail">
-			<path
-				class="swimming-shark__fill swimming-shark__ink"
-				d="M 372 318 C 280 270 160 200 62 160 C 120 230 200 300 245 352 C 225 400 205 450 185 500 C 250 460 320 420 372 396 Z"
-			></path>
-		</g>
-		<g class="swimming-shark__rear-fins">
-			<path
-				class="swimming-shark__fill swimming-shark__ink"
-				d="M 418 318 L 430 272 L 474 304 Z"></path>
-			<path
-				class="swimming-shark__fill swimming-shark__ink"
-				d="M 392 408 L 402 446 L 438 424 Z"></path>
-			<path
-				class="swimming-shark__fill swimming-shark__ink"
-				d="M 448 428 L 458 464 L 498 446 Z"></path>
-		</g>
-		<g class="swimming-shark__pelvic">
-			<path
-				class="swimming-shark__fill swimming-shark__ink"
-				d="M 968 536 C 995 560 1025 585 1052 602 C 1058 580 1060 560 1062 536 Z"
-			></path>
-		</g>
-		<g class="swimming-shark__dorsal">
-			<path
-				class="swimming-shark__fill swimming-shark__ink"
-				d="M 688 244 C 698 180 700 110 706 62 C 770 85 830 150 880 222 Z"
-			></path>
-		</g>
-		<g>
-			<path
-				class="swimming-shark__fill"
-				d="M 345 326 C 450 300 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 345 392 Z"
-			></path>
-			<path
-				class="swimming-shark__belly"
-				d="M 345 392 C 520 432 700 470 880 456 C 1050 442 1210 392 1372 336 C 1340 372 1290 404 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 345 392 Z"
-			></path>
-			<path
-				class="swimming-shark__ink swimming-shark__line"
-				d="M 360 322 C 460 298 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 360 396"
-			></path>
-			<g class="swimming-shark__ink swimming-shark__line swimming-shark__thin">
-				<path d="M 1372 336 C 1250 380 1120 420 1000 440"></path>
-				<path d="M 832 392 C 838 420 842 445 842 470"></path>
-				<path d="M 856 362 C 866 400 870 435 866 466"></path>
-				<path d="M 884 350 C 896 390 900 425 894 458"></path>
-				<path d="M 914 342 C 926 380 930 418 922 452"></path>
-				<path d="M 1250 352 L 1243 378"></path>
 			</g>
-		</g>
-		<!--
+			<g class="swimming-shark__rear-fins">
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 418 318 L 430 272 L 474 304 Z"></path>
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 392 408 L 402 446 L 438 424 Z"></path>
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 448 428 L 458 464 L 498 446 Z"></path>
+			</g>
+			<g class="swimming-shark__pelvic">
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 968 536 C 995 560 1025 585 1052 602 C 1058 580 1060 560 1062 536 Z"
+				></path>
+			</g>
+			<g class="swimming-shark__dorsal">
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 688 244 C 698 180 700 110 706 62 C 770 85 830 150 880 222 Z"
+				></path>
+			</g>
+			<g>
+				<path
+					class="swimming-shark__fill"
+					d="M 345 326 C 450 300 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 345 392 Z"
+				></path>
+				<path
+					class="swimming-shark__belly"
+					d="M 345 392 C 520 432 700 470 880 456 C 1050 442 1210 392 1372 336 C 1340 372 1290 404 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 345 392 Z"
+				></path>
+				<path
+					class="swimming-shark__ink swimming-shark__line"
+					d="M 360 322 C 460 298 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 360 396"
+				></path>
+				<g
+					class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
+				>
+					<path d="M 1372 336 C 1250 380 1120 420 1000 440"></path>
+					<path d="M 832 392 C 838 420 842 445 842 470"></path>
+					<path d="M 856 362 C 866 400 870 435 866 466"></path>
+					<path d="M 884 350 C 896 390 900 425 894 458"></path>
+					<path d="M 914 342 C 926 380 930 418 922 452"></path>
+					<path d="M 1250 352 L 1243 378"></path>
+				</g>
+			</g>
+			<!--
 			The jaw: the mouth's inside and the chin hinge open together at the
 			corner of the mouth, so the chin drops below the head's outline.
 		-->
-		<g clip-path="url(#swimming-shark-mouth)">
-			<path
-				class="swimming-shark__jaw swimming-shark__ink-fill"
-				d="M 1058 442 L 1230 380 L 1236 428 C 1205 446 1160 450 1118 442 C 1098 438 1078 438 1058 442 Z"
-			></path>
-		</g>
-		<g class="swimming-shark__jaw">
-			<path
-				class="swimming-shark__belly"
-				d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428 L 1232 440 C 1202 475 1132 502 1051 517 Z"
-			></path>
-			<g class="swimming-shark__belly">
-				<path d="M 1130 446 L 1136 433 L 1142 446 Z"></path>
-				<path d="M 1152 447 L 1158 435 L 1164 447 Z"></path>
-				<path d="M 1175 446 L 1181 435 L 1187 445 Z"></path>
-				<path d="M 1196 442 L 1201 432 L 1206 440 Z"></path>
+			<g clip-path="url(#swimming-shark-mouth)">
+				<path
+					class="swimming-shark__jaw swimming-shark__ink-fill"
+					d="M 1058 442 L 1220 330 L 1236 428 C 1205 446 1160 450 1118 442 C 1098 438 1078 438 1058 442 Z"
+				></path>
+			</g>
+			<g class="swimming-shark__jaw">
+				<path
+					class="swimming-shark__belly"
+					d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428 L 1232 440 C 1202 475 1132 502 1051 517 Z"
+				></path>
+				<g class="swimming-shark__belly">
+					<path d="M 1130 446 L 1136 433 L 1142 446 Z"></path>
+					<path d="M 1152 447 L 1158 435 L 1164 447 Z"></path>
+					<path d="M 1175 446 L 1181 435 L 1187 445 Z"></path>
+					<path d="M 1196 442 L 1201 432 L 1206 440 Z"></path>
+				</g>
+				<path
+					class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
+					d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428"
+				></path>
+				<path
+					class="swimming-shark__ink swimming-shark__line"
+					d="M 1234 428 L 1232 440 C 1202 475 1132 502 1051 517"></path>
 			</g>
 			<path
-				class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
-				d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428"
-			></path>
-			<path
 				class="swimming-shark__ink swimming-shark__line"
-				d="M 1234 428 L 1232 440 C 1202 475 1132 502 1051 517"></path>
-		</g>
-		<path
-			class="swimming-shark__ink swimming-shark__line"
-			d="M 1276 411 C 1262 421 1250 426 1234 428"></path>
-		<path
-			class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
-			d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428"
-		></path>
-		<g class="swimming-shark__belly">
-			<path d="M 1124 418 L 1130 432 L 1136 419 Z"></path>
-			<path d="M 1146 419 L 1152 433 L 1158 420 Z"></path>
-			<path d="M 1168 421 L 1174 434 L 1180 422 Z"></path>
-			<path d="M 1190 423 L 1196 435 L 1202 424 Z"></path>
-			<path d="M 1210 425 L 1215 435 L 1220 426 Z"></path>
-		</g>
-		<g class="swimming-shark__eye">
-			<circle class="swimming-shark__ink-fill" cx="1135" cy="342" r="20"
-			></circle>
-			<circle class="swimming-shark__belly" cx="1142" cy="335" r="6"></circle>
-		</g>
-		<g class="swimming-shark__pectoral">
+				d="M 1276 411 C 1262 421 1250 426 1234 428"></path>
+			<path
+				class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
+				d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428"
+			></path>
+			<g class="swimming-shark__belly">
+				<path d="M 1124 418 L 1130 432 L 1136 419 Z"></path>
+				<path d="M 1146 419 L 1152 433 L 1158 420 Z"></path>
+				<path d="M 1168 421 L 1174 434 L 1180 422 Z"></path>
+				<path d="M 1190 423 L 1196 435 L 1202 424 Z"></path>
+				<path d="M 1210 425 L 1215 435 L 1220 426 Z"></path>
+			</g>
+			<g class="swimming-shark__eye">
+				<circle class="swimming-shark__ink-fill" cx="1135" cy="342" r="20"
+				></circle>
+				<circle class="swimming-shark__belly" cx="1142" cy="335" r="6"></circle>
+			</g>
+			<g class="swimming-shark__pectoral">
+				<path
+					class="swimming-shark__fill swimming-shark__ink"
+					d="M 872 466 C 760 498 600 548 462 570 C 446 574 448 592 466 590 C 610 576 740 550 840 524 Z"
+				></path>
+			</g>
+		</svg>
+		<span class="swimming-shark__bubble"></span>
+		<span class="swimming-shark__bubble"></span>
+		<span class="swimming-shark__bubble"></span>
+	</div>
+	<!-- Head-on view, shown for the moment the shark faces you mid-turn. -->
+	<svg
+		class="swimming-shark__front"
+		viewBox="0 0 400 360"
+		xmlns="http://www.w3.org/2000/svg"
+		focusable="false"
+	>
+		<g class="swimming-shark__front-fin swimming-shark__front-fin--left">
 			<path
 				class="swimming-shark__fill swimming-shark__ink"
-				d="M 872 466 C 760 498 600 548 462 570 C 446 574 448 592 466 590 C 610 576 740 550 840 524 Z"
+				d="M 142 232 C 104 252 56 282 22 304 C 62 306 112 290 152 264 Z"></path>
+		</g>
+		<g class="swimming-shark__front-fin swimming-shark__front-fin--right">
+			<path
+				class="swimming-shark__fill swimming-shark__ink"
+				d="M 258 232 C 296 252 344 282 378 304 C 338 306 288 290 248 264 Z"
 			></path>
 		</g>
+		<path
+			class="swimming-shark__fill swimming-shark__ink"
+			d="M 176 112 C 186 70 194 36 200 14 C 206 36 214 70 224 112 Z"></path>
+		<ellipse class="swimming-shark__fill" cx="200" cy="192" rx="82" ry="96"
+		></ellipse>
+		<path
+			class="swimming-shark__belly"
+			d="M 122 206 C 150 244 250 244 278 206 C 274 254 242 288 200 288 C 158 288 126 254 122 206 Z"
+		></path>
+		<ellipse
+			class="swimming-shark__ink swimming-shark__line"
+			cx="200"
+			cy="192"
+			rx="82"
+			ry="96"></ellipse>
+		<path
+			class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
+			d="M 124 222 L 132 236 M 120 206 L 128 222 M 276 222 L 268 236 M 280 206 L 272 222"
+		></path>
+		<path
+			class="swimming-shark__ink swimming-shark__ink-fill swimming-shark__thin"
+			d="M 148 226 C 168 256 232 256 252 226 C 232 240 168 240 148 226 Z"
+		></path>
+		<g class="swimming-shark__belly">
+			<path d="M 166 236 L 171 246 L 176 237 Z"></path>
+			<path d="M 184 238 L 189 248 L 194 239 Z"></path>
+			<path d="M 206 239 L 211 248 L 216 238 Z"></path>
+			<path d="M 224 237 L 229 246 L 234 236 Z"></path>
+		</g>
+		<g class="swimming-shark__ink-fill">
+			<circle cx="186" cy="150" r="4"></circle>
+			<circle cx="214" cy="150" r="4"></circle>
+		</g>
+		<g class="swimming-shark__eye">
+			<circle class="swimming-shark__ink-fill" cx="138" cy="170" r="15"
+			></circle>
+			<circle class="swimming-shark__belly" cx="133" cy="165" r="4.5"></circle>
+			<circle class="swimming-shark__ink-fill" cx="262" cy="170" r="15"
+			></circle>
+			<circle class="swimming-shark__belly" cx="257" cy="165" r="4.5"></circle>
+		</g>
 	</svg>
-	<span class="swimming-shark__bubble"></span>
-	<span class="swimming-shark__bubble"></span>
-	<span class="swimming-shark__bubble"></span>
 </div>
 
 <style>
@@ -154,6 +219,10 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		--shark-bubble: color-mix(in srgb, var(--theme-surface-1) 55%, transparent);
 		position: relative;
 		width: var(--shark-width, clamp(6rem, 10vw, 8.5rem));
+		perspective: 40rem;
+	}
+	.swimming-shark__side {
+		position: relative;
 	}
 	:global([data-theme='dark']) .swimming-shark {
 		--shark-bubble: color-mix(
@@ -205,31 +274,31 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	 * A shark swims by sweeping its tail side to side. Seen side-on that sweep
 	 * is toward and away from us, so the tail foreshortens (scaleX about its
 	 * root) and leans a little each way (skewY) rather than flapping up and
-	 * down. One full sweep, out and back on each side, is 1.2s.
+	 * down. One full sweep, out and back on each side, is an unhurried 2s.
 	 */
 	.swimming-shark__tail {
 		transform-origin: 372px 357px;
-		animation: shark-tail 1.2s ease-in-out infinite;
+		animation: shark-tail 2s ease-in-out infinite;
 	}
 	.swimming-shark__rear-fins {
 		transform-origin: 440px 380px;
-		animation: shark-rear-fins 1.2s ease-in-out infinite;
+		animation: shark-rear-fins 2s ease-in-out infinite;
 	}
 	.swimming-shark__pectoral {
 		transform-origin: 860px 480px;
-		animation: shark-pectoral 2.4s ease-in-out infinite;
+		animation: shark-pectoral 3s ease-in-out infinite;
 	}
 	.swimming-shark__pelvic {
 		transform-origin: 1010px 540px;
-		animation: shark-pectoral 2.4s ease-in-out -0.6s infinite;
+		animation: shark-pectoral 3s ease-in-out -0.75s infinite;
 	}
 	.swimming-shark__dorsal {
 		transform-origin: 760px 235px;
-		animation: shark-dorsal 1.2s ease-in-out infinite;
+		animation: shark-dorsal 2s ease-in-out infinite;
 	}
 	.swimming-shark__jaw {
 		transform-origin: 1058px 442px;
-		animation: shark-chomp 3.4s ease-in-out infinite;
+		animation: shark-chomp 7s ease-in-out infinite;
 	}
 	.swimming-shark__eye {
 		transform-origin: 1135px 342px;
@@ -259,37 +328,127 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		animation-delay: 1.6s;
 	}
 
+	/* Head-on view: centred over the side view, hidden until mid-turn. */
+	.swimming-shark__front {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 52%;
+		height: auto;
+		overflow: visible;
+		opacity: 0;
+		translate: -50% -50%;
+	}
+	:global([data-theme='dark']) .swimming-shark__front {
+		filter: drop-shadow(
+			0 0 3px color-mix(in srgb, var(--theme-on-surface-1) 55%, transparent)
+		);
+	}
+	.swimming-shark__front * {
+		transform-box: view-box;
+	}
+	.swimming-shark__front-fin--left {
+		transform-origin: 150px 240px;
+		animation: shark-front-fin 3s ease-in-out infinite;
+	}
+	.swimming-shark__front-fin--right {
+		transform-origin: 250px 240px;
+		animation: shark-front-fin 3s ease-in-out infinite reverse;
+	}
+	.swimming-shark__front .swimming-shark__eye {
+		transform-origin: 200px 170px;
+	}
+
 	/*
-	 * Patrol: swim right, turn (scaleX passes through 0, which reads as the
-	 * shark turning side-on), swim back a little deeper, turn again.
+	 * Patrol: swim right, turn, swim back a little deeper, turn again. The
+	 * turn is three moves on one 16s clock: the side view swings round in 3D
+	 * (rotateY, nose toward you, so it narrows to an edge with perspective),
+	 * the head-on view fades in as it does, and the side view comes out the
+	 * other side mirrored.
 	 */
 	.swimming-shark--patrol {
 		animation: shark-patrol 16s ease-in-out infinite;
 	}
+	.swimming-shark--patrol .swimming-shark__side {
+		animation: shark-turn 16s ease-in-out infinite;
+	}
+	.swimming-shark--patrol .swimming-shark__front {
+		animation: shark-face 16s ease-in-out infinite;
+	}
 
 	@keyframes shark-patrol {
 		0% {
-			transform: translate(0, 0) scaleX(1);
+			transform: translate(0, 0);
 		}
-		44% {
+		42% {
 			transform: translate(
-					var(--shark-patrol-distance, clamp(4rem, 14vw, 11rem)),
-					0
-				)
-				scaleX(1);
+				var(--shark-patrol-distance, clamp(4rem, 14vw, 11rem)),
+				0
+			);
 		}
 		50% {
 			transform: translate(
-					var(--shark-patrol-distance, clamp(4rem, 14vw, 11rem)),
-					var(--shark-patrol-dive, 0)
-				)
-				scaleX(-1);
+				var(--shark-patrol-distance, clamp(4rem, 14vw, 11rem)),
+				var(--shark-patrol-dive, 0)
+			);
 		}
-		94% {
-			transform: translate(0, var(--shark-patrol-dive, 0)) scaleX(-1);
+		92% {
+			transform: translate(0, var(--shark-patrol-dive, 0));
 		}
 		100% {
-			transform: translate(0, 0) scaleX(1);
+			transform: translate(0, 0);
+		}
+	}
+	/* Edge-on, the side view is only a sliver: it fades out as it gets there. */
+	@keyframes shark-turn {
+		0%,
+		42% {
+			opacity: 1;
+			transform: rotateY(0deg) scale(1);
+		}
+		46% {
+			opacity: 0;
+			transform: rotateY(-90deg) scale(1.08);
+		}
+		50%,
+		92% {
+			opacity: 1;
+			transform: rotateY(-180deg) scale(1);
+		}
+		96% {
+			opacity: 0;
+			transform: rotateY(-90deg) scale(1.08);
+		}
+		100% {
+			opacity: 1;
+			transform: rotateY(0deg) scale(1);
+		}
+	}
+	@keyframes shark-face {
+		0%,
+		43%,
+		49%,
+		93%,
+		99%,
+		100% {
+			opacity: 0;
+			transform: scale(0.85);
+		}
+		45.5%,
+		46.5%,
+		95.5%,
+		96.5% {
+			opacity: 1;
+			transform: scale(1.05);
+		}
+	}
+	@keyframes shark-front-fin {
+		0%,
+		100% {
+			transform: rotate(-6deg);
+		}
+		50% {
+			transform: rotate(8deg);
 		}
 	}
 	@keyframes shark-bob {
@@ -343,15 +502,15 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 			transform: skewX(3deg);
 		}
 	}
-	/* Mostly a lazy gape, with a quick snap shut. */
+	/* A slow, wide gape every 7s, then a quick snap shut. */
 	@keyframes shark-chomp {
 		0%,
-		30% {
+		45% {
 			transform: rotate(0deg);
 		}
-		55%,
-		70% {
-			transform: rotate(16deg);
+		62%,
+		72% {
+			transform: rotate(24deg);
 		}
 		76%,
 		100% {
