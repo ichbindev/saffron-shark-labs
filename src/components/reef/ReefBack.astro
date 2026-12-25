@@ -96,6 +96,28 @@ const eel =
 			<path
 				class="reef-back__eel-mouth"
 				d="M 133 140.3 C 137 141 141.5 141 146 139.6"></path>
+			<!--
+				Opening the mouth: the dark throat shows and the lower jaw, its own
+				outlined piece with teeth, drops on its hinge behind the mouth.
+			-->
+			<path
+				class="reef-back__eel-throat"
+				d="M 146.5 139.8 L 133 140.3 C 132.6 143.2 133.6 146.4 135.4 147.2 Z"
+			></path>
+			<path
+				class="reef-back__eel-teeth"
+				d="M 135.6 140.6 L 136.4 142.3 L 137.2 140.7 Z M 139 140.8 L 139.8 142.4 L 140.6 140.8 Z M 142.4 140.6 L 143.1 141.9 L 143.8 140.5 Z"
+			></path>
+			<g class="reef-back__eel-jaw">
+				<path
+					class="reef-back__eel-jaw-fill"
+					d="M 133 140.4 C 137 141 141.5 141 146.5 139.8 C 147.6 141.2 148 142.6 147.4 144 C 142 144.6 136.4 143.8 132.6 141.6 Z"
+				></path>
+				<path
+					class="reef-back__eel-teeth"
+					d="M 136.8 141.2 L 137.5 139.8 L 138.3 141.3 Z M 140.3 141.2 L 141 139.8 L 141.8 141.1 Z"
+				></path>
+			</g>
 			<circle class="reef-back__eel-eye" cx="141.5" cy="136" r="2.1"></circle>
 			<circle class="reef-back__eel-pupil" cx="141.1" cy="136" r="1.3"></circle>
 		</g>
@@ -255,6 +277,32 @@ const eel =
 		stroke-width: 1.1;
 		stroke-linecap: round;
 	}
+	/*
+	 * Once he is out and settled, a single slow gape: the jaw swings down
+	 * about its hinge (its right-hand end) and the throat shows behind it.
+	 */
+	.reef-back__eel-jaw {
+		transform-origin: 100% 0%;
+		animation: reef-eel-jaw 14s ease-in-out infinite;
+	}
+	.reef-back__eel-jaw-fill {
+		fill: color-mix(in srgb, var(--theme-seagrass) 40%, var(--theme-primary));
+		stroke: var(--reef-ink);
+		stroke-width: 1;
+		stroke-linejoin: round;
+	}
+	.reef-back__eel-throat {
+		fill: var(--reef-ink);
+		opacity: 0;
+		animation: reef-eel-throat 14s ease-in-out infinite;
+	}
+	.reef-back__eel-throat + .reef-back__eel-teeth {
+		opacity: 0;
+		animation: reef-eel-throat 14s ease-in-out infinite;
+	}
+	.reef-back__eel-teeth {
+		fill: var(--theme-on-surface-1);
+	}
 	.reef-back__eel-eye {
 		fill: var(--theme-on-surface-1);
 	}
@@ -302,6 +350,30 @@ const eel =
 		}
 		to {
 			rotate: 5deg;
+		}
+	}
+	@keyframes reef-eel-jaw {
+		0%,
+		45%,
+		55%,
+		100% {
+			transform: rotate(0deg);
+		}
+		49%,
+		51% {
+			transform: rotate(-26deg);
+		}
+	}
+	@keyframes reef-eel-throat {
+		0%,
+		45%,
+		55%,
+		100% {
+			opacity: 0;
+		}
+		47%,
+		53% {
+			opacity: 1;
 		}
 	}
 	@keyframes reef-eel {
