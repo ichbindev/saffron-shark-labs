@@ -2,16 +2,17 @@
 /*
  * The brand shark as an inline SVG that swims: the tail sweeps side to side,
  * the jaw opens and shuts, the fins work, it blinks, bubbles trail from its
- * gills, and it patrols back and forth, turning toward you at each end (a
- * 3D swing through a head-on view). CSS only, no
+ * gills, and it patrols back and forth at changing speeds, turning toward
+ * you at each end (a 3D swing through a head-on view). CSS only, no
  * JavaScript. Purely decorative, so it is hidden from assistive tech, and
  * reset.css stops every animation for visitors who prefer reduced motion.
  *
  * Each body part is its own group so it can move independently; the pivot of
  * each is set as transform-origin in view-box units below.
  *
- * A parent can size it with --shark-width and set how far it patrols with
- * --shark-patrol-distance (SharkTank does both).
+ * A parent can size it with --shark-width, and set where its patrol starts
+ * and how far it goes with --shark-patrol-start and --shark-patrol-distance
+ * (SharkTank sets all three, so the turns happen outside the tank).
  */
 const { patrol = true } = Astro.props;
 
@@ -21,6 +22,75 @@ const quarterViews = [
 	'swimming-shark__quarter',
 	'swimming-shark__quarter swimming-shark__quarter--mirrored',
 ];
+
+/*
+ * Teeth, set along the lips: triangular blades raked back toward the
+ * corner of the mouth, smallest at the corner and largest toward the snout,
+ * each with a serrated edge. Each lip is one cubic Bézier, sampled at t.
+ */
+const onCurve = ([p0, p1, p2, p3], t) => {
+	const along = i =>
+		(1 - t) ** 3 * p0[i] +
+		3 * (1 - t) ** 2 * t * p1[i] +
+		3 * (1 - t) * t ** 2 * p2[i] +
+		t ** 3 * p3[i];
+	return [along(0), along(1)];
+};
+const tooth = (base, width, height, dir) => {
+	const [x, y] = base;
+	const rake = height * 0.28;
+	const tip = [x - rake, y + dir * height];
+	const left = [x - width / 2, y];
+	const right = [x + width / 2, y];
+	const notch = (a, b, f, out) => [
+		a[0] + (b[0] - a[0]) * f + out,
+		a[1] + (b[1] - a[1]) * f,
+	];
+	const pts = [
+		left,
+		notch(left, tip, 0.35, -1.5),
+		notch(left, tip, 0.7, -1),
+		tip,
+		notch(right, tip, 0.7, 1.5),
+		notch(right, tip, 0.35, 2),
+		right,
+	];
+	return `M ${pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L ')} Z`;
+};
+const teethRow = (curve, ts, size, dir) =>
+	ts.map((t, i) => {
+		const grow = i / (ts.length - 1);
+		return tooth(
+			onCurve(curve, t),
+			size[0] + (size[1] - size[0]) * grow,
+			size[2] + (size[3] - size[2]) * grow,
+			dir,
+		);
+	});
+const upperLip = [
+	[1116, 416],
+	[1160, 418],
+	[1200, 424],
+	[1234, 428],
+];
+const lowerLip = [
+	[1118, 442],
+	[1160, 450],
+	[1205, 446],
+	[1234, 428],
+];
+const upperTeeth = teethRow(
+	upperLip,
+	[0.04, 0.2, 0.36, 0.52, 0.68, 0.84],
+	[15, 24, 16, 32],
+	1,
+);
+const lowerTeeth = teethRow(
+	lowerLip,
+	[0.12, 0.29, 0.46, 0.63, 0.8],
+	[14, 21, 14, 26],
+	-1,
+);
 
 const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	.filter(Boolean)
@@ -113,11 +183,12 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 					class="swimming-shark__belly"
 					d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428 L 1232 440 C 1202 475 1132 502 1051 517 Z"
 				></path>
-				<g class="swimming-shark__belly">
-					<path d="M 1130 446 L 1136 433 L 1142 446 Z"></path>
-					<path d="M 1152 447 L 1158 435 L 1164 447 Z"></path>
-					<path d="M 1175 446 L 1181 435 L 1187 445 Z"></path>
-					<path d="M 1196 442 L 1201 432 L 1206 440 Z"></path>
+				<path
+					class="swimming-shark__gum"
+					d="M 1090 440 C 1100 439 1110 440 1118 442 C 1160 450 1205 446 1234 428 L 1226 424 C 1200 437 1160 440 1118 434 C 1108 432 1098 432 1090 433 Z"
+				></path>
+				<g class="swimming-shark__tooth">
+					{lowerTeeth.map(d => <path d={d} />)}
 				</g>
 				<path
 					class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
@@ -134,12 +205,14 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 				class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
 				d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428"
 			></path>
-			<g class="swimming-shark__belly">
-				<path d="M 1124 418 L 1130 432 L 1136 419 Z"></path>
-				<path d="M 1146 419 L 1152 433 L 1158 420 Z"></path>
-				<path d="M 1168 421 L 1174 434 L 1180 422 Z"></path>
-				<path d="M 1190 423 L 1196 435 L 1202 424 Z"></path>
-				<path d="M 1210 425 L 1215 435 L 1220 426 Z"></path>
+			<g clip-path="url(#swimming-shark-mouth)">
+				<path
+					class="swimming-shark__gum"
+					d="M 1090 422 C 1098 418 1106 416 1116 416 C 1160 418 1200 424 1234 428 L 1231 440 C 1200 436 1160 430 1116 428 C 1106 428 1098 430 1090 433 Z"
+				></path>
+			</g>
+			<g class="swimming-shark__tooth">
+				{upperTeeth.map(d => <path d={d} />)}
 			</g>
 			<g class="swimming-shark__eye">
 				<circle class="swimming-shark__ink-fill" cx="1135" cy="342" r="20"
@@ -360,6 +433,16 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	.swimming-shark__line {
 		fill: none;
 	}
+	/* Gums show along each lip inside the open mouth. */
+	.swimming-shark__gum {
+		fill: color-mix(in srgb, var(--theme-coral) 85%, var(--shark-ink));
+	}
+	.swimming-shark__tooth {
+		fill: var(--shark-belly);
+		stroke: var(--shark-ink);
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
 	.swimming-shark__thin {
 		stroke-width: 10;
 	}
@@ -491,100 +574,171 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	}
 
 	/*
-	 * Patrol, on one 26s clock shared by every part below: three easy laps
-	 * of the tank (6.2s a length) and, one length in four, a dash
-	 * (1.4s, body stretched, tail beating fast). Each turn takes 1.5s and
-	 * plays like hand-drawn animation: the side view swings away in 3D
-	 * (rotateY, nose toward you, with perspective), then three drawn frames
-	 * follow at about 0.24s apiece with a 60ms dissolve between each —
-	 * three-quarter, head-on, three-quarter mirrored, each sitting where the
-	 * head is — then the side view swings back in
-	 * facing the other way. The shark drifts a touch past the end of its
-	 * lap and swells slightly as it faces you.
+	 * Patrol, on one 64s clock shared by every part below: six lengths of
+	 * the tank in three moods. Slow (14s a length); a dart that eases
+	 * off into a cruise (0.9s fast with the tail beating hard, 1.2s
+	 * slowing, 6s cruising); and a dash the whole way (1.6s, body
+	 * stretched). Set --shark-patrol-start and --shark-patrol-distance so
+	 * both ends are past the container's clipped edges and every turn
+	 * (0.7s) happens out of sight; the turn still plays in full (the side
+	 * view swings away in 3D while the three-quarter, head-on and mirrored
+	 * three-quarter frames dissolve in turn) for any container that shows
+	 * the ends. With motion reduced the shark rests at its untranslated
+	 * spot, which is inside the tank.
 	 *
 	 * The keyframes are generated from that timeline; change the durations
 	 * here and in every percentage together.
 	 */
 	.swimming-shark--patrol {
 		--patrol: var(--shark-patrol-distance, clamp(4rem, 14vw, 11rem));
+		--start: var(--shark-patrol-start, 0px);
 		--dive: var(--shark-patrol-dive, 0px);
-		animation: shark-patrol 26s ease-in-out infinite;
+		animation: shark-patrol 64s linear infinite;
 	}
 	.swimming-shark--patrol .swimming-shark__side {
-		animation: shark-turn 26s linear infinite;
+		animation: shark-turn 64s linear infinite;
 	}
 	.swimming-shark--patrol .swimming-shark__quarter {
-		animation: shark-quarter 26s linear infinite;
+		animation: shark-quarter 64s linear infinite;
 	}
 	.swimming-shark--patrol .swimming-shark__quarter--mirrored {
 		animation-name: shark-quarter-mirrored;
 	}
 	.swimming-shark--patrol .swimming-shark__front {
-		animation: shark-face 26s linear infinite;
+		animation: shark-face 64s linear infinite;
 	}
 	.swimming-shark--patrol .swimming-shark__tail-dash {
-		animation: shark-dash-tail 26s linear infinite;
+		animation: shark-dash-tail 64s linear infinite;
 	}
 
 	@keyframes shark-patrol {
-		0.0% {
-			transform: translate(0px, 0px) scale(1, 1);
+		0% {
+			transform: translate(var(--start), 0px) scale(1, 1);
+			animation-timing-function: linear;
 		}
-		23.846% {
-			transform: translate(var(--patrol), 0px) scale(1, 1);
+		21.875% {
+			transform: translate(calc(var(--start) + var(--patrol)), 0px) scale(1, 1);
+			animation-timing-function: ease-in-out;
 		}
-		26.731% {
+		22.422% {
 			transform: translate(
-					calc(var(--patrol) * 1.05),
+					calc(var(--start) + var(--patrol) * 1.05),
 					calc((0px + var(--dive)) / 2)
 				)
 				scale(1.06, 1.06);
+			animation-timing-function: ease-in-out;
 		}
-		29.615% {
-			transform: translate(var(--patrol), var(--dive)) scale(1, 1);
+		22.969% {
+			transform: translate(calc(var(--start) + var(--patrol)), var(--dive))
+				scale(1.08, 0.95);
+			animation-timing-function: linear;
 		}
-		53.462% {
-			transform: translate(0px, var(--dive)) scale(1, 1);
-		}
-		56.346% {
+		24.375% {
 			transform: translate(
-					calc(var(--patrol) * -0.05),
+					calc(var(--start) + var(--patrol) * 0.55),
+					var(--dive)
+				)
+				scale(1.08, 0.95);
+			animation-timing-function: cubic-bezier(0.25, 0.75, 0.6, 0.82);
+		}
+		26.25% {
+			transform: translate(
+					calc(var(--start) + var(--patrol) * 0.38),
+					var(--dive)
+				)
+				scale(1, 1);
+			animation-timing-function: linear;
+		}
+		35.625% {
+			transform: translate(var(--start), var(--dive)) scale(1, 1);
+			animation-timing-function: ease-in-out;
+		}
+		36.172% {
+			transform: translate(
+					calc(var(--start) + var(--patrol) * -0.05),
 					calc((var(--dive) + 0px) / 2)
 				)
 				scale(1.06, 1.06);
+			animation-timing-function: ease-in-out;
 		}
-		59.231% {
-			transform: translate(0px, 0px) scale(1, 1);
+		36.719% {
+			transform: translate(var(--start), 0px) scale(1, 1);
+			animation-timing-function: linear;
 		}
-		83.077% {
-			transform: translate(var(--patrol), 0px) scale(1, 1);
+		58.594% {
+			transform: translate(calc(var(--start) + var(--patrol)), 0px) scale(1, 1);
+			animation-timing-function: ease-in-out;
 		}
-		85.962% {
+		59.141% {
 			transform: translate(
-					calc(var(--patrol) * 1.05),
+					calc(var(--start) + var(--patrol) * 1.05),
 					calc((0px + var(--dive)) / 2)
 				)
 				scale(1.06, 1.06);
+			animation-timing-function: ease-in-out;
 		}
-		88.846% {
-			transform: translate(var(--patrol), var(--dive)) scale(1, 1);
-		}
-		91.538% {
-			transform: translate(calc(var(--patrol) * 0.5), var(--dive))
+		59.688% {
+			transform: translate(calc(var(--start) + var(--patrol)), var(--dive))
 				scale(1.1, 0.93);
+			animation-timing-function: linear;
 		}
-		94.231% {
-			transform: translate(0px, var(--dive)) scale(1, 1);
+		62.188% {
+			transform: translate(var(--start), var(--dive)) scale(1, 1);
+			animation-timing-function: ease-in-out;
 		}
-		97.115% {
+		62.734% {
 			transform: translate(
-					calc(var(--patrol) * -0.05),
+					calc(var(--start) + var(--patrol) * -0.05),
 					calc((var(--dive) + 0px) / 2)
 				)
 				scale(1.06, 1.06);
+			animation-timing-function: ease-in-out;
 		}
-		100.0% {
-			transform: translate(0px, 0px) scale(1, 1);
+		63.281% {
+			transform: translate(var(--start), 0px) scale(1.08, 0.95);
+			animation-timing-function: linear;
+		}
+		64.688% {
+			transform: translate(calc(var(--start) + var(--patrol) * 0.45), 0px)
+				scale(1.08, 0.95);
+			animation-timing-function: cubic-bezier(0.25, 0.75, 0.6, 0.82);
+		}
+		66.563% {
+			transform: translate(calc(var(--start) + var(--patrol) * 0.62), 0px)
+				scale(1, 1);
+			animation-timing-function: linear;
+		}
+		75.938% {
+			transform: translate(calc(var(--start) + var(--patrol)), 0px) scale(1, 1);
+			animation-timing-function: ease-in-out;
+		}
+		76.484% {
+			transform: translate(
+					calc(var(--start) + var(--patrol) * 1.05),
+					calc((0px + var(--dive)) / 2)
+				)
+				scale(1.06, 1.06);
+			animation-timing-function: ease-in-out;
+		}
+		77.031% {
+			transform: translate(calc(var(--start) + var(--patrol)), var(--dive))
+				scale(1, 1);
+			animation-timing-function: linear;
+		}
+		98.906% {
+			transform: translate(var(--start), var(--dive)) scale(1, 1);
+			animation-timing-function: ease-in-out;
+		}
+		99.453% {
+			transform: translate(
+					calc(var(--start) + var(--patrol) * -0.05),
+					calc((var(--dive) + 0px) / 2)
+				)
+				scale(1.06, 1.06);
+			animation-timing-function: ease-in-out;
+		}
+		100% {
+			transform: translate(var(--start), 0px) scale(1, 1);
 		}
 	}
 	@keyframes shark-turn {
@@ -592,99 +746,147 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 			opacity: 1;
 			transform: rotateY(0deg);
 		}
-		23.846% {
+		21.875% {
 			opacity: 1;
 			transform: rotateY(0deg);
 		}
-		24.885% {
+		22.072% {
 			opacity: 1;
 			transform: rotateY(-41deg);
 		}
-		25.115% {
+		22.116% {
 			opacity: 0;
 			transform: rotateY(-50deg);
 		}
-		28.346% {
+		22.728% {
 			opacity: 0;
 			transform: rotateY(-130deg);
 		}
-		28.577% {
+		22.772% {
 			opacity: 1;
 			transform: rotateY(-139deg);
 		}
-		29.615% {
+		22.969% {
 			opacity: 1;
 			transform: rotateY(-180deg);
 		}
-		53.462% {
+		35.625% {
 			opacity: 1;
 			transform: rotateY(-180deg);
 		}
-		54.5% {
+		35.822% {
 			opacity: 1;
 			transform: rotateY(-139deg);
 		}
-		54.731% {
+		35.866% {
 			opacity: 0;
 			transform: rotateY(-130deg);
 		}
-		57.962% {
+		36.478% {
 			opacity: 0;
 			transform: rotateY(-50deg);
 		}
-		58.192% {
+		36.522% {
 			opacity: 1;
 			transform: rotateY(-41deg);
 		}
-		59.231% {
+		36.719% {
 			opacity: 1;
 			transform: rotateY(0deg);
 		}
-		83.077% {
+		58.594% {
 			opacity: 1;
 			transform: rotateY(0deg);
 		}
-		84.115% {
+		58.791% {
 			opacity: 1;
 			transform: rotateY(-41deg);
 		}
-		84.346% {
+		58.834% {
 			opacity: 0;
 			transform: rotateY(-50deg);
 		}
-		87.577% {
+		59.447% {
 			opacity: 0;
 			transform: rotateY(-130deg);
 		}
-		87.808% {
+		59.491% {
 			opacity: 1;
 			transform: rotateY(-139deg);
 		}
-		88.846% {
+		59.688% {
 			opacity: 1;
 			transform: rotateY(-180deg);
 		}
-		94.231% {
+		62.188% {
 			opacity: 1;
 			transform: rotateY(-180deg);
 		}
-		95.269% {
+		62.384% {
 			opacity: 1;
 			transform: rotateY(-139deg);
 		}
-		95.5% {
+		62.428% {
 			opacity: 0;
 			transform: rotateY(-130deg);
 		}
-		98.731% {
+		63.041% {
 			opacity: 0;
 			transform: rotateY(-50deg);
 		}
-		98.962% {
+		63.084% {
 			opacity: 1;
 			transform: rotateY(-41deg);
 		}
-		100.0% {
+		63.281% {
+			opacity: 1;
+			transform: rotateY(0deg);
+		}
+		75.938% {
+			opacity: 1;
+			transform: rotateY(0deg);
+		}
+		76.134% {
+			opacity: 1;
+			transform: rotateY(-41deg);
+		}
+		76.178% {
+			opacity: 0;
+			transform: rotateY(-50deg);
+		}
+		76.791% {
+			opacity: 0;
+			transform: rotateY(-130deg);
+		}
+		76.834% {
+			opacity: 1;
+			transform: rotateY(-139deg);
+		}
+		77.031% {
+			opacity: 1;
+			transform: rotateY(-180deg);
+		}
+		98.906% {
+			opacity: 1;
+			transform: rotateY(-180deg);
+		}
+		99.103% {
+			opacity: 1;
+			transform: rotateY(-139deg);
+		}
+		99.147% {
+			opacity: 0;
+			transform: rotateY(-130deg);
+		}
+		99.759% {
+			opacity: 0;
+			transform: rotateY(-50deg);
+		}
+		99.803% {
+			opacity: 1;
+			transform: rotateY(-41deg);
+		}
+		100% {
 			opacity: 1;
 			transform: rotateY(0deg);
 		}
@@ -693,52 +895,76 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		0% {
 			opacity: 0;
 		}
-		24.885% {
+		22.072% {
 			opacity: 0;
 		}
-		25.115% {
+		22.116% {
 			opacity: 1;
 		}
-		26.038% {
+		22.291% {
 			opacity: 1;
 		}
-		26.269% {
+		22.334% {
 			opacity: 0;
 		}
-		56.808% {
+		36.259% {
 			opacity: 0;
 		}
-		57.038% {
+		36.303% {
 			opacity: 1;
 		}
-		57.962% {
+		36.478% {
 			opacity: 1;
 		}
-		58.192% {
+		36.522% {
 			opacity: 0;
 		}
-		84.115% {
+		58.791% {
 			opacity: 0;
 		}
-		84.346% {
+		58.834% {
 			opacity: 1;
 		}
-		85.269% {
+		59.009% {
 			opacity: 1;
 		}
-		85.5% {
+		59.053% {
 			opacity: 0;
 		}
-		97.577% {
+		62.822% {
 			opacity: 0;
 		}
-		97.808% {
+		62.866% {
 			opacity: 1;
 		}
-		98.731% {
+		63.041% {
 			opacity: 1;
 		}
-		98.962% {
+		63.084% {
+			opacity: 0;
+		}
+		76.134% {
+			opacity: 0;
+		}
+		76.178% {
+			opacity: 1;
+		}
+		76.353% {
+			opacity: 1;
+		}
+		76.397% {
+			opacity: 0;
+		}
+		99.541% {
+			opacity: 0;
+		}
+		99.584% {
+			opacity: 1;
+		}
+		99.759% {
+			opacity: 1;
+		}
+		99.803% {
 			opacity: 0;
 		}
 		100% {
@@ -749,52 +975,76 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		0% {
 			opacity: 0;
 		}
-		27.192% {
+		22.509% {
 			opacity: 0;
 		}
-		27.423% {
+		22.553% {
 			opacity: 1;
 		}
-		28.346% {
+		22.728% {
 			opacity: 1;
 		}
-		28.577% {
+		22.772% {
 			opacity: 0;
 		}
-		54.5% {
+		35.822% {
 			opacity: 0;
 		}
-		54.731% {
+		35.866% {
 			opacity: 1;
 		}
-		55.654% {
+		36.041% {
 			opacity: 1;
 		}
-		55.885% {
+		36.084% {
 			opacity: 0;
 		}
-		86.423% {
+		59.228% {
 			opacity: 0;
 		}
-		86.654% {
+		59.272% {
 			opacity: 1;
 		}
-		87.577% {
+		59.447% {
 			opacity: 1;
 		}
-		87.808% {
+		59.491% {
 			opacity: 0;
 		}
-		95.269% {
+		62.384% {
 			opacity: 0;
 		}
-		95.5% {
+		62.428% {
 			opacity: 1;
 		}
-		96.423% {
+		62.603% {
 			opacity: 1;
 		}
-		96.654% {
+		62.647% {
+			opacity: 0;
+		}
+		76.572% {
+			opacity: 0;
+		}
+		76.616% {
+			opacity: 1;
+		}
+		76.791% {
+			opacity: 1;
+		}
+		76.834% {
+			opacity: 0;
+		}
+		99.103% {
+			opacity: 0;
+		}
+		99.147% {
+			opacity: 1;
+		}
+		99.322% {
+			opacity: 1;
+		}
+		99.366% {
 			opacity: 0;
 		}
 		100% {
@@ -805,52 +1055,76 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		0% {
 			opacity: 0;
 		}
-		26.038% {
+		22.291% {
 			opacity: 0;
 		}
-		26.269% {
+		22.334% {
 			opacity: 1;
 		}
-		27.192% {
+		22.509% {
 			opacity: 1;
 		}
-		27.423% {
+		22.553% {
 			opacity: 0;
 		}
-		55.654% {
+		36.041% {
 			opacity: 0;
 		}
-		55.885% {
+		36.084% {
 			opacity: 1;
 		}
-		56.808% {
+		36.259% {
 			opacity: 1;
 		}
-		57.038% {
+		36.303% {
 			opacity: 0;
 		}
-		85.269% {
+		59.009% {
 			opacity: 0;
 		}
-		85.5% {
+		59.053% {
 			opacity: 1;
 		}
-		86.423% {
+		59.228% {
 			opacity: 1;
 		}
-		86.654% {
+		59.272% {
 			opacity: 0;
 		}
-		96.423% {
+		62.603% {
 			opacity: 0;
 		}
-		96.654% {
+		62.647% {
 			opacity: 1;
 		}
-		97.577% {
+		62.822% {
 			opacity: 1;
 		}
-		97.808% {
+		62.866% {
+			opacity: 0;
+		}
+		76.353% {
+			opacity: 0;
+		}
+		76.397% {
+			opacity: 1;
+		}
+		76.572% {
+			opacity: 1;
+		}
+		76.616% {
+			opacity: 0;
+		}
+		99.322% {
+			opacity: 0;
+		}
+		99.366% {
+			opacity: 1;
+		}
+		99.541% {
+			opacity: 1;
+		}
+		99.584% {
 			opacity: 0;
 		}
 		100% {
@@ -861,37 +1135,91 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		0% {
 			transform: scaleX(1);
 		}
-		88.846% {
+		22.969% {
 			transform: scaleX(1);
 		}
-		89.385% {
+		23.188% {
 			transform: scaleX(0.5);
 		}
-		89.923% {
+		23.406% {
 			transform: scaleX(1);
 		}
-		90.462% {
+		23.625% {
 			transform: scaleX(0.5);
 		}
-		91.0% {
+		23.844% {
 			transform: scaleX(1);
 		}
-		91.538% {
+		24.063% {
 			transform: scaleX(0.5);
 		}
-		92.077% {
+		24.281% {
 			transform: scaleX(1);
 		}
-		92.615% {
-			transform: scaleX(0.5);
-		}
-		93.154% {
+		24.375% {
 			transform: scaleX(1);
 		}
-		93.692% {
+		59.688% {
+			transform: scaleX(1);
+		}
+		59.906% {
 			transform: scaleX(0.5);
 		}
-		94.231% {
+		60.125% {
+			transform: scaleX(1);
+		}
+		60.344% {
+			transform: scaleX(0.5);
+		}
+		60.563% {
+			transform: scaleX(1);
+		}
+		60.781% {
+			transform: scaleX(0.5);
+		}
+		61% {
+			transform: scaleX(1);
+		}
+		61.219% {
+			transform: scaleX(0.5);
+		}
+		61.438% {
+			transform: scaleX(1);
+		}
+		61.656% {
+			transform: scaleX(0.5);
+		}
+		61.875% {
+			transform: scaleX(1);
+		}
+		62.094% {
+			transform: scaleX(0.5);
+		}
+		62.188% {
+			transform: scaleX(1);
+		}
+		63.281% {
+			transform: scaleX(1);
+		}
+		63.5% {
+			transform: scaleX(0.5);
+		}
+		63.719% {
+			transform: scaleX(1);
+		}
+		63.938% {
+			transform: scaleX(0.5);
+		}
+		64.156% {
+			transform: scaleX(1);
+		}
+		64.375% {
+			transform: scaleX(0.5);
+		}
+		64.594% {
+			transform: scaleX(1);
+		}
+		64.688% {
 			transform: scaleX(1);
 		}
 		100% {
