@@ -33,7 +33,7 @@ const eelPose = phase => {
 	const lift = eelWave(EEL_NECK, phase);
 	const slope =
 		(eelWave(EEL_NECK + 0.5, phase) - eelWave(EEL_NECK - 0.5, phase)) / 1;
-	return { lift, tilt: 0.5 * Math.atan(slope) };
+	return { lift, tilt: 0.35 * Math.atan(slope) };
 };
 const bend = ([x, y], phase) => {
 	if (x >= EEL_NECK) return [x, y + eelWave(x, phase)];
@@ -450,7 +450,7 @@ const eelHeadTilt = frames(
 		fill: var(--theme-on-surface-1);
 	}
 	/* Its tilt pivots about the neck point given in the SVG's own units. */
-	.reef-back__eel-head {
+	.reef-back .reef-back__eel-head {
 		transform-box: view-box;
 	}
 	.reef-back__eel-eye {

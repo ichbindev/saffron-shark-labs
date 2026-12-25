@@ -22,6 +22,75 @@ const quarterViews = [
 	'swimming-shark__quarter swimming-shark__quarter--mirrored',
 ];
 
+/*
+ * Teeth, set along the lips: triangular blades raked back toward the
+ * corner of the mouth, smallest at the corner and largest toward the snout,
+ * each with a serrated edge. Each lip is one cubic Bézier, sampled at t.
+ */
+const onCurve = ([p0, p1, p2, p3], t) => {
+	const along = i =>
+		(1 - t) ** 3 * p0[i] +
+		3 * (1 - t) ** 2 * t * p1[i] +
+		3 * (1 - t) * t ** 2 * p2[i] +
+		t ** 3 * p3[i];
+	return [along(0), along(1)];
+};
+const tooth = (base, width, height, dir) => {
+	const [x, y] = base;
+	const rake = height * 0.28;
+	const tip = [x - rake, y + dir * height];
+	const left = [x - width / 2, y];
+	const right = [x + width / 2, y];
+	const notch = (a, b, f, out) => [
+		a[0] + (b[0] - a[0]) * f + out,
+		a[1] + (b[1] - a[1]) * f,
+	];
+	const pts = [
+		left,
+		notch(left, tip, 0.35, -1.5),
+		notch(left, tip, 0.7, -1),
+		tip,
+		notch(right, tip, 0.7, 1.5),
+		notch(right, tip, 0.35, 2),
+		right,
+	];
+	return `M ${pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L ')} Z`;
+};
+const teethRow = (curve, ts, size, dir) =>
+	ts.map((t, i) => {
+		const grow = i / (ts.length - 1);
+		return tooth(
+			onCurve(curve, t),
+			size[0] + (size[1] - size[0]) * grow,
+			size[2] + (size[3] - size[2]) * grow,
+			dir,
+		);
+	});
+const upperLip = [
+	[1116, 416],
+	[1160, 418],
+	[1200, 424],
+	[1234, 428],
+];
+const lowerLip = [
+	[1118, 442],
+	[1160, 450],
+	[1205, 446],
+	[1234, 428],
+];
+const upperTeeth = teethRow(
+	upperLip,
+	[0.04, 0.2, 0.36, 0.52, 0.68, 0.84],
+	[15, 24, 16, 32],
+	1,
+);
+const lowerTeeth = teethRow(
+	lowerLip,
+	[0.12, 0.29, 0.46, 0.63, 0.8],
+	[14, 21, 14, 26],
+	-1,
+);
+
 const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	.filter(Boolean)
 	.join(' ');
@@ -113,11 +182,12 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 					class="swimming-shark__belly"
 					d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428 L 1232 440 C 1202 475 1132 502 1051 517 Z"
 				></path>
-				<g class="swimming-shark__belly">
-					<path d="M 1130 446 L 1136 433 L 1142 446 Z"></path>
-					<path d="M 1152 447 L 1158 435 L 1164 447 Z"></path>
-					<path d="M 1175 446 L 1181 435 L 1187 445 Z"></path>
-					<path d="M 1196 442 L 1201 432 L 1206 440 Z"></path>
+				<path
+					class="swimming-shark__gum"
+					d="M 1090 440 C 1100 439 1110 440 1118 442 C 1160 450 1205 446 1234 428 L 1226 424 C 1200 437 1160 440 1118 434 C 1108 432 1098 432 1090 433 Z"
+				></path>
+				<g class="swimming-shark__tooth">
+					{lowerTeeth.map(d => <path d={d} />)}
 				</g>
 				<path
 					class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
@@ -134,12 +204,14 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 				class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
 				d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428"
 			></path>
-			<g class="swimming-shark__belly">
-				<path d="M 1124 418 L 1130 432 L 1136 419 Z"></path>
-				<path d="M 1146 419 L 1152 433 L 1158 420 Z"></path>
-				<path d="M 1168 421 L 1174 434 L 1180 422 Z"></path>
-				<path d="M 1190 423 L 1196 435 L 1202 424 Z"></path>
-				<path d="M 1210 425 L 1215 435 L 1220 426 Z"></path>
+			<g clip-path="url(#swimming-shark-mouth)">
+				<path
+					class="swimming-shark__gum"
+					d="M 1090 422 C 1098 418 1106 416 1116 416 C 1160 418 1200 424 1234 428 L 1231 440 C 1200 436 1160 430 1116 428 C 1106 428 1098 430 1090 433 Z"
+				></path>
+			</g>
+			<g class="swimming-shark__tooth">
+				{upperTeeth.map(d => <path d={d} />)}
 			</g>
 			<g class="swimming-shark__eye">
 				<circle class="swimming-shark__ink-fill" cx="1135" cy="342" r="20"
@@ -359,6 +431,16 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 	}
 	.swimming-shark__line {
 		fill: none;
+	}
+	/* Gums show along each lip inside the open mouth. */
+	.swimming-shark__gum {
+		fill: color-mix(in srgb, var(--theme-coral) 85%, var(--shark-ink));
+	}
+	.swimming-shark__tooth {
+		fill: var(--shark-belly);
+		stroke: var(--shark-ink);
+		stroke-width: 2;
+		stroke-linejoin: round;
 	}
 	.swimming-shark__thin {
 		stroke-width: 10;
