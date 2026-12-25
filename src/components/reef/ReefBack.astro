@@ -96,6 +96,16 @@ const eel =
 			<path
 				class="reef-back__eel-mouth"
 				d="M 133 140.3 C 137 141 141.5 141 146 139.6"></path>
+			<g class="reef-back__eel-gape">
+				<path
+					class="reef-back__eel-throat"
+					d="M 146 139.8 C 141 141 137 141 133 140.3 C 133 143.5 134.5 146 137 146.5 C 140 145.5 143 143 146 139.8 Z"
+				></path>
+				<path
+					class="reef-back__eel-teeth"
+					d="M 135.6 140.8 L 136.4 142.5 L 137.2 140.9 Z M 139 141 L 139.8 142.6 L 140.6 141 Z"
+				></path>
+			</g>
 			<circle class="reef-back__eel-eye" cx="141.5" cy="136" r="2.1"></circle>
 			<circle class="reef-back__eel-pupil" cx="141.1" cy="136" r="1.3"></circle>
 		</g>
@@ -255,6 +265,18 @@ const eel =
 		stroke-width: 1.1;
 		stroke-linecap: round;
 	}
+	/* Once he is out and settled, a single slow gape and close. */
+	.reef-back__eel-gape {
+		transform-origin: 50% 0%;
+		transform: scaleY(0);
+		animation: reef-eel-gape 14s ease-in-out infinite;
+	}
+	.reef-back__eel-throat {
+		fill: var(--reef-ink);
+	}
+	.reef-back__eel-teeth {
+		fill: var(--theme-on-surface-1);
+	}
 	.reef-back__eel-eye {
 		fill: var(--theme-on-surface-1);
 	}
@@ -302,6 +324,18 @@ const eel =
 		}
 		to {
 			rotate: 5deg;
+		}
+	}
+	@keyframes reef-eel-gape {
+		0%,
+		45%,
+		55%,
+		100% {
+			transform: scaleY(0);
+		}
+		49%,
+		51% {
+			transform: scaleY(1);
 		}
 	}
 	@keyframes reef-eel {
