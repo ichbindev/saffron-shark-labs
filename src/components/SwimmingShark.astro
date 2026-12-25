@@ -187,15 +187,19 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 				/>
 				<path
 					class="swimming-shark__fill"
-					d="M 122 142 C 170 120 230 100 292 100 C 370 100 422 150 422 212 C 422 280 372 322 302 322 C 232 322 170 262 128 176 Z"
+					d="M 122 142 C 170 120 230 100 292 100 C 360 100 414 148 454 228 C 432 284 378 322 302 322 C 232 322 170 262 128 176 Z"
 				/>
 				<path
 					class="swimming-shark__belly"
-					d="M 160 228 C 220 276 340 292 421 222 C 414 284 366 322 302 322 C 240 322 192 282 160 228 Z"
+					d="M 160 228 C 220 276 340 290 452 230 C 430 284 376 322 302 322 C 240 322 192 282 160 228 Z"
 				/>
 				<path
 					class="swimming-shark__ink swimming-shark__line"
-					d="M 122 142 C 170 120 230 100 292 100 C 370 100 422 150 422 212 C 422 280 372 322 302 322 C 232 322 170 262 128 176 Z"
+					d="M 122 142 C 170 120 230 100 292 100 C 360 100 414 148 454 228 C 432 284 378 322 302 322 C 232 322 170 262 128 176 Z"
+				/>
+				<path
+					class="swimming-shark__snout"
+					d="M 296 128 C 360 136 416 176 450 226 C 404 196 350 170 296 128 Z"
 				/>
 				<path
 					class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
@@ -203,7 +207,7 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 				/>
 				<path
 					class="swimming-shark__ink swimming-shark__ink-fill swimming-shark__thin"
-					d="M 258 258 C 288 290 362 292 404 248 C 364 272 296 274 258 258 Z"
+					d="M 262 258 C 294 290 376 290 424 248 C 376 272 300 274 262 258 Z"
 				/>
 				<g class="swimming-shark__belly">
 					<path d="M 284 268 L 290 280 L 296 270 Z" />
@@ -212,14 +216,14 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 					<path d="M 360 269 L 365 279 L 371 267 Z" />
 				</g>
 				<g class="swimming-shark__ink-fill">
-					<circle cx="318" cy="200" r="4" />
-					<circle cx="356" cy="204" r="3.5" />
+					<circle cx="402" cy="210" r="3.5" />
+					<circle cx="430" cy="220" r="3" />
 				</g>
 				<g class="swimming-shark__eye">
 					<circle class="swimming-shark__ink-fill" cx="244" cy="180" r="17" />
 					<circle class="swimming-shark__belly" cx="238" cy="174" r="5.5" />
-					<circle class="swimming-shark__ink-fill" cx="384" cy="186" r="12" />
-					<circle class="swimming-shark__belly" cx="380" cy="182" r="3.5" />
+					<circle class="swimming-shark__ink-fill" cx="392" cy="184" r="11" />
+					<circle class="swimming-shark__belly" cx="388" cy="180" r="3.2" />
 				</g>
 				<g class="swimming-shark__quarter-fin">
 					<path
@@ -251,18 +255,22 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		<path
 			class="swimming-shark__fill swimming-shark__ink"
 			d="M 176 112 C 186 70 194 36 200 14 C 206 36 214 70 224 112 Z"></path>
-		<ellipse class="swimming-shark__fill" cx="200" cy="192" rx="82" ry="96"
-		></ellipse>
+		<path
+			class="swimming-shark__fill"
+			d="M 200 98 C 232 104 280 150 286 198 C 292 250 252 290 200 290 C 148 290 108 250 114 198 C 120 150 168 104 200 98 Z"
+		></path>
 		<path
 			class="swimming-shark__belly"
 			d="M 122 206 C 150 244 250 244 278 206 C 274 254 242 288 200 288 C 158 288 126 254 122 206 Z"
 		></path>
-		<ellipse
+		<path
+			class="swimming-shark__snout"
+			d="M 200 104 C 216 140 224 180 200 214 C 176 180 184 140 200 104 Z"
+		></path>
+		<path
 			class="swimming-shark__ink swimming-shark__line"
-			cx="200"
-			cy="192"
-			rx="82"
-			ry="96"></ellipse>
+			d="M 200 98 C 232 104 280 150 286 198 C 292 250 252 290 200 290 C 148 290 108 250 114 198 C 120 150 168 104 200 98 Z"
+		></path>
 		<path
 			class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
 			d="M 124 222 L 132 236 M 120 206 L 128 222 M 276 222 L 268 236 M 280 206 L 272 222"
@@ -278,8 +286,8 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 			<path d="M 224 237 L 229 246 L 234 236 Z"></path>
 		</g>
 		<g class="swimming-shark__ink-fill">
-			<circle cx="186" cy="150" r="4"></circle>
-			<circle cx="214" cy="150" r="4"></circle>
+			<circle cx="190" cy="206" r="3.5"></circle>
+			<circle cx="210" cy="206" r="3.5"></circle>
 		</g>
 		<g class="swimming-shark__eye">
 			<circle class="swimming-shark__ink-fill" cx="138" cy="170" r="15"
@@ -341,6 +349,10 @@ const classList = ['swimming-shark', patrol && 'swimming-shark--patrol']
 		stroke-width: 14;
 		stroke-linejoin: round;
 		stroke-linecap: round;
+	}
+	/* Light catching the ridge of the snout in the turn frames. */
+	.swimming-shark__snout {
+		fill: color-mix(in srgb, var(--shark-body) 55%, var(--shark-belly));
 	}
 	.swimming-shark__ink-fill {
 		fill: var(--shark-ink);
