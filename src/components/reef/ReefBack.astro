@@ -20,7 +20,10 @@ const dome = 'M 166 158 C 164 130 184 114 206 114 C 230 114 248 132 248 158 Z';
  * the hole, fading to nothing where the body enters the rock. Each frame
  * bends the drawing's points by that wave; the head itself stays rigid,
  * riding the wave at the neck and tilting with it. The frames play as an
- * SVG path animation, so it needs no script.
+ * SVG path animation, so it needs no script. Each animated part also
+ * carries its first frame as its plain attribute, so it is drawn whole
+ * before (or without) the animation. SVG animation does not stop for
+ * reduced motion as CSS does, but then the eel stays hidden in the rock.
  */
 const EEL_WAVE_FRAMES = 12;
 const EEL_NECK = 152;
@@ -110,9 +113,11 @@ const eelSpots = [
 	[177, 143.5, 1.1],
 ].map(([x, y, r]) => ({
 	r,
+	at: bend([x, y], 0).map(n => n.toFixed(2)),
 	cx: frames(phase => bend([x, y], phase)[0].toFixed(2)),
 	cy: frames(phase => bend([x, y], phase)[1].toFixed(2)),
 }));
+const eelHeadRest = `translate(0 ${eelPose(0).lift.toFixed(2)}) rotate(${((eelPose(0).tilt * 180) / Math.PI).toFixed(2)} ${EEL_NECK} 142)`;
 const eelHeadLift = frames(phase => `0 ${eelPose(phase).lift.toFixed(2)}`);
 const eelHeadTilt = frames(
 	phase =>
@@ -198,8 +203,8 @@ const eelHeadTilt = frames(
 			</path>
 			<g class="reef-back__eel-spots">
 				{
-					eelSpots.map(({ r, cx, cy }) => (
-						<circle r={r}>
+					eelSpots.map(({ r, at, cx, cy }) => (
+						<circle r={r} cx={at[0]} cy={at[1]}>
 							<animate
 								attributeName="cx"
 								values={cx}
@@ -223,7 +228,7 @@ const eelHeadTilt = frames(
 					dur="2.8s"
 					repeatCount="indefinite"></animate>
 			</path>
-			<g class="reef-back__eel-head">
+			<g class="reef-back__eel-head" transform={eelHeadRest}>
 				<animateTransform
 					attributeName="transform"
 					type="translate"
@@ -424,8 +429,9 @@ const eelHeadTilt = frames(
 		stroke-linecap: round;
 	}
 	/*
-	 * Once he is out and settled, a single slow gape: the jaw swings down
-	 * about its hinge (its right-hand end) and the throat shows behind it.
+	 * Once he is out and settled he yawns (once on the short visit, twice on
+	 * the long one): the jaw swings down about its hinge (its right-hand
+	 * end) and the throat shows behind it.
 	 */
 	.reef-back__eel-jaw {
 		transform-origin: 100% 0%;

@@ -2,16 +2,17 @@
 /*
  * The brand shark as an inline SVG that swims: the tail sweeps side to side,
  * the jaw opens and shuts, the fins work, it blinks, bubbles trail from its
- * gills, and it patrols back and forth, turning toward you at each end (a
- * 3D swing through a head-on view). CSS only, no
+ * gills, and it patrols back and forth at changing speeds, turning toward
+ * you at each end (a 3D swing through a head-on view). CSS only, no
  * JavaScript. Purely decorative, so it is hidden from assistive tech, and
  * reset.css stops every animation for visitors who prefer reduced motion.
  *
  * Each body part is its own group so it can move independently; the pivot of
  * each is set as transform-origin in view-box units below.
  *
- * A parent can size it with --shark-width and set how far it patrols with
- * --shark-patrol-distance (SharkTank does both).
+ * A parent can size it with --shark-width, and set where its patrol starts
+ * and how far it goes with --shark-patrol-start and --shark-patrol-distance
+ * (SharkTank sets all three, so the turns happen outside the tank).
  */
 const { patrol = true } = Astro.props;
 
