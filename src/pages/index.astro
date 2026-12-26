@@ -4,7 +4,7 @@ import { Icon } from 'astro-icon/components';
 import { Button } from '@components/odyssey-theme';
 import Layout from '../layouts/Page.astro';
 import TextAndImageHero from '../components/sections/heros/TextAndImageHero.astro';
-import SwimmingShark from '../components/SwimmingShark.astro';
+import SharkTank from '../components/SharkTank.astro';
 import dayImage from '../assets/images/home/day.jpeg';
 import nightImage from '../assets/images/home/night.jpeg';
 
@@ -29,7 +29,7 @@ const [day, night] = await Promise.all([
 <Layout {seo}>
 	<TextAndImageHero reversed>
 		<div slot="text-container">
-			<SwimmingShark />
+			<SharkTank />
 			<h1>Saffron Shark Labs</h1>
 			<p>
 				Need help getting your startup off the ground? We provide expert

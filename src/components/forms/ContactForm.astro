@@ -5,19 +5,29 @@ import {
 	FormSelect,
 	FormTextarea,
 } from '@components/odyssey-theme';
+import settings from '@config/settings.js';
 
 const selectOptions = [
 	'Google Search',
 	'LinkedIn',
 	'Referral (include details in message!)',
 ];
+
+// Web3Forms access keys are public by design — they only route to our inbox.
+const accessKey = 'fa03e1af-acb2-4038-8d92-d23333b39a7b';
+const redirect = new URL('/company/thanks', settings.url).href;
 ---
 
 <form
 	name="Contact Form"
 	method="POST"
-	action="https://www.formbackend.com/f/a87d3fbfb9e67690"
+	action="https://api.web3forms.com/submit"
+	data-contact-form
 >
+	<input type="hidden" name="access_key" value={accessKey} />
+	<input type="hidden" name="subject" value="New contact form submission" />
+	<input type="hidden" name="from_name" value={settings.name} />
+	<input type="hidden" name="redirect" value={redirect} />
 	<FormInput
 		type="text"
 		label="Username"
@@ -32,6 +42,7 @@ const selectOptions = [
 		name="Name"
 		id="Name"
 		autocomplete="name"
+		required
 		placeholder="John Doe"
 	/>
 	<FormInput
@@ -40,6 +51,7 @@ const selectOptions = [
 		name="Email"
 		id="Email"
 		autocomplete="email"
+		required
 		placeholder="hello@example.com"
 	/>
 	<FormSelect
@@ -52,16 +64,102 @@ const selectOptions = [
 		label="Message"
 		name="Message"
 		id="Message"
+		required
 		placeholder="Your message here..."
 	/>
 	<Button>Submit</Button>
+	<p class="form-status" role="alert" hidden></p>
 </form>
+
+<script>
+	/*
+	 * Progressive enhancement: without JavaScript the form posts straight to
+	 * Web3Forms and its `redirect` field brings the visitor to the thanks page.
+	 * With it, we submit in the background so a failure is reported here, on our
+	 * own page, instead of on a Web3Forms error page.
+	 */
+	const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+	const button = form?.querySelector<HTMLButtonElement>('button');
+	const status = form?.querySelector<HTMLElement>('.form-status');
+
+	if (form && button && status) {
+		const label = button.textContent;
+
+		const showError = (reason?: string) => {
+			status.textContent = [
+				"Sorry, your message didn't send.",
+				reason,
+				'Please try again, or email us at info@saffronsharklabs.com.',
+			]
+				.filter(Boolean)
+				.join(' ');
+			status.hidden = false;
+		};
+
+		const resetButton = () => {
+			button.disabled = false;
+			button.textContent = label;
+		};
+
+		// After a successful send the button is left disabled while we navigate
+		// away. If the visitor comes Back, the browser can restore the page from
+		// its back/forward cache in that state, so put it right.
+		window.addEventListener('pageshow', event => {
+			if (event.persisted) resetButton();
+		});
+
+		form.addEventListener('submit', async event => {
+			event.preventDefault();
+			const data = new FormData(form);
+			// A path, not the absolute URL, so preview deploys stay on their own host.
+			const thanks = new URL(String(data.get('redirect'))).pathname;
+			data.delete('redirect');
+			// Web3Forms takes the reply-to address from a field named `email`, and ours
+			// is `Email`, so set it explicitly.
+			data.set('replyto', String(data.get('Email') ?? ''));
+
+			button.disabled = true;
+			button.textContent = 'Sending…';
+			status.hidden = true;
+
+			try {
+				const response = await fetch(form.action, {
+					method: 'POST',
+					body: data,
+					headers: { Accept: 'application/json' },
+				});
+				const result = await response.json().catch(() => ({}));
+				if (response.ok && result.success) {
+					// Cleared so coming Back doesn't offer the same message to resend.
+					form.reset();
+					window.location.assign(thanks);
+					return;
+				}
+				showError(result.message);
+			} catch {
+				showError();
+			}
+
+			resetButton();
+		});
+	}
+</script>
 
 <style>
 	form {
 		display: grid;
 		grid-template-columns: 1fr;
 		gap: 1rem;
+	}
+
+	form :global(button:disabled) {
+		opacity: 0.6;
+		cursor: progress;
+	}
+
+	.form-status {
+		margin: 0;
+		font-weight: 500;
 	}
 
 	:global(label[for='Username']) {

@@ -1,0 +1,692 @@
+---
+/*
+ * The back of the reef, on a 480 × 180 grid: a hazy far ridge, kelp and a sea
+ * fan in the distance, branch coral, the round brain-coral rock with a moray
+ * eel living in a hole in its side, and the sand floor. Everything behind the shark.
+ *
+ * Distant pieces are hazed into the water and drawn without outlines; the
+ * pieces nearer the shark carry the same navy ink outline it does.
+ */
+const kelp = [
+	'M 118 160 C 110 130 126 110 116 80 C 110 62 120 48 116 34',
+	'M 132 160 C 138 132 124 112 134 86 C 140 70 130 58 136 46',
+	'M 416 156 C 408 130 422 112 414 90 C 410 78 418 68 414 58',
+];
+const branch =
+	'M 330 156 L 330 114 M 330 134 L 315 118 L 313 100 M 330 126 L 346 108 L 350 92 M 330 114 L 326 96 M 315 118 L 305 112 M 346 108 L 358 104';
+const dome = 'M 166 158 C 164 130 184 114 206 114 C 230 114 248 132 248 158 Z';
+/*
+ * The eel's body undulates: a wave runs along it from the head back into
+ * the hole, fading to nothing where the body enters the rock. Each frame
+ * bends the drawing's points by that wave; the head itself stays rigid,
+ * riding the wave at the neck and tilting with it. The frames play as an
+ * SVG path animation, so it needs no script. Each animated part also
+ * carries its first frame as its plain attribute, so it is drawn whole
+ * before (or without) the animation. SVG animation does not stop for
+ * reduced motion as CSS does, but then the eel stays hidden in the rock.
+ */
+const EEL_WAVE_FRAMES = 12;
+const EEL_NECK = 152;
+const eelWave = (x, phase) => {
+	const reach = Math.min(1, Math.max(0, (182 - x) / 30));
+	const fade = reach * reach * (3 - 2 * reach);
+	return 2.6 * fade * Math.sin((2 * Math.PI * x) / 30 - phase);
+};
+const eelPose = phase => {
+	const lift = eelWave(EEL_NECK, phase);
+	const slope =
+		(eelWave(EEL_NECK + 0.5, phase) - eelWave(EEL_NECK - 0.5, phase)) / 1;
+	return { lift, tilt: 0.35 * Math.atan(slope) };
+};
+const bend = ([x, y], phase) => {
+	if (x >= EEL_NECK) return [x, y + eelWave(x, phase)];
+	const { lift, tilt } = eelPose(phase);
+	const dx = x - EEL_NECK;
+	const dy = y - 142;
+	return [
+		EEL_NECK + dx * Math.cos(tilt) - dy * Math.sin(tilt),
+		142 + dx * Math.sin(tilt) + dy * Math.cos(tilt) + lift,
+	];
+};
+const pt = (p, phase) =>
+	bend(p, phase)
+		.map(n => n.toFixed(2))
+		.join(' ');
+const range = (from, to, step) =>
+	Array.from(
+		{ length: Math.round((to - from) / step) + 1 },
+		(_, i) => from + i * step,
+	);
+const eelBody = phase => {
+	const top = range(200, 154, -2).map(x => [x, 136.5 + ((200 - x) / 46) * 0.5]);
+	const bottom = range(166, 200, 2).map(x => [x, 148 - ((x - 166) / 34) * 0.5]);
+	const curves = [
+		[
+			[148, 132],
+			[141, 131],
+			[136, 134],
+		],
+		[
+			[132.5, 136],
+			[131.5, 139],
+			[132.5, 141],
+		],
+		[
+			[136.5, 142.5],
+			[142, 142.5],
+			[147, 142],
+		],
+		[
+			[151, 146],
+			[157, 148],
+			[166, 148],
+		],
+	];
+	return [
+		`M ${pt(top[0], phase)}`,
+		...top.slice(1).map(p => `L ${pt(p, phase)}`),
+		...curves.map(c => `C ${c.map(p => pt(p, phase)).join(' ')}`),
+		...bottom.slice(1).map(p => `L ${pt(p, phase)}`),
+		'Z',
+	].join(' ');
+};
+const eelRidge = phase =>
+	range(154, 192, 2)
+		.map(
+			(x, i) =>
+				`${i ? 'L' : 'M'} ${pt([x, 135.5 - Math.sin(((x - 154) / 38) * Math.PI) * 1], phase)}`,
+		)
+		.join(' ');
+const eelPhases = Array.from(
+	{ length: EEL_WAVE_FRAMES + 1 },
+	(_, i) => (2 * Math.PI * i) / EEL_WAVE_FRAMES,
+);
+const frames = fn => eelPhases.map(fn).join(';');
+const eel = eelBody(0);
+const eelBodyFrames = frames(eelBody);
+const eelRidgeFrames = frames(eelRidge);
+const eelSpots = [
+	[148, 138.5, 1],
+	[153, 142, 1.2],
+	[161, 144, 1.1],
+	[168, 140, 1.3],
+	[177, 143.5, 1.1],
+].map(([x, y, r]) => ({
+	r,
+	at: bend([x, y], 0).map(n => n.toFixed(2)),
+	cx: frames(phase => bend([x, y], phase)[0].toFixed(2)),
+	cy: frames(phase => bend([x, y], phase)[1].toFixed(2)),
+}));
+const eelHeadRest = `translate(0 ${eelPose(0).lift.toFixed(2)}) rotate(${((eelPose(0).tilt * 180) / Math.PI).toFixed(2)} ${EEL_NECK} 142)`;
+const eelHeadLift = frames(phase => `0 ${eelPose(phase).lift.toFixed(2)}`);
+const eelHeadTilt = frames(
+	phase =>
+		`${((eelPose(phase).tilt * 180) / Math.PI).toFixed(2)} ${EEL_NECK} 142`,
+);
+---
+
+<svg
+	class="reef-back"
+	viewBox="0 0 480 180"
+	preserveAspectRatio="xMidYMax slice"
+	xmlns="http://www.w3.org/2000/svg"
+	focusable="false"
+>
+	<defs>
+		<!-- The eel shows outside the hole in the rock's side, and inside it. -->
+		<clipPath id="reef-back-eel">
+			<path d="M 100 100 H 176 V 132 A 4.5 9.5 0 0 1 176 151 V 180 H 100 Z"
+			></path>
+		</clipPath>
+	</defs>
+
+	<path
+		class="reef-back__ridge"
+		d="M 0 132 C 60 112 120 130 180 118 C 260 102 320 128 400 112 C 440 104 465 114 480 108 L 480 180 L 0 180 Z"
+	></path>
+
+	<g class="reef-back__kelp">
+		{kelp.map(d => <path d={d} />)}
+	</g>
+
+	<g class="reef-back__fan">
+		<path
+			class="reef-back__fan-web"
+			d="M 380 152 C 350 140 344 108 360 92 C 372 80 392 80 402 92 C 416 108 410 140 380 152 Z"
+		></path>
+		<path
+			class="reef-back__fan-ribs"
+			d="M 380 152 L 358 100 M 380 152 L 370 88 M 380 152 L 384 86 M 380 152 L 398 92 M 380 152 L 406 112 M 356 116 C 370 108 392 108 406 118 M 352 102 C 370 94 394 94 404 100"
+		></path>
+	</g>
+
+	<g class="reef-back__branch">
+		<path class="reef-back__branch-shade" d={branch}></path>
+		<path class="reef-back__branch-light" d={branch}></path>
+	</g>
+
+	<g class="reef-back__grass">
+		<path d="M 268 158 C 262 136 274 120 266 100"></path>
+		<path d="M 276 158 C 282 140 272 126 280 112"></path>
+	</g>
+
+	<path class="reef-back__dome" d={dome}></path>
+	<path
+		class="reef-back__dome-shade"
+		d="M 166 158 C 166 148 170 140 176 134 C 182 146 210 154 248 152 L 248 158 Z"
+	></path>
+	<path
+		class="reef-back__grooves"
+		d="M 178 152 C 182 142 190 148 194 138 C 198 130 206 136 210 130 M 196 155 C 200 146 210 150 214 142 C 218 136 228 140 232 134 M 214 156 C 220 150 228 154 234 146 C 238 142 242 146 244 150 M 186 128 C 190 124 196 126 200 122 M 226 122 C 232 124 236 128 240 134"
+	></path>
+	<path class="reef-back__dome-light" d="M 178 132 C 184 122 194 118 204 118"
+	></path>
+	<path class="reef-back__dome-line" d={dome}></path>
+	<ellipse class="reef-back__hole" cx="176" cy="141.5" rx="4.5" ry="9.5"
+	></ellipse>
+
+	<g clip-path="url(#reef-back-eel)">
+		<g class="reef-back__eel">
+			<path class="reef-back__eel-body" d={eel}>
+				<animate
+					attributeName="d"
+					values={eelBodyFrames}
+					dur="2.8s"
+					repeatCount="indefinite"></animate>
+			</path>
+			<path class="reef-back__eel-ridge" d={eelRidge(0)}>
+				<animate
+					attributeName="d"
+					values={eelRidgeFrames}
+					dur="2.8s"
+					repeatCount="indefinite"></animate>
+			</path>
+			<g class="reef-back__eel-spots">
+				{
+					eelSpots.map(({ r, at, cx, cy }) => (
+						<circle r={r} cx={at[0]} cy={at[1]}>
+							<animate
+								attributeName="cx"
+								values={cx}
+								dur="2.8s"
+								repeatCount="indefinite"
+							/>
+							<animate
+								attributeName="cy"
+								values={cy}
+								dur="2.8s"
+								repeatCount="indefinite"
+							/>
+						</circle>
+					))
+				}
+			</g>
+			<path class="reef-back__eel-line" d={eel}>
+				<animate
+					attributeName="d"
+					values={eelBodyFrames}
+					dur="2.8s"
+					repeatCount="indefinite"></animate>
+			</path>
+			<g class="reef-back__eel-head" transform={eelHeadRest}>
+				<animateTransform
+					attributeName="transform"
+					type="translate"
+					values={eelHeadLift}
+					dur="2.8s"
+					repeatCount="indefinite"></animateTransform>
+				<animateTransform
+					attributeName="transform"
+					type="rotate"
+					values={eelHeadTilt}
+					dur="2.8s"
+					repeatCount="indefinite"
+					additive="sum"></animateTransform>
+				<path
+					class="reef-back__eel-mouth"
+					d="M 133 140.3 C 137 141 141.5 141 146 139.6"></path>
+				<!--
+				Opening the mouth: the dark throat shows and the lower jaw, its own
+				outlined piece with teeth, drops on its hinge behind the mouth.
+			-->
+				<path
+					class="reef-back__eel-throat"
+					d="M 146.5 139.8 L 133 140.3 C 132.6 143.2 133.6 146.4 135.4 147.2 Z"
+				></path>
+				<path
+					class="reef-back__eel-teeth"
+					d="M 135.6 140.6 L 136.4 142.3 L 137.2 140.7 Z M 139 140.8 L 139.8 142.4 L 140.6 140.8 Z M 142.4 140.6 L 143.1 141.9 L 143.8 140.5 Z"
+				></path>
+				<g class="reef-back__eel-jaw">
+					<path
+						class="reef-back__eel-jaw-fill"
+						d="M 133 140.4 C 137 141 141.5 141 146.5 139.8 C 147.6 141.2 148 142.6 147.4 144 C 142 144.6 136.4 143.8 132.6 141.6 Z"
+					></path>
+					<path
+						class="reef-back__eel-teeth"
+						d="M 136.8 141.2 L 137.5 139.8 L 138.3 141.3 Z M 140.3 141.2 L 141 139.8 L 141.8 141.1 Z"
+					></path>
+				</g>
+				<circle class="reef-back__eel-eye" cx="141.5" cy="136" r="2.1"></circle>
+				<circle class="reef-back__eel-pupil" cx="141.1" cy="136" r="1.3"
+				></circle>
+			</g>
+		</g>
+	</g>
+
+	<path
+		class="reef-back__sand"
+		d="M 0 154 C 70 146 140 162 220 154 C 300 146 380 162 480 150 L 480 180 L 0 180 Z"
+	></path>
+	<path
+		class="reef-back__ripples"
+		d="M 110 166 C 120 162 130 162 140 166 M 300 168 C 312 164 322 164 334 168 M 380 164 C 388 161 396 161 404 164 M 40 164 C 48 161 56 161 64 164"
+	></path>
+	<g class="reef-back__grain">
+		<circle cx="24" cy="170" r="0.9"></circle>
+		<circle cx="88" cy="158" r="0.8"></circle>
+		<circle cx="176" cy="166" r="0.9"></circle>
+		<circle cx="232" cy="171" r="0.8"></circle>
+		<circle cx="286" cy="160" r="0.9"></circle>
+		<circle cx="362" cy="172" r="0.8"></circle>
+		<circle cx="446" cy="160" r="0.9"></circle>
+	</g>
+	<ellipse class="reef-back__pebble" cx="160" cy="170" rx="5" ry="3"></ellipse>
+	<ellipse class="reef-back__pebble" cx="354" cy="160" rx="4" ry="2.5"
+	></ellipse>
+	<g class="reef-back__starfish">
+		<path
+			d="M 270 157 L 272.2 162.9 L 278.6 163.2 L 273.6 167.2 L 275.3 173.3 L 270 169.8 L 264.7 173.3 L 266.4 167.2 L 261.4 163.2 L 267.8 162.9 Z"
+		></path>
+		<g class="reef-back__starfish-dots">
+			<circle cx="270" cy="161" r="0.7"></circle>
+			<circle cx="274.5" cy="164.5" r="0.7"></circle>
+			<circle cx="272.6" cy="169.6" r="0.7"></circle>
+			<circle cx="267.4" cy="169.6" r="0.7"></circle>
+			<circle cx="265.5" cy="164.5" r="0.7"></circle>
+		</g>
+	</g>
+</svg>
+
+<style>
+	.reef-back {
+		--reef-ink: var(--theme-on-primary);
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.reef-back * {
+		transform-box: fill-box;
+	}
+	.reef-back__ridge {
+		fill: var(--reef-far);
+	}
+	.reef-back__kelp path {
+		fill: none;
+		stroke: var(--kelp-far);
+		stroke-width: 5;
+		stroke-linecap: round;
+		transform-origin: 50% 100%;
+		animation: reef-sway 7s ease-in-out infinite alternate;
+	}
+	.reef-back__kelp path:nth-child(2) {
+		animation-delay: -2.5s;
+	}
+	.reef-back__kelp path:nth-child(3) {
+		animation-delay: -4s;
+	}
+	.reef-back__fan-web {
+		fill: color-mix(in srgb, var(--coral-far) 45%, transparent);
+	}
+	.reef-back__fan-ribs {
+		fill: none;
+		stroke: var(--coral-far);
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.reef-back__branch path {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.reef-back__branch-shade {
+		stroke: color-mix(in srgb, var(--coral-far) 75%, var(--reef-ink));
+		stroke-width: 8;
+	}
+	.reef-back__branch-light {
+		stroke: var(--coral-far);
+		stroke-width: 5;
+		translate: -0.8px -0.8px;
+	}
+	.reef-back__grass path {
+		fill: none;
+		stroke: var(--kelp-far);
+		stroke-width: 4;
+		stroke-linecap: round;
+		transform-origin: 50% 100%;
+		animation: reef-sway 4s ease-in-out -1.5s infinite alternate;
+	}
+
+	.reef-back__dome {
+		fill: var(--brain-coral);
+	}
+	.reef-back__dome-shade {
+		fill: color-mix(in srgb, var(--brain-coral) 75%, var(--reef-ink));
+	}
+	.reef-back__grooves {
+		fill: none;
+		stroke: color-mix(in srgb, var(--brain-coral) 60%, var(--reef-ink));
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.reef-back__dome-light {
+		fill: none;
+		stroke: color-mix(
+			in srgb,
+			var(--brain-coral) 50%,
+			var(--theme-on-surface-1)
+		);
+		stroke-width: 3;
+		stroke-linecap: round;
+	}
+	.reef-back__dome-line {
+		fill: none;
+		stroke: var(--reef-ink);
+		stroke-width: 1.6;
+		stroke-linejoin: round;
+	}
+	.reef-back__hole {
+		fill: var(--reef-ink);
+	}
+
+	.reef-back__eel-body {
+		fill: color-mix(in srgb, var(--theme-seagrass) 55%, var(--theme-primary));
+	}
+	.reef-back__eel-ridge {
+		fill: none;
+		stroke: color-mix(
+			in srgb,
+			var(--theme-seagrass) 40%,
+			var(--theme-on-surface-1)
+		);
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.reef-back__eel-spots {
+		fill: color-mix(in srgb, var(--theme-seagrass) 50%, var(--reef-ink));
+	}
+	.reef-back__eel-line {
+		fill: none;
+		stroke: var(--reef-ink);
+		stroke-width: 1.4;
+		stroke-linejoin: round;
+	}
+	.reef-back__eel-mouth {
+		fill: none;
+		stroke: var(--reef-ink);
+		stroke-width: 1.1;
+		stroke-linecap: round;
+	}
+	/*
+	 * Once he is out and settled he yawns (once on the short visit, twice on
+	 * the long one): the jaw swings down about its hinge (its right-hand
+	 * end) and the throat shows behind it.
+	 */
+	.reef-back__eel-jaw {
+		transform-origin: 100% 0%;
+		animation: reef-eel-jaw 36s ease-in-out infinite;
+	}
+	.reef-back__eel-jaw-fill {
+		fill: color-mix(in srgb, var(--theme-seagrass) 40%, var(--theme-primary));
+		stroke: var(--reef-ink);
+		stroke-width: 1;
+		stroke-linejoin: round;
+	}
+	.reef-back__eel-throat {
+		fill: var(--reef-ink);
+		opacity: 0;
+		animation: reef-eel-throat 36s ease-in-out infinite;
+	}
+	.reef-back__eel-throat + .reef-back__eel-teeth {
+		opacity: 0;
+		animation: reef-eel-throat 36s ease-in-out infinite;
+	}
+	.reef-back__eel-teeth {
+		fill: var(--theme-on-surface-1);
+	}
+	/* Its tilt pivots about the neck point given in the SVG's own units. */
+	.reef-back .reef-back__eel-head {
+		transform-box: view-box;
+	}
+	.reef-back__eel-eye {
+		fill: var(--theme-on-surface-1);
+	}
+	.reef-back__eel-pupil {
+		fill: var(--reef-ink);
+	}
+	/*
+	 * Twice every 36s the eel slides out of the hole in the rock's side,
+	 * looks about and slides back in: a short visit (about 9s out, one
+	 * yawn) and a long one (about 12s out, two yawns). Hidden (inside the
+	 * rock) is its resting place, so with motion reduced it simply stays
+	 * home. It pivots where its body meets the hole.
+	 */
+	.reef-back__eel {
+		transform-origin: 100% 50%;
+		transform: translateX(58px);
+		animation: reef-eel 36s ease-in-out infinite;
+	}
+
+	.reef-back__sand {
+		fill: var(--sand);
+	}
+	.reef-back__ripples {
+		fill: none;
+		stroke: var(--sand-shade);
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.reef-back__grain,
+	.reef-back__pebble {
+		fill: var(--sand-shade);
+	}
+	.reef-back__starfish path {
+		fill: var(--theme-primary);
+		stroke: var(--reef-ink);
+		stroke-width: 1.2;
+		stroke-linejoin: round;
+	}
+	.reef-back__starfish-dots {
+		fill: var(--theme-on-surface-1);
+	}
+
+	@keyframes reef-sway {
+		from {
+			rotate: -5deg;
+		}
+		to {
+			rotate: 5deg;
+		}
+	}
+	@keyframes reef-eel-jaw {
+		0% {
+			transform: rotate(0deg);
+		}
+		10.83% {
+			transform: rotate(0deg);
+		}
+		12.39% {
+			transform: rotate(-26deg);
+		}
+		13.17% {
+			transform: rotate(-26deg);
+		}
+		14.72% {
+			transform: rotate(0deg);
+		}
+		55.28% {
+			transform: rotate(0deg);
+		}
+		56.83% {
+			transform: rotate(-26deg);
+		}
+		57.61% {
+			transform: rotate(-26deg);
+		}
+		59.17% {
+			transform: rotate(0deg);
+		}
+		71.94% {
+			transform: rotate(0deg);
+		}
+		73.5% {
+			transform: rotate(-26deg);
+		}
+		74.28% {
+			transform: rotate(-26deg);
+		}
+		75.83% {
+			transform: rotate(0deg);
+		}
+		100% {
+			transform: rotate(0deg);
+		}
+	}
+	@keyframes reef-eel-throat {
+		0% {
+			opacity: 0;
+		}
+		10.83% {
+			opacity: 0;
+		}
+		11.61% {
+			opacity: 1;
+		}
+		13.94% {
+			opacity: 1;
+		}
+		14.72% {
+			opacity: 0;
+		}
+		55.28% {
+			opacity: 0;
+		}
+		56.06% {
+			opacity: 1;
+		}
+		58.39% {
+			opacity: 1;
+		}
+		59.17% {
+			opacity: 0;
+		}
+		71.94% {
+			opacity: 0;
+		}
+		72.72% {
+			opacity: 1;
+		}
+		75.06% {
+			opacity: 1;
+		}
+		75.83% {
+			opacity: 0;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+	@keyframes reef-eel {
+		0% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		5.56% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		8.61% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		16.11% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		17.78% {
+			transform: translateX(-1px) rotate(7deg);
+		}
+		20% {
+			transform: translateX(-1px) rotate(7deg);
+		}
+		20.56% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		21.67% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		22.22% {
+			transform: translateX(0px) rotate(-4deg);
+		}
+		24.17% {
+			transform: translateX(0px) rotate(-4deg);
+		}
+		25.83% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		27.22% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		30.28% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		50% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		53.06% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		60% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		61.67% {
+			transform: translateX(-1px) rotate(6deg);
+		}
+		63.89% {
+			transform: translateX(-1px) rotate(6deg);
+		}
+		64.44% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		65.56% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		66.11% {
+			transform: translateX(0px) rotate(-5deg);
+		}
+		68.33% {
+			transform: translateX(0px) rotate(-5deg);
+		}
+		70% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		75.28% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		76.94% {
+			transform: translateX(-1px) rotate(4deg);
+		}
+		78.33% {
+			transform: translateX(-1px) rotate(4deg);
+		}
+		80% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		81.11% {
+			transform: translateX(0px) rotate(0deg);
+		}
+		84.17% {
+			transform: translateX(58px) rotate(0deg);
+		}
+		100% {
+			transform: translateX(58px) rotate(0deg);
+		}
+	}
+</style>

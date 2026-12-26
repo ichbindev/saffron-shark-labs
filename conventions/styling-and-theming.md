@@ -31,6 +31,7 @@ The token families:
 | Family      | Tokens                                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Color       | `--theme-primary`, `--theme-primary-hover`, `--theme-on-primary`, `--theme-bg`, `--theme-on-bg`, `--theme-surface-1` / `--theme-on-surface-1`, `--theme-surface-2` / `--theme-on-surface-2` |
+| Reef accent | `--theme-coral`, `--theme-seagrass` — illustration only, never text; `:root` only, same in both themes                                                                                      |
 | Text accent | `--theme-heading` (h1–h3), `--theme-logo-color` (the wordmark)                                                                                                                              |
 | Elevation   | `--theme-shadow-sm`, `--theme-shadow-md`                                                                                                                                                    |
 | Shape       | `--theme-shape-radius`, `--theme-button-border-radius`                                                                                                                                      |

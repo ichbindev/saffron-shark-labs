@@ -32,6 +32,14 @@
 	--theme-surface-2: #cce6d0;
 	--theme-on-surface-2: #0b2a3f;
 
+	/*
+	 * Reef accents for the illustrated sea scenes (coral, seagrass, fish). They
+	 * are decoration, never text, and read on both themes, so no theme block
+	 * overrides them.
+	 */
+	--theme-coral: #ef7a5d;
+	--theme-seagrass: #4fa98a;
+
 	/* Theme Shapes */
 	/* Set this to 0 if you want all of the rounded cards, images, etc to be straight edges */
 	--theme-shape-radius: clamp(1rem, 1.5vw + 0.5rem, 2rem);

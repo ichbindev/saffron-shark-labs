@@ -115,11 +115,12 @@ Reuse that pattern rather than adding a separate link component. When `newTab` i
 
 ## Client-side JavaScript
 
-Pages ship no JS by default, and **no external `.js` file is emitted at all** — the three scripts that exist are small enough that Astro inlines them into the HTML. A build test enforces that. Each one is a deliberate choice:
+Pages ship no JS by default, and **no external `.js` file is emitted at all** — the scripts that exist are small enough that Astro inlines them into the HTML. A build test enforces that. Each one is a deliberate choice:
 
 - `Header.astro` — an inline `<script type="module">` for the mobile menu toggle, which also locks body scroll while the menu is open.
 - `SystemThemeProvider.astro` (production) or `ThemeProvider.astro` (dev and preview deploys) — an `is:inline` script that sets `data-theme` on the document element. The first follows `prefers-color-scheme` alone; the second lets `localStorage.theme` win. Both must stay inline and un-bundled so they run before first paint; otherwise the page flashes the wrong theme.
 - `theme-switcher.ts` — a plain custom element, registered by a `<script>` in `ThemeSwitcher.astro`. Dev and preview deploys only; production builds leave it out. It builds its own shadow DOM; the site's custom properties pierce shadow DOM, so it stays on-theme without importing a stylesheet.
+- `ContactForm.astro` — a `<script>` that submits the form in the background so a failed submission shows an error on our page. The form still works without it. See `conventions/forms.md`.
 
 Anything new that needs JS follows the same rule: an inline script in the component that owns it, and only if plain CSS cannot do the job (hover, focus, `:target`, and `details/summary` usually can). **Do not reach for a UI framework.** This component was a Lit element; Lit cost ~29kB of runtime across four requests to render two buttons, and `@astrojs/lit` had been unmaintained since June 2024.
 
