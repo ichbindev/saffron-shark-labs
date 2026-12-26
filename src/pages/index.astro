@@ -14,10 +14,9 @@ const seo = {
 };
 
 /*
- * The hero art follows the theme, so both variants are optimized at build time
- * and the generated URLs are handed to the theme switcher through a data
- * attribute. That keeps the hashed asset paths out of theme-switcher.ts, which
- * has no way to know them.
+ * The hero art follows the theme. The browser picks the variant from the system
+ * preference through <source media>, with no script involved; where the theme
+ * switcher is enabled, it overrides that media query to force a variant.
  */
 const HERO_WIDTH = 1200;
 
@@ -25,11 +24,6 @@ const [day, night] = await Promise.all([
 	getImage({ src: dayImage, width: HERO_WIDTH, format: 'webp' }),
 	getImage({ src: nightImage, width: HERO_WIDTH, format: 'webp' }),
 ]);
-
-const heroVariants = {
-	default: { src: day.src, alt: 'Swimming shark in the daytime' },
-	dark: { src: night.src, alt: 'Swimming shark at night' },
-};
 ---
 
 <Layout {seo}>
@@ -50,15 +44,19 @@ const heroVariants = {
 			>
 		</div>
 		<picture slot="image-container">
+			<source
+				id="home-hero-dark"
+				srcset={night.src}
+				media="(prefers-color-scheme: dark)"
+			/>
 			<img
 				id="home-hero-image"
-				src={heroVariants.default.src}
-				alt={heroVariants.default.alt}
+				src={day.src}
+				alt="Swimming shark"
 				width={day.attributes.width}
 				height={day.attributes.height}
 				fetchpriority="high"
 				decoding="async"
-				data-theme-variants={JSON.stringify(heroVariants)}
 			/>
 		</picture>
 	</TextAndImageHero>

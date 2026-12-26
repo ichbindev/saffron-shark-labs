@@ -192,28 +192,23 @@ describe('site output', () => {
 		}
 	});
 
-	// The hashed asset URLs are unknowable to theme-switcher.ts, so index.astro
-	// hands them over on a data attribute. Both themes must be present.
-	it('hands the theme switcher both hero variants', () => {
-		const hero = documents['/'].querySelector('#home-hero-image');
-		const variants = JSON.parse(
-			hero?.getAttribute('data-theme-variants') ?? '{}',
-		);
-		expect(Object.keys(variants).sort()).toEqual(['dark', 'default']);
-		for (const variant of Object.values(variants) as {
-			src: string;
-			alt: string;
-		}[]) {
-			expect(variant.alt.trim()).toBeTruthy();
-			expect(existsSync(join(DIST, variant.src.slice(1))), variant.src).toBe(
-				true,
-			);
-		}
+	it('serves the night hero to visitors whose system is dark', () => {
+		const source = documents['/'].querySelector('#home-hero-dark');
+		expect(source?.getAttribute('media')).toBe('(prefers-color-scheme: dark)');
+		const srcset = source?.getAttribute('srcset') ?? '';
+		expect(srcset).toMatch(/^\/_astro\/.+\.webp$/);
+		expect(existsSync(join(DIST, srcset.slice(1))), srcset).toBe(true);
 	});
 
 	it('ships the theme script inline so the theme cannot flash', () => {
-		const html = readFileSync(join(DIST, 'index.html'), 'utf8');
-		expect(html).toContain("localStorage.getItem('theme')");
+		for (const page of eachPage) {
+			const inline = [
+				...documents[page].querySelectorAll('head script:not([src])'),
+			].filter(script => script.textContent?.includes('data-theme'));
+			expect(inline, page).toHaveLength(1);
+			expect(inline[0].getAttribute('type'), page).not.toBe('module');
+			expect(inline[0].textContent, page).toContain('prefers-color-scheme');
+		}
 	});
 
 	/*
@@ -233,12 +228,16 @@ describe('site output', () => {
 		}
 	});
 
-	it('renders the theme switcher on every page, since it lives in the footer', () => {
-		for (const page of eachPage) {
-			expect(
-				documents[page].querySelector('theme-switcher'),
-				page,
-			).not.toBeNull();
+	/*
+	 * The switcher is for dev and preview deploys. Neither its code nor a read of
+	 * the stored choice may reach production: a visitor who once picked a theme
+	 * would be stuck on it.
+	 */
+	it('leaves the theme switcher out of a production build', () => {
+		for (const [page, file] of Object.entries(PAGES)) {
+			const html = readFileSync(join(DIST, file), 'utf8');
+			expect(html, page).not.toContain('theme-switcher');
+			expect(html, page).not.toContain('localStorage');
 		}
 	});
 

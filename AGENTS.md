@@ -11,7 +11,7 @@ Because the site is small and static, the bar for changes is different from an a
 ## Tech Stack
 
 - **Framework:** Astro 7 (static output, file-based routing)
-- **Components:** `.astro` files, plus one plain custom element (`theme-switcher`). No client framework — see "Things to Avoid".
+- **Components:** `.astro` files, plus one plain custom element (`theme-switcher`, in dev and preview deploys only). No client framework — see "Things to Avoid".
 - **Styling:** Plain CSS — global stylesheets in `src/styles/` plus Astro scoped `<style>` blocks. No Tailwind, no CSS framework, no preprocessor.
 - **Icons:** `astro-icon` with the `@iconify-json/ic` and `@iconify-json/mdi` sets
 - **Images:** `astro:assets` — content images live in `src/assets/` and are re-encoded to webp at build time. `sharp` is a direct devDependency: it does the encoding, and under pnpm it has to be declared rather than inherited from `astro`.
@@ -36,7 +36,7 @@ pnpm check         # lint + typecheck + test
 
 Run `pnpm check` before you commit, and `pnpm build && pnpm test:build` as well if you touched anything that reaches the built page. A pre-commit hook runs `pretty-quick --staged`, so formatting is enforced on commit — but it does not run the tests. CI runs all of it.
 
-If a change is visual, also run `pnpm dev` and look at the affected page **in both light and dark theme**; most of this repo's styling bugs only showed up in one of them.
+If a change is visual, also run `pnpm dev` and look at the affected page **in both light and dark theme** (the footer switcher is there in dev, not in production); most of this repo's styling bugs only showed up in one of them.
 
 ## Code Conventions
 

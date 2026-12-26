@@ -12,13 +12,13 @@ export default {
 	description: `Software done right.`,
 	url: `https://saffronsharklabs.com`, // No trailing slash!
 	name: `Saffron Shark Labs`,
-	enableThemeSwitcher: true,
+	enableThemeSwitcher, // computed, see below
 };
 ```
 
 - `title` / `description` are the fallbacks `BaseHead.astro` uses when a page passes no `seo`.
 - `url` has **no trailing slash**, and `test/unit/config.test.js` enforces that. Note that `site` in `astro.config.mjs` _does_ have one, and that is the value canonical URLs and the sitemap are actually built from. Changing the domain means changing both.
-- `enableThemeSwitcher` gates whether `ThemeProvider` renders.
+- `enableThemeSwitcher` is true under `pnpm dev` and on Vercel preview deploys (`VERCEL_ENV=preview`), false in every other build, including a local `pnpm build`. When false, neither the footer switcher nor its script is in the output and the site follows the system preference. To build the preview variant locally, run `VERCEL_ENV=preview pnpm build`; `pnpm test:build` expects the production variant.
 
 Every setting here has to be read by something. `showPlug` used to live in this file and controlled nothing — the footer's only use of it was commented out — so it and the `Plug.astro` component it gated were both removed.
 
@@ -45,7 +45,7 @@ import {Icon} from 'astro-icon/components';
 
 Only the `ic` and `mdi` icon sets are installed. Using a name from another set means adding an `@iconify-json/*` devDependency — check whether an equivalent already exists in `ic` or `mdi` first.
 
-The Lit theme switcher imports its own SVG strings from `src/components/theme-switcher/icons.ts`, because a custom element's shadow DOM cannot use the Astro component. That file is the only place a hand-pasted SVG belongs. (`src/icons/icons.js` held four more, imported by nothing, and was deleted.)
+The theme switcher imports its own SVG strings from `src/components/theme-switcher/icons.ts`, because a custom element's shadow DOM cannot use the Astro component. That file is the only place a hand-pasted SVG belongs. (`src/icons/icons.js` held four more, imported by nothing, and was deleted.)
 
 Pass icon dimensions as numbers (`width={24}`), not strings (`width="24px"`) — `astro-icon` types them as numbers, and `pnpm typecheck` fails on the string form.
 
@@ -67,9 +67,9 @@ An image referenced by path from `public/` skips all of that, so `test/build/out
 - **Always pass `width`.** The sources are 2400px squares; 1200 is already 2× the largest display size on this site. Without it Astro emits the image at full size.
 - **Let the component set `width`/`height` on the tag.** They are the intrinsic dimensions and they are what stops the page reflowing as the image loads; a build test enforces that both are present.
 - **`loading="eager"` / `fetchpriority="high"` on above-the-fold heroes.** They are the largest contentful paint; lazy-loading them makes the page slower, not faster.
-- **Every image needs real `alt` text**, and if a variant swaps in at runtime it needs its own.
+- **Every image needs real `alt` text**, and where a `<picture>` swaps variants, the one `alt` has to describe all of them.
 
-The home hero has two variants that follow the theme. Because `astro:assets` hashes the output filenames, `theme-switcher.ts` cannot know them — `index.astro` calls `getImage()` for both and passes the results on a `data-theme-variants` attribute, which the switcher reads. Do not reintroduce hardcoded image paths in the switcher.
+The home hero has two variants that follow the theme. `index.astro` calls `getImage()` for both and renders a `<picture>` whose `<source media="(prefers-color-scheme: dark)">` holds the night one, so no script is needed. Where the theme switcher is enabled, it rewrites that `media` attribute to force a variant.
 
 ## `public/`
 
