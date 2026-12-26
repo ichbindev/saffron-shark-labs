@@ -56,7 +56,8 @@ const styles = `
 `;
 
 /**
- * Theme picker for the footer.
+ * Theme picker for the footer, in dev and preview builds only — see
+ * `enableThemeSwitcher` in src/config/settings.js.
  *
  * Was a Lit component; Lit cost ~24kB of runtime to render two buttons, and
  * @astrojs/lit has not been published since June 2024. This is a plain custom
@@ -138,31 +139,14 @@ export class ThemeSwitcher extends HTMLElement {
 	}
 
 	/*
-	 * The home page swaps its hero to match the theme. The image URLs are hashed
-	 * at build time by astro:assets, so the page hands them over on a data
-	 * attribute rather than this file hardcoding paths it cannot know.
-	 *
-	 * Every other page has no #home-hero-image, so this must tolerate the element
-	 * being absent — without the guard, setting a theme throws before it can
-	 * persist the choice.
+	 * The home hero picks its art with a <source media> that follows the system
+	 * preference. Overriding the media query makes it follow the chosen theme
+	 * instead. Only the home page has this element.
 	 */
 	#setHeroImage(theme: string) {
-		const heroImage =
-			document.querySelector<HTMLImageElement>('#home-hero-image');
-		if (!heroImage?.dataset.themeVariants) return;
-
-		let variants: Record<string, { src: string; alt: string }>;
-		try {
-			variants = JSON.parse(heroImage.dataset.themeVariants);
-		} catch {
-			return;
-		}
-
-		const variant = variants[theme];
-		if (!variant) return;
-
-		heroImage.src = variant.src;
-		heroImage.alt = variant.alt;
+		document
+			.querySelector<HTMLSourceElement>('#home-hero-dark')
+			?.setAttribute('media', theme === 'dark' ? 'all' : 'not all');
 	}
 }
 

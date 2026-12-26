@@ -55,14 +55,15 @@ Form fields keep their literal fallbacks — `var(--form-field-border-color, #cc
 
 **`:root` holds every token and doubles as the light palette.** Each `[data-theme]` block overrides colors only — repeating the layout, shape, motion or font tokens there is duplication that will drift. A page has to render correctly from `:root` alone, because that is what a visitor with JS disabled gets.
 
-Theme selection happens in two places that must agree:
+**Production follows the system preference and has no theme switcher.** The switcher exists only under `pnpm dev` and on Vercel preview deploys, gated by `enableThemeSwitcher` in `src/config/settings.js`. Theme selection happens in:
 
-- `ThemeProvider.astro` — an inline, render-blocking script that reads `localStorage.theme`, falls back to `prefers-color-scheme`, and sets `data-theme` before first paint.
-- `theme-switcher.ts` — the custom element in the footer, which does the same on hydration and writes the user's choice back to `localStorage`.
+- `SystemThemeProvider.astro` — production. An inline, render-blocking script that sets `data-theme` from `prefers-color-scheme` before first paint and keeps following it if it changes. It must not read `localStorage`, or visitors who picked a theme back when production had the switcher would be stuck on it.
+- `ThemeProvider.astro` — dev and preview. The same, except that a stored `localStorage.theme` wins.
+- `theme-switcher.ts` — the custom element in the footer, which applies the same stored-choice-then-system logic when it loads and writes the user's choice back to `localStorage`.
 
-Change the fallback logic in one and you must change it in the other. They diverged once, and the result was a visible flash: the page painted the `:root` palette, then snapped to a different one when the footer hydrated.
+Change the fallback logic in one of the last two and you must change it in the other. They diverged once, and the result was a visible flash: the page painted the `:root` palette, then snapped to a different one when the footer hydrated.
 
-Adding a theme means a `[data-theme]` block, an entry in `themes`, and — only if it needs its own hero art — an entry in the `heroImages` map. A theme with no `heroImages` entry leaves the hero image alone, which is the right default.
+Adding a theme means a `[data-theme]` block and an entry in `themes`. Only `dark` swaps the hero art; every other theme gets the day image.
 
 **Contrast:** body text and button labels must reach 4.5:1 against their background; headings and the wordmark (large, bold) need 3:1. Plain saffron on sand is 1.7:1, which is why button labels use navy ink and the wordmark uses `--theme-logo-color`.
 

@@ -1,5 +1,6 @@
 ---
 import settings from '../../config/settings.js';
+import SystemThemeProvider from '../theme-switcher/SystemThemeProvider.astro';
 import ThemeProvider from '../theme-switcher/ThemeProvider.astro';
 
 import '../../styles/index.css';
@@ -43,8 +44,8 @@ const image = new URL(Astro.props.image || './social.png', Astro.site);
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={image} />
 
-<!-- For Demonstration of the themes -->
-{settings.enableThemeSwitcher && <ThemeProvider />}
+<!-- Theme -->
+{settings.enableThemeSwitcher ? <ThemeProvider /> : <SystemThemeProvider />}
 
 <!-- Google Analytics -->
 <script>

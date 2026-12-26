@@ -1,9 +1,16 @@
 ---
 import { Icon } from 'astro-icon/components';
 import Container from '../core/Container.astro';
+import ThemeSwitcher from '../theme-switcher/ThemeSwitcher.astro';
 
-const { footerSocials, footerLists, copyrightName, background, color } =
-	Astro.props;
+const {
+	footerSocials,
+	footerLists,
+	copyrightName,
+	background,
+	color,
+	themeSwitcher = false,
+} = Astro.props;
 ---
 
 <footer
@@ -49,20 +56,22 @@ const { footerSocials, footerLists, copyrightName, background, color } =
 					</div>
 				))
 			}
-			<div>
-				<p><strong>Theme</strong></p>
-				<theme-switcher></theme-switcher>
-			</div>
+			{
+				themeSwitcher && (
+					<div>
+						<p>
+							<strong>Theme</strong>
+						</p>
+						<ThemeSwitcher />
+					</div>
+				)
+			}
 		</div>
 		<div class="footer-copyright__container">
 			<p>Copyright &copy; {new Date().getFullYear()} {copyrightName}</p>
 		</div>
 	</Container>
 </footer>
-
-<script>
-	import '../theme-switcher/theme-switcher';
-</script>
 
 <style>
 	footer {
@@ -98,7 +107,7 @@ const { footerSocials, footerLists, copyrightName, background, color } =
 		display: grid;
 		/*
 		 * The brand block gets the wide first track; every remaining child — one
-		 * per footer list, plus the theme switcher — gets an equal share. An
+		 * per footer list, plus the theme switcher when enabled — gets an equal share. An
 		 * auto-repeat track list cannot sit beside a flexible track, so the extra
 		 * columns come from grid-auto-* instead of repeat(auto-fit, ...).
 		 */

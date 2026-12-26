@@ -1,0 +1,21 @@
+---
+/*
+ * The production counterpart of ThemeProvider.astro: the system preference is
+ * the only input. localStorage is deliberately ignored, because a visitor who
+ * picked a theme while production still had the switcher would otherwise be
+ * stuck on it with no way to change it.
+ *
+ * Must stay `is:inline` so it runs before first paint.
+ */
+---
+
+<script is:inline>
+	const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+	const followSystem = () =>
+		document.documentElement.setAttribute(
+			'data-theme',
+			darkQuery.matches ? 'dark' : 'default',
+		);
+	followSystem();
+	darkQuery.addEventListener('change', followSystem);
+</script>
