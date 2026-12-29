@@ -1,0 +1,82 @@
+---
+/*
+ * What hangs in the water in front of everything: motes drifting at two
+ * depths, a few of which twinkle (by night they glow like plankton), and the
+ * shade at the edges of the glass. Mote positions are scattered by the golden
+ * angle, so they look random but are the same in every build.
+ */
+const motes = Array.from({ length: 34 }, (_, i) => ({
+	cx: ((i * 137.508 + 23) % 480).toFixed(0),
+	cy: (12 + ((i * 61.803) % 138)).toFixed(0),
+	r: (0.5 + ((i * 7) % 5) * 0.16).toFixed(2),
+	twinkle: i % 3 === 0,
+	delay: `${-((i * 1.7) % 6).toFixed(1)}s`,
+}));
+const depths = [motes.slice(0, 20), motes.slice(20)];
+---
+
+<svg
+	class="water-light"
+	viewBox="0 0 480 180"
+	preserveAspectRatio="xMidYMax slice"
+	xmlns="http://www.w3.org/2000/svg"
+	focusable="false"
+>
+	{
+		depths.map(group => (
+			<g class="water-light__drift">
+				{group.map(({ cx, cy, r, twinkle, delay }) => (
+					<circle
+						class:list={[twinkle && 'water-light__twinkle']}
+						style={twinkle ? `animation-delay: ${delay}` : undefined}
+						cx={cx}
+						cy={cy}
+						r={r}
+					/>
+				))}
+			</g>
+		))
+	}
+</svg>
+
+<style>
+	.water-light {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.water-light__drift {
+		fill: var(--mote);
+		animation: water-drift 17s ease-in-out infinite alternate;
+	}
+	.water-light__drift + .water-light__drift {
+		animation-duration: 11s;
+		animation-direction: alternate-reverse;
+	}
+	.water-light__twinkle {
+		fill: var(--mote-bright);
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: water-twinkle 6s ease-in-out infinite;
+	}
+	@keyframes water-drift {
+		from {
+			transform: translate(-9px, 5px);
+		}
+		to {
+			transform: translate(10px, -7px);
+		}
+	}
+	@keyframes water-twinkle {
+		0%,
+		100% {
+			transform: scale(1);
+			opacity: 0.5;
+		}
+		50% {
+			transform: scale(1.9);
+			opacity: 1;
+		}
+	}
+</style>

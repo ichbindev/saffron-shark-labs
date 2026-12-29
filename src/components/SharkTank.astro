@@ -1,94 +1,225 @@
 ---
 /*
- * A little reef for the swimming shark: water with drifting light, the back
- * reef (with an eel in its rock), passing fish and a sea turtle, the shark,
- * then the front reef it swims behind. Inline SVG and CSS only, no
- * JavaScript. Decorative, so hidden from assistive tech; reset.css stops the
- * motion for visitors who prefer reduced motion, and the scene still reads
- * standing still.
+ * The shark's aquarium: a slice of sea in layers, back to front. Sunlit
+ * water, distant ridges and a wreck, the reef, the creatures, the front coral
+ * and the light on top; the shark swims at several of those depths. Inline
+ * SVG and CSS only, no JavaScript. Decorative, so hidden from assistive tech;
+ * reset.css stops the motion for visitors who prefer reduced motion, and the
+ * scene still reads standing still.
+ *
+ * What the shark, his shadow, the fish school and the crab do is one story on
+ * one clock, told in ./reef/choreography.js. Its keyframes are generated at
+ * build time and put in the page here.
  *
  * The scene is drawn on a 480 × 180 grid and the tank keeps that 8:3 shape,
- * so the shark and fish are sized in container units (cqi) to match. The reef
- * colours are set here and inherited by the pieces in ./reef/.
+ * so everything that moves is placed and sized in container units (cqi) to
+ * match. The reef colours are set here and inherited by the pieces in ./reef/.
  */
 import SwimmingShark from './SwimmingShark.astro';
+import ReefFar from './reef/ReefFar.astro';
 import ReefBack from './reef/ReefBack.astro';
 import ReefFront from './reef/ReefFront.astro';
 import FishSchool from './reef/FishSchool.astro';
 import SeaTurtle from './reef/SeaTurtle.astro';
 import Clownfish from './reef/Clownfish.astro';
 import Wrasse from './reef/Wrasse.astro';
+import Jellyfish from './reef/Jellyfish.astro';
+import Crab from './reef/Crab.astro';
+import WaterLight from './reef/WaterLight.astro';
+import {
+	choreography,
+	snapBubbles,
+	CLOCK,
+	HEAD_START,
+	LAYER,
+	REST,
+} from './reef/choreography.js';
+
+const clock = [
+	`--shark-clock: ${CLOCK}s`,
+	`--shark-clock-delay: -${HEAD_START}s`,
+	`--shark-rest-x: ${REST.x}cqi`,
+	`--shark-rest-y: ${REST.y}cqi`,
+	`--shark-rest-layer: ${LAYER.shark}`,
+].join('; ');
+
+/* Bubbles rise from the back coral and from the eel's rock. */
+const bubbles = [
+	{ left: 69, bottom: 18, width: 1.6, delay: 0 },
+	{ left: 70.5, bottom: 18, width: 1.1, delay: 1.3 },
+	{ left: 34.5, bottom: 21, width: 1.4, delay: 2.4 },
+	{ left: 33.5, bottom: 21, width: 0.9, delay: 3.6 },
+];
+
+/* Shafts of light: where each meets the surface, its width, lean and pace. */
+const beams = [
+	{ left: 4, width: 9, lean: 24, time: 11, delay: -2 },
+	{ left: 19, width: 5, lean: 17, time: 8, delay: -5 },
+	{ left: 32, width: 12, lean: 9, time: 13, delay: -7 },
+	{ left: 50, width: 6, lean: -2, time: 9, delay: -1 },
+	{ left: 63, width: 11, lean: -12, time: 12, delay: -9 },
+	{ left: 82, width: 7, lean: -21, time: 10, delay: -4 },
+];
 ---
 
-<div class="shark-tank" aria-hidden="true">
-	<ReefBack />
+<style is:inline set:html={choreography}></style>
+<div class="shark-tank" style={clock} aria-hidden="true">
+	{
+		beams.map(({ left, width, lean, time, delay }) => (
+			<span
+				class="shark-tank__beam"
+				style={`left: ${left}%; width: ${width}%; rotate: ${lean}deg; animation-duration: ${time}s; animation-delay: ${delay}s`}
+			/>
+		))
+	}
+	<div class="shark-tank__layer" style={`z-index: ${LAYER.far}`}>
+		<ReefFar />
+	</div>
+	<div
+		class="shark-tank__jelly"
+		style={`z-index: ${LAYER.sharkFar}; left: 50%; top: 16%; width: 6%`}
+	>
+		<Jellyfish />
+	</div>
+	<div
+		class="shark-tank__jelly shark-tank__jelly--far"
+		style={`z-index: ${LAYER.far}; left: 90%; top: 9%; width: 3.6%`}
+	>
+		<Jellyfish delay="-1.4s" />
+	</div>
 
-	<div class="shark-tank__cruiser shark-tank__cruiser--school">
+	<div class="shark-tank__layer" style={`z-index: ${LAYER.back}`}>
+		<ReefBack />
+	</div>
+
+	<span class="shark-tank__shadow" style={`z-index: ${LAYER.swimmers}`}></span>
+	<div class="shark-tank__school" style={`z-index: ${LAYER.swimmers}`}>
 		<FishSchool />
 	</div>
-	<div class="shark-tank__cruiser shark-tank__cruiser--turtle">
+	<div
+		class="shark-tank__cruiser shark-tank__cruiser--turtle"
+		style={`z-index: ${LAYER.swimmers}`}
+	>
 		<SeaTurtle />
 	</div>
-	<div class="shark-tank__cruiser shark-tank__cruiser--clownfish">
+	<div
+		class="shark-tank__cruiser shark-tank__cruiser--clownfish"
+		style={`z-index: ${LAYER.swimmers}`}
+	>
 		<Clownfish />
 	</div>
-
-	<span class="shark-tank__bubble"></span>
-	<span class="shark-tank__bubble"></span>
-	<span class="shark-tank__bubble"></span>
-	<span class="shark-tank__bubble"></span>
+	{
+		bubbles.map(({ left, bottom, width, delay }) => (
+			<span
+				class="shark-tank__bubble"
+				style={`left: ${left}%; bottom: ${bottom}%; width: ${width}cqi; animation-delay: ${delay}s`}
+			/>
+		))
+	}
 
 	<div class="shark-tank__swimmer">
 		<SwimmingShark />
 	</div>
+	{
+		snapBubbles.map(({ x, rise, size, late }) => (
+			<span
+				class="shark-tank__snap"
+				style={`z-index: ${LAYER.shark}; margin-left: ${x}cqi; width: ${size}cqi; --rise: ${rise}; animation-delay: ${late - HEAD_START}s`}
+			/>
+		))
+	}
 
-	<div class="shark-tank__cruiser shark-tank__cruiser--wrasse">
+	<div class="shark-tank__layer" style={`z-index: ${LAYER.close}`}>
+		<Crab />
+	</div>
+	<div
+		class="shark-tank__cruiser shark-tank__cruiser--wrasse"
+		style={`z-index: ${LAYER.close}`}
+	>
 		<Wrasse />
 	</div>
-
-	<ReefFront />
+	<div class="shark-tank__layer" style={`z-index: ${LAYER.front}`}>
+		<ReefFront />
+	</div>
+	<div
+		class="shark-tank__layer shark-tank__glass"
+		style={`z-index: ${LAYER.light}`}
+	>
+		<WaterLight />
+	</div>
 </div>
 
 <style>
 	.shark-tank {
-		/* Ocean blue with a little seagrass in it, so the water reads teal. */
-		--water: color-mix(
+		/* A sunlit lagoon: pale and warm at the surface, deep teal below. */
+		--water-sun: color-mix(
 			in srgb,
-			var(--theme-surface-1) 75%,
+			var(--theme-on-surface-1) 70%,
+			var(--theme-surface-2)
+		);
+		--water-top: color-mix(
+			in srgb,
+			var(--theme-surface-2) 55%,
 			var(--theme-seagrass)
 		);
-		--water-top: color-mix(in srgb, var(--water) 12%, transparent);
-		--water-bottom: color-mix(in srgb, var(--water) 36%, transparent);
-		--water-light: color-mix(
+		--water-mid: color-mix(
 			in srgb,
-			var(--theme-on-surface-1) 45%,
-			transparent
+			var(--theme-seagrass) 62%,
+			var(--theme-heading)
 		);
-		--reef-far: color-mix(in srgb, var(--theme-surface-1) 22%, transparent);
+		--water-bottom: color-mix(
+			in srgb,
+			var(--theme-surface-1) 70%,
+			var(--theme-seagrass)
+		);
+		--beam: color-mix(in srgb, var(--theme-on-surface-1) 55%, transparent);
+		--ridge-far: color-mix(in srgb, var(--water-bottom) 40%, var(--water-mid));
+		--ridge-near: color-mix(in srgb, var(--water-bottom) 80%, var(--water-mid));
+		--wreck: color-mix(in srgb, var(--water-bottom) 72%, var(--water-mid));
+		--wreck-window: color-mix(in srgb, var(--theme-primary) 55%, var(--wreck));
 		--sand: color-mix(
 			in srgb,
 			var(--theme-primary) 35%,
 			var(--theme-on-surface-1)
 		);
 		--sand-shade: color-mix(in srgb, var(--sand) 70%, var(--theme-primary));
-		--tank-bubble: color-mix(in srgb, var(--theme-surface-1) 50%, transparent);
+		--caustic: color-mix(in srgb, var(--theme-on-surface-1) 75%, transparent);
+		--tank-bubble: color-mix(
+			in srgb,
+			var(--theme-on-surface-1) 85%,
+			transparent
+		);
+		--mote: color-mix(in srgb, var(--theme-on-surface-1) 55%, transparent);
+		--mote-bright: color-mix(
+			in srgb,
+			var(--theme-on-surface-1) 80%,
+			transparent
+		);
+		--jelly: color-mix(
+			in srgb,
+			var(--theme-on-surface-1) 88%,
+			var(--theme-coral)
+		);
+		--glass-edge: color-mix(in srgb, var(--theme-on-primary) 34%, transparent);
+		--shadow: color-mix(in srgb, var(--theme-on-primary) 45%, transparent);
 		/* Pieces behind the shark are hazed by the water in front of them. */
 		--coral-far: color-mix(
 			in srgb,
-			var(--theme-coral) 55%,
+			var(--theme-coral) 58%,
 			var(--theme-surface-1)
 		);
 		--kelp-far: color-mix(
 			in srgb,
-			var(--theme-seagrass) 55%,
+			var(--theme-seagrass) 38%,
 			var(--theme-surface-1)
 		);
 		--brain-coral: color-mix(
 			in srgb,
-			var(--theme-seagrass) 70%,
-			var(--theme-surface-1)
+			var(--theme-seagrass) 78%,
+			var(--theme-primary)
 		);
 		position: relative;
+		isolation: isolate;
 		container-type: inline-size;
 		width: 100%;
 		max-width: 32rem;
@@ -96,30 +227,60 @@ import Wrasse from './reef/Wrasse.astro';
 		margin-block-end: 1.5rem;
 		overflow: hidden;
 		border-radius: var(--theme-shape-radius);
-		background: linear-gradient(var(--water-top), var(--water-bottom));
-		box-shadow: inset 0 0 0 1px
-			color-mix(in srgb, var(--theme-surface-1) 18%, transparent);
+		background:
+			radial-gradient(60% 75% at 38% -12%, var(--water-sun), transparent),
+			linear-gradient(
+				var(--water-top),
+				var(--water-mid) 45%,
+				var(--water-bottom)
+			);
+		box-shadow: var(--theme-shadow-md);
 	}
+	/* The same reef on a night dive: moonlight, and what glows without it. */
 	:global([data-theme='dark']) .shark-tank {
-		--water-top: color-mix(in srgb, var(--water) 40%, transparent);
-		--water-bottom: color-mix(in srgb, var(--water) 85%, transparent);
-		--water-light: color-mix(
+		--water-sun: color-mix(
 			in srgb,
-			var(--theme-on-surface-1) 14%,
-			transparent
+			var(--theme-seagrass) 55%,
+			var(--theme-surface-1)
 		);
-		--reef-far: color-mix(in srgb, var(--theme-bg) 45%, transparent);
+		--water-top: color-mix(
+			in srgb,
+			var(--theme-surface-1) 85%,
+			var(--theme-seagrass)
+		);
+		--water-mid: var(--theme-surface-1);
+		--water-bottom: color-mix(
+			in srgb,
+			var(--theme-surface-1) 35%,
+			var(--theme-bg)
+		);
+		--beam: color-mix(in srgb, var(--theme-on-surface-1) 20%, transparent);
+		--wreck-window: var(--theme-primary);
 		/* Moonlit sand: the sand ink sunk into the deep blue. */
 		--sand: color-mix(
 			in srgb,
-			var(--theme-on-surface-1) 40%,
+			var(--theme-on-surface-1) 36%,
 			var(--theme-surface-1)
 		);
+		--sand-shade: color-mix(in srgb, var(--sand) 70%, var(--theme-surface-1));
+		--caustic: color-mix(in srgb, var(--theme-on-surface-1) 20%, transparent);
 		--tank-bubble: color-mix(
 			in srgb,
 			var(--theme-on-surface-1) 55%,
 			transparent
 		);
+		--mote: color-mix(in srgb, var(--theme-on-surface-1) 30%, transparent);
+		--mote-bright: color-mix(
+			in srgb,
+			var(--theme-seagrass) 45%,
+			var(--theme-on-surface-1)
+		);
+		--jelly: color-mix(
+			in srgb,
+			var(--theme-seagrass) 60%,
+			var(--theme-on-surface-1)
+		);
+		--glass-edge: color-mix(in srgb, var(--theme-bg) 70%, transparent);
 		--coral-far: color-mix(
 			in srgb,
 			var(--theme-coral) 45%,
@@ -130,24 +291,43 @@ import Wrasse from './reef/Wrasse.astro';
 			var(--theme-seagrass) 40%,
 			var(--theme-surface-1)
 		);
+		--brain-coral: color-mix(
+			in srgb,
+			var(--theme-seagrass) 70%,
+			var(--theme-surface-1)
+		);
 	}
 
-	/* Sunlight: slanted shafts that slowly drift, fading toward the floor. */
-	.shark-tank::before {
-		content: '';
+	.shark-tank__layer {
 		position: absolute;
-		inset: 0 -30%;
-		background: repeating-linear-gradient(
-			105deg,
-			transparent 0 2.5rem,
-			var(--water-light) 2.5rem 3.5rem,
-			transparent 3.5rem 6rem
-		);
-		mask-image: linear-gradient(black, transparent 80%);
-		opacity: 0.6;
-		animation: shark-tank-rays 14s ease-in-out infinite alternate;
+		inset: 0;
 	}
-	/* The surface: a rolling wave line along the top edge. */
+	/* The edges of the glass fall into shade, which draws the eye inward. */
+	.shark-tank__glass {
+		background: radial-gradient(
+			75% 95% at 50% 42%,
+			transparent 62%,
+			var(--glass-edge)
+		);
+	}
+
+	/* Shafts of sun fan out from the surface, each brightening in its turn. */
+	.shark-tank__beam {
+		position: absolute;
+		top: -12%;
+		height: 120%;
+		transform-origin: 50% 0;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			var(--beam) 35% 60%,
+			transparent
+		);
+		mask-image: linear-gradient(black, transparent 88%);
+		opacity: 0.6;
+		animation: shark-tank-beam 10s ease-in-out infinite;
+	}
+	/* The surface from below: a rolling wave line along the top edge. */
 	.shark-tank::after {
 		content: '';
 		position: absolute;
@@ -155,7 +335,7 @@ import Wrasse from './reef/Wrasse.astro';
 		height: 0.6rem;
 		background: radial-gradient(
 				60% 100% at 50% 0%,
-				var(--water-light) 96%,
+				var(--beam) 96%,
 				transparent 100%
 			)
 			0 0 / 2.4rem 100% repeat-x;
@@ -163,18 +343,61 @@ import Wrasse from './reef/Wrasse.astro';
 	}
 
 	/*
-	 * The shark's depth layer: between the back reef and the front coral.
-	 * Its patrol runs from well past the left edge to well past the right,
-	 * so it turns around out of sight; at rest it sits at left: 6cqi.
+	 * The shark is placed by his centre at his resting spot; the choreography
+	 * moves him from there, and changes his size and layer while he is out of
+	 * sight.
 	 */
 	.shark-tank__swimmer {
 		--shark-width: 26cqi;
-		--shark-patrol-start: -44cqi;
-		--shark-patrol-distance: 142cqi;
-		--shark-patrol-dive: 7cqi;
 		position: absolute;
-		top: 16%;
-		left: 6cqi;
+		z-index: var(--shark-rest-layer);
+		left: calc(var(--shark-rest-x) - 13cqi);
+		top: calc(var(--shark-rest-y) - 5.6cqi);
+		animation: shark-swim var(--shark-clock) linear var(--shark-clock-delay)
+			infinite;
+	}
+	.shark-tank__shadow {
+		position: absolute;
+		left: calc(var(--shark-rest-x) - 9cqi);
+		top: 86.5%;
+		width: 18cqi;
+		height: 1.8cqi;
+		background: radial-gradient(closest-side, var(--shadow), transparent);
+		opacity: 0.6;
+		animation: shark-shadow var(--shark-clock) linear var(--shark-clock-delay)
+			infinite;
+	}
+	.shark-tank__snap {
+		position: absolute;
+		left: 73cqi;
+		top: 13cqi;
+		aspect-ratio: 1;
+		border: 1.5px solid var(--tank-bubble);
+		border-radius: 50%;
+		opacity: 0;
+		animation: shark-snap var(--shark-clock) ease-out infinite;
+	}
+	.shark-tank__school {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 22cqi;
+		transform: translate(66cqi, 3cqi);
+		animation: school-swim var(--shark-clock) linear var(--shark-clock-delay)
+			infinite;
+	}
+	.shark-tank__jelly {
+		position: absolute;
+		opacity: 0.95;
+		animation: shark-tank-jelly 34s ease-in-out infinite alternate;
+	}
+	.shark-tank__jelly--far {
+		opacity: 0.5;
+		animation-duration: 27s;
+		animation-direction: alternate-reverse;
+	}
+	:global([data-theme='dark']) .shark-tank__jelly {
+		filter: drop-shadow(0 0 5px var(--jelly));
 	}
 
 	/*
@@ -189,14 +412,6 @@ import Wrasse from './reef/Wrasse.astro';
 		animation: shark-tank-cross var(--cruise-time) linear var(--cruise-delay)
 			infinite;
 	}
-	.shark-tank__cruiser--school {
-		--cruise-rest: 70cqi;
-		--cruise-time: 26s;
-		--cruise-delay: -9s;
-		top: 9%;
-		width: 11.5cqi;
-		opacity: 0.75;
-	}
 	.shark-tank__cruiser--clownfish {
 		--cruise-rest: 22cqi;
 		--cruise-time: 18s;
@@ -209,10 +424,10 @@ import Wrasse from './reef/Wrasse.astro';
 	 * takes about 30s to cross, then is away for the rest of its cycle.
 	 */
 	.shark-tank__cruiser--turtle {
-		--cruise-rest: 58cqi;
+		--cruise-rest: 74cqi;
 		--cruise-time: 60s;
-		--cruise-delay: -8s;
-		top: 12%;
+		--cruise-delay: -48s;
+		top: 30%;
 		width: 13.5cqi;
 		animation-name: shark-tank-cruise;
 	}
@@ -227,47 +442,38 @@ import Wrasse from './reef/Wrasse.astro';
 		animation-direction: reverse;
 	}
 
-	/* Bubbles rise from the back coral and from the eel's rock. */
 	.shark-tank__bubble {
 		position: absolute;
-		bottom: 18%;
-		left: 69%;
-		width: 1.6cqi;
+		z-index: var(--shark-rest-layer);
 		aspect-ratio: 1;
 		border: 1.5px solid var(--tank-bubble);
 		border-radius: 50%;
 		opacity: 0;
 		animation: shark-tank-bubble 5s ease-in infinite;
 	}
-	.shark-tank__bubble:nth-of-type(2) {
-		left: 70.5%;
-		width: 1.1cqi;
-		animation-delay: 1.3s;
-	}
-	.shark-tank__bubble:nth-of-type(3) {
-		left: 34.5%;
-		bottom: 21%;
-		width: 1.4cqi;
-		animation-delay: 2.4s;
-	}
-	.shark-tank__bubble:nth-of-type(4) {
-		left: 33.5%;
-		bottom: 21%;
-		width: 0.9cqi;
-		animation-delay: 3.6s;
-	}
 
-	@keyframes shark-tank-rays {
-		from {
-			transform: translateX(-4%);
+	@keyframes shark-tank-beam {
+		0%,
+		100% {
+			opacity: 0.25;
+			transform: rotate(-1.5deg);
 		}
-		to {
-			transform: translateX(4%);
+		50% {
+			opacity: 0.8;
+			transform: rotate(1.5deg);
 		}
 	}
 	@keyframes shark-tank-surface {
 		to {
 			background-position: 2.4rem 0;
+		}
+	}
+	@keyframes shark-tank-jelly {
+		from {
+			transform: translate(3cqi, 4cqi) rotate(5deg);
+		}
+		to {
+			transform: translate(-4cqi, -2cqi) rotate(-6deg);
 		}
 	}
 	@keyframes shark-tank-cross {

@@ -69,6 +69,8 @@ Adding a theme means a `[data-theme]` block and an entry in `themes`. Only `dark
 
 **Motion** must be decorative only. `reset.css` collapses every animation under `prefers-reduced-motion`, so nothing may depend on an animation finishing.
 
+The hero aquarium's timed story (where the shark swims, when the fish bolt) lives in `src/components/reef/choreography.js`, as points in time and space. The `@keyframes` are generated from it at build time, so edit the points, never the percentages. SVG `<animate>` ignores `prefers-reduced-motion`; anything that uses it needs a still twin swapped in by a media query, as in `SwimPath.astro`.
+
 **Check any visual change in both light and dark before calling it done.**
 
 ## Naming

@@ -1,0 +1,63 @@
+---
+/*
+ * A kelp plant rooted at (x, y). It is a chain of joints, each growing from
+ * the tip of the one before and swaying a beat behind it, so the current runs
+ * up the plant as a wave. Leaves alternate sides; the last joint is the tip.
+ */
+const { x, y, joints, scale = 1, delay = 0, joint = 0 } = Astro.props;
+
+const JOINT = 15;
+const side = joint % 2 ? -1 : 1;
+const size = (1 - joint / (joints + 6)).toFixed(2);
+const root = joint === 0;
+---
+
+<g
+	transform={root
+		? `translate(${x} ${y}) scale(${scale})`
+		: `translate(0 -${JOINT})`}
+>
+	<g
+		class="kelp"
+		style={`animation-delay: ${(delay - joint * 0.55).toFixed(2)}s`}
+	>
+		<path class="kelp__stem" d={`M0 0V-${JOINT}`}></path>
+		<path
+			class="kelp__leaf"
+			transform={`scale(${side * Number(size)} ${size})`}
+			d="M0-5C5-7 11-13 13-22C6-20 0-14 0-5Z"></path>
+		{
+			joint + 1 < joints ? (
+				<Astro.self joints={joints} delay={delay} joint={joint + 1} />
+			) : (
+				<path
+					class="kelp__leaf"
+					d={`M0-${JOINT - 1}C5-${JOINT + 6} 3-${JOINT + 14} 0-${JOINT + 20}C-4-${JOINT + 13}-4-${JOINT + 5} 0-${JOINT - 1}Z`}
+				/>
+			)
+		}
+	</g>
+</g>
+
+<style>
+	.kelp {
+		animation: kelp-sway 6s ease-in-out infinite alternate;
+	}
+	.kelp__stem {
+		fill: none;
+		stroke: var(--kelp-far);
+		stroke-width: 2.6;
+		stroke-linecap: round;
+	}
+	.kelp__leaf {
+		fill: var(--kelp-far);
+	}
+	@keyframes kelp-sway {
+		from {
+			transform: rotate(-3.6deg);
+		}
+		to {
+			transform: rotate(3.6deg);
+		}
+	}
+</style>

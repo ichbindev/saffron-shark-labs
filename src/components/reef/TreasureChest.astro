@@ -1,0 +1,173 @@
+---
+/*
+ * The treasure chest every good aquarium has. Every 15s the lid creaks up,
+ * saffron light spills out with a burst of bubbles, and it drops shut again.
+ * It stands on the sand with its bottom left corner at (x, y).
+ */
+const { x, y } = Astro.props;
+
+const bubbles = [
+	{ cx: 9, r: 2, delay: 0, rise: 92 },
+	{ cx: 15, r: 1.2, delay: 0.25, rise: 74 },
+	{ cx: 20, r: 2.5, delay: 0.5, rise: 110 },
+	{ cx: 12, r: 1.4, delay: 0.8, rise: 84 },
+	{ cx: 23, r: 1.6, delay: 1.1, rise: 98 },
+	{ cx: 17, r: 0.9, delay: 1.3, rise: 66 },
+];
+---
+
+<g transform={`translate(${x} ${y}) rotate(-3)`}>
+	<defs>
+		<linearGradient id="chest-light" x1="0" y1="1" x2="0" y2="0">
+			<stop class="chest__light" offset="0"></stop>
+			<stop class="chest__light" offset="1" stop-opacity="0"></stop>
+		</linearGradient>
+	</defs>
+	<path
+		class="chest__glow"
+		fill="url(#chest-light)"
+		d="M 2 -13 L -12 -58 L 46 -58 L 30 -13 Z"></path>
+	{
+		bubbles.map(({ cx, r, delay, rise }) => (
+			<circle
+				class="chest__bubble"
+				cx={cx}
+				cy="-15"
+				r={r}
+				style={`--rise: -${rise}px; animation-delay: ${delay}s`}
+			/>
+		))
+	}
+	<path class="chest__inside" d="M 2 -13 L 4 -19 L 28 -19 L 30 -13 Z"></path>
+	<g class="chest__gold">
+		<circle cx="9" cy="-14" r="2.6"></circle>
+		<circle cx="14" cy="-15.5" r="2.6"></circle>
+		<circle cx="19" cy="-14.5" r="2.6"></circle>
+		<circle cx="24" cy="-14" r="2.6"></circle>
+	</g>
+	<g class="chest__lid">
+		<path class="chest__inside" d="M 0 -13 L 32 -13 L 29 -5 L 2 -11 Z"></path>
+		<path
+			class="chest__wood"
+			d="M 0 -13 C 0 -21 4 -24 9 -24 L 23 -24 C 28 -24 32 -21 32 -13 Z"></path>
+		<path
+			class="chest__band"
+			d="M 6 -13 L 6 -23 L 9.5 -24 L 9.5 -13 Z M 22.5 -13 L 22.5 -24 L 26 -23 L 26 -13 Z"
+		></path>
+	</g>
+	<path class="chest__wood" d="M 0 -13 L 32 -13 L 31 2 L 1 2 Z"></path>
+	<path class="chest__grain" d="M 1 -8 L 31 -8 M 1 -3 L 31 -3"></path>
+	<path
+		class="chest__band"
+		d="M 6 -13 L 9.5 -13 L 9.5 2 L 6 2 Z M 22.5 -13 L 26 -13 L 26 2 L 22.5 2 Z M 13.5 -14.5 L 18.5 -14.5 L 18.5 -8 L 16 -6 L 13.5 -8 Z"
+	></path>
+	<circle class="chest__keyhole" cx="16" cy="-11" r="1"></circle>
+</g>
+
+<style>
+	g {
+		--chest-ink: var(--theme-on-primary);
+		--chest-wood: color-mix(in srgb, var(--theme-coral) 45%, var(--chest-ink));
+	}
+	.chest__wood,
+	.chest__band,
+	.chest__gold {
+		stroke: var(--chest-ink);
+		stroke-width: 1.3;
+		stroke-linejoin: round;
+	}
+	.chest__wood {
+		fill: var(--chest-wood);
+	}
+	.chest__band,
+	.chest__gold {
+		fill: var(--theme-primary);
+		stroke-width: 0.9;
+	}
+	.chest__grain {
+		fill: none;
+		stroke: var(--chest-ink);
+		stroke-width: 0.8;
+		opacity: 0.6;
+	}
+	.chest__inside,
+	.chest__keyhole {
+		fill: var(--chest-ink);
+	}
+	.chest__light {
+		stop-color: var(--theme-primary-hover);
+	}
+	.chest__glow {
+		opacity: 0;
+		transform-box: fill-box;
+		transform-origin: 50% 100%;
+		animation: chest-glow 15s ease-in-out infinite;
+	}
+	/* Hinged along its back edge, so opening shows as the lid tipping up. */
+	.chest__lid {
+		transform-box: fill-box;
+		transform-origin: 0% 100%;
+		animation: chest-lid 15s ease-in-out infinite;
+	}
+	.chest__bubble {
+		fill: color-mix(in srgb, var(--tank-bubble) 25%, transparent);
+		stroke: var(--tank-bubble);
+		stroke-width: 0.8;
+		opacity: 0;
+		animation: chest-bubble 15s linear infinite;
+	}
+
+	@keyframes chest-lid {
+		0%,
+		22% {
+			transform: rotate(0deg);
+		}
+		26% {
+			transform: rotate(-30deg);
+		}
+		28%,
+		42% {
+			transform: rotate(-26deg);
+		}
+		45%,
+		100% {
+			transform: rotate(0deg);
+		}
+	}
+	@keyframes chest-glow {
+		0%,
+		22%,
+		45%,
+		100% {
+			opacity: 0;
+			transform: scaleY(0.4);
+		}
+		27%,
+		41% {
+			opacity: 0.85;
+			transform: scaleY(1);
+		}
+	}
+	@keyframes chest-bubble {
+		0%,
+		24% {
+			opacity: 0;
+			transform: translate(0, 0);
+		}
+		26% {
+			opacity: 1;
+		}
+		33% {
+			transform: translate(4px, calc(var(--rise) * 0.4));
+		}
+		40% {
+			opacity: 1;
+			transform: translate(-3px, calc(var(--rise) * 0.75));
+		}
+		46%,
+		100% {
+			opacity: 0;
+			transform: translate(1px, var(--rise));
+		}
+	}
+</style>

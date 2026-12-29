@@ -1,19 +1,37 @@
 ---
 /*
- * The back of the reef, on a 480 × 180 grid: a hazy far ridge, kelp and a sea
- * fan in the distance, branch coral, the round brain-coral rock with a moray
- * eel living in a hole in its side, and the sand floor. Everything behind the shark.
+ * The back of the reef, on a 480 × 180 grid: kelp and a sea fan, branch
+ * coral, the round brain-coral rock with a moray eel living in a hole in its
+ * side, the sand floor with light playing over it, and a treasure chest.
  *
  * Distant pieces are hazed into the water and drawn without outlines; the
  * pieces nearer the shark carry the same navy ink outline it does.
  */
+import Kelp from './Kelp.astro';
+import TreasureChest from './TreasureChest.astro';
+
 const kelp = [
-	'M 118 160 C 110 130 126 110 116 80 C 110 62 120 48 116 34',
-	'M 132 160 C 138 132 124 112 134 86 C 140 70 130 58 136 46',
-	'M 416 156 C 408 130 422 112 414 90 C 410 78 418 68 414 58',
+	{ x: 112, y: 160, joints: 8, delay: 0 },
+	{ x: 132, y: 160, joints: 6, delay: -2.5 },
+	{ x: 270, y: 160, joints: 4, scale: 0.8, delay: -1 },
+	{ x: 416, y: 158, joints: 7, delay: -4 },
+	{ x: 436, y: 158, joints: 5, scale: 0.85, delay: -3 },
 ];
 const branch =
 	'M 330 156 L 330 114 M 330 134 L 315 118 L 313 100 M 330 126 L 346 108 L 350 92 M 330 114 L 326 96 M 315 118 L 305 112 M 346 108 L 358 104';
+const sand =
+	'M 0 154 C 70 146 140 162 220 154 C 300 146 380 162 480 150 L 480 180 L 0 180 Z';
+/* Ribbons of light: rows of ripples, each row offset from the last. */
+const caustics = (width, height, offset) =>
+	[0, 1, 2, 3]
+		.flatMap(row =>
+			Array.from({ length: Math.ceil(540 / width) }, (_, i) => {
+				const x = i * width - 30 + offset + (row % 2) * (width / 2);
+				const y = 146 + row * height;
+				return `M${x} ${y}q${width / 4} ${height * 0.7} ${width / 2} ${height * 0.5}t${width / 2} ${-height * 0.5}`;
+			}),
+		)
+		.join('');
 const dome = 'M 166 158 C 164 130 184 114 206 114 C 230 114 248 132 248 158 Z';
 /*
  * The eel's body undulates: a wave runs along it from the head back into
@@ -138,16 +156,12 @@ const eelHeadTilt = frames(
 			<path d="M 100 100 H 176 V 132 A 4.5 9.5 0 0 1 176 151 V 180 H 100 Z"
 			></path>
 		</clipPath>
+		<clipPath id="reef-back-sand">
+			<path d={sand}></path>
+		</clipPath>
 	</defs>
 
-	<path
-		class="reef-back__ridge"
-		d="M 0 132 C 60 112 120 130 180 118 C 260 102 320 128 400 112 C 440 104 465 114 480 108 L 480 180 L 0 180 Z"
-	></path>
-
-	<g class="reef-back__kelp">
-		{kelp.map(d => <path d={d} />)}
-	</g>
+	{kelp.map(plant => <Kelp {...plant} />)}
 
 	<g class="reef-back__fan">
 		<path
@@ -163,11 +177,6 @@ const eelHeadTilt = frames(
 	<g class="reef-back__branch">
 		<path class="reef-back__branch-shade" d={branch}></path>
 		<path class="reef-back__branch-light" d={branch}></path>
-	</g>
-
-	<g class="reef-back__grass">
-		<path d="M 268 158 C 262 136 274 120 266 100"></path>
-		<path d="M 276 158 C 282 140 272 126 280 112"></path>
 	</g>
 
 	<path class="reef-back__dome" d={dome}></path>
@@ -274,10 +283,14 @@ const eelHeadTilt = frames(
 		</g>
 	</g>
 
-	<path
-		class="reef-back__sand"
-		d="M 0 154 C 70 146 140 162 220 154 C 300 146 380 162 480 150 L 480 180 L 0 180 Z"
-	></path>
+	<path class="reef-back__sand" d={sand}></path>
+	<!-- Light through the waves: two sets of ribbons, sliding over each other. -->
+	<g clip-path="url(#reef-back-sand)">
+		<path class="reef-back__caustics" d={caustics(26, 8, 0)}></path>
+		<path
+			class="reef-back__caustics reef-back__caustics--slow"
+			d={caustics(34, 10, 5)}></path>
+	</g>
 	<path
 		class="reef-back__ripples"
 		d="M 110 166 C 120 162 130 162 140 166 M 300 168 C 312 164 322 164 334 168 M 380 164 C 388 161 396 161 404 164 M 40 164 C 48 161 56 161 64 164"
@@ -294,6 +307,7 @@ const eelHeadTilt = frames(
 	<ellipse class="reef-back__pebble" cx="160" cy="170" rx="5" ry="3"></ellipse>
 	<ellipse class="reef-back__pebble" cx="354" cy="160" rx="4" ry="2.5"
 	></ellipse>
+	<TreasureChest x={286} y={164} />
 	<g class="reef-back__starfish">
 		<path
 			d="M 270 157 L 272.2 162.9 L 278.6 163.2 L 273.6 167.2 L 275.3 173.3 L 270 169.8 L 264.7 173.3 L 266.4 167.2 L 261.4 163.2 L 267.8 162.9 Z"
@@ -319,23 +333,6 @@ const eelHeadTilt = frames(
 	.reef-back * {
 		transform-box: fill-box;
 	}
-	.reef-back__ridge {
-		fill: var(--reef-far);
-	}
-	.reef-back__kelp path {
-		fill: none;
-		stroke: var(--kelp-far);
-		stroke-width: 5;
-		stroke-linecap: round;
-		transform-origin: 50% 100%;
-		animation: reef-sway 7s ease-in-out infinite alternate;
-	}
-	.reef-back__kelp path:nth-child(2) {
-		animation-delay: -2.5s;
-	}
-	.reef-back__kelp path:nth-child(3) {
-		animation-delay: -4s;
-	}
 	.reef-back__fan-web {
 		fill: color-mix(in srgb, var(--coral-far) 45%, transparent);
 	}
@@ -359,15 +356,6 @@ const eelHeadTilt = frames(
 		stroke-width: 5;
 		translate: -0.8px -0.8px;
 	}
-	.reef-back__grass path {
-		fill: none;
-		stroke: var(--kelp-far);
-		stroke-width: 4;
-		stroke-linecap: round;
-		transform-origin: 50% 100%;
-		animation: reef-sway 4s ease-in-out -1.5s infinite alternate;
-	}
-
 	.reef-back__dome {
 		fill: var(--brain-coral);
 	}
@@ -481,6 +469,18 @@ const eelHeadTilt = frames(
 	.reef-back__sand {
 		fill: var(--sand);
 	}
+	.reef-back__caustics {
+		fill: none;
+		stroke: var(--caustic);
+		stroke-width: 1.3;
+		stroke-linecap: round;
+		animation: reef-caustics 9s ease-in-out infinite alternate;
+	}
+	.reef-back__caustics--slow {
+		stroke-width: 1;
+		animation-duration: 13s;
+		animation-direction: alternate-reverse;
+	}
 	.reef-back__ripples {
 		fill: none;
 		stroke: var(--sand-shade);
@@ -501,12 +501,12 @@ const eelHeadTilt = frames(
 		fill: var(--theme-on-surface-1);
 	}
 
-	@keyframes reef-sway {
+	@keyframes reef-caustics {
 		from {
-			rotate: -5deg;
+			transform: translate(-14px, 0);
 		}
 		to {
-			rotate: 5deg;
+			transform: translate(14px, 1px);
 		}
 	}
 	@keyframes reef-eel-jaw {
