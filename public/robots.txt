@@ -1,3 +1,8 @@
 # Meta's AI crawler. vercel.json also denies it at the edge.
 User-agent: meta-externalagent
 Disallow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://saffronsharklabs.com/sitemap-index.xml

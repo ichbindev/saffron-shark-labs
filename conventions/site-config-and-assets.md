@@ -78,7 +78,7 @@ Served verbatim at the site root and **never processed**. Only four kinds of fil
 - `public/assets/fonts/` — Lato and Roboto Serif, self-hosted as `.woff2` + `.woff`, declared in `src/styles/typography.css` with `font-display: swap`. Self-hosting is deliberate: no Google Fonts request at runtime. Adding a weight means adding both file formats and an `@font-face` block.
 - `public/favicon.png` — referenced by a literal `<link rel="icon">` path.
 - `public/social.png` — the default Open Graph card. It has to stay at a stable, unhashed URL because it is resolved against `Astro.site` and handed to crawlers.
-- `public/robots.txt` — has to be served from the site root. See "Blocked crawlers" below.
+- `public/robots.txt` — allows everyone except the crawlers under "Blocked crawlers" below, and points at the sitemap. It is a static file because nothing in it changes between builds.
 
 `assets/` at the repo root (not `public/assets/`) holds two README badge SVGs from the upstream theme and is not part of the site.
 
@@ -92,7 +92,7 @@ Deploys come from Vercel's Git integration, not from GitHub Actions — a push t
 
 `@astrojs/sitemap` v3 emits `dist/sitemap-index.xml` and `dist/sitemap-0.xml` from `site` in `astro.config.mjs`, where the v0.1 this repo used before emitted a single `sitemap.xml`. `vercel.json` redirects the old URL to the new index so anything already pointing at it keeps working — Search Console submissions, crawler caches. **If you resubmit the sitemap to Search Console, submit `/sitemap-index.xml`.**
 
-**Blocked crawlers.** Meta's AI crawler, `meta-externalagent`, is blocked twice: `public/robots.txt` asks it to stay away, and a `routes` entry in `vercel.json` has Vercel's firewall deny it by user agent. The deny rule skips `/robots.txt` on purpose, so the crawler can still read that it is unwanted and stop asking. Do not widen the match to other Meta agents: `facebookexternalhit` builds the link previews on Facebook and other Meta apps. `pnpm preview` ignores `vercel.json`, so the deny rule can only be seen working on a Vercel deploy.
+**Blocked crawlers.** Meta's AI crawler, `meta-externalagent`, is blocked twice: `public/robots.txt` asks it to stay away, and a `routes` entry in `vercel.json` has Vercel's firewall deny it by user agent. The deny rule skips `/robots.txt` on purpose, so that it does not stop the crawler reading that it is unwanted. Firewall rules set in the Vercel dashboard apply as well and are not in this repo: as of December 2026 something there also denies this crawler, GPTBot and ClaudeBot, on every path including `/robots.txt`. Do not widen the match to other Meta agents: `facebookexternalhit` builds the link previews on Facebook and other Meta apps. `pnpm preview` ignores `vercel.json`, so the deny rule can only be seen working on a Vercel deploy.
 
 Dependencies are installed with pnpm: `pnpm-lock.yaml` is the committed lockfile and the only one in the repo — Vercel picks its package manager by which lockfile it finds, so a second one breaks the build — and `packageManager` in `package.json` pins the pnpm version Vercel and CI use. `pnpm-workspace.yaml` is not a workspace manifest; it is where pnpm 10+ reads settings from, and it lists the two dependencies allowed to run postinstall scripts.
 

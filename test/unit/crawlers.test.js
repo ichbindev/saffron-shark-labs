@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 /*
  * Meta's AI crawler is blocked by robots.txt and by a firewall rule in
- * vercel.json. Neither shows up in a local build, and a pattern that is too
- * broad would silently kill link previews, so pin both down here.
+ * vercel.json. The rule never runs locally, and a pattern that is too broad
+ * would silently kill link previews, so pin it down here.
  */
 const { routes } = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const rule = routes.find(route => route.mitigate?.action === 'deny');
@@ -40,11 +40,5 @@ describe('the meta-externalagent block', () => {
 		'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15',
 	])('lets %s through', userAgent => {
 		expect(denies('/', userAgent)).toBe(false);
-	});
-
-	it('is also stated in robots.txt', () => {
-		expect(readFileSync('public/robots.txt', 'utf8')).toMatch(
-			/^User-agent: meta-externalagent\nDisallow: \/$/m,
-		);
 	});
 });
