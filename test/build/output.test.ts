@@ -161,6 +161,17 @@ describe('site output', () => {
 		}
 	});
 
+	it('serves a robots.txt that blocks only meta-externalagent and names the sitemap', () => {
+		const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
+		expect(robots).toMatch(/^User-agent: meta-externalagent\nDisallow: \/$/m);
+		expect(robots).toMatch(/^User-agent: \*\nAllow: \/$/m);
+		expect(robots.match(/^Disallow:/gm)).toHaveLength(1);
+
+		const sitemap = robots.match(/^Sitemap: (.+)$/m)?.[1] ?? '';
+		expect(sitemap).toMatch(/^https:\/\/saffronsharklabs\.com\//);
+		expect(existsSync(join(DIST, new URL(sitemap).pathname))).toBe(true);
+	});
+
 	it('keeps the 404 page out of the sitemap', () => {
 		expect(readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8')).not.toContain(
 			'/404',
