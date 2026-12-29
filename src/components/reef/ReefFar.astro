@@ -1,8 +1,8 @@
 ---
 /*
  * The distance, on the same 480 × 180 grid as ReefBack: two ridges fading
- * into the water, and a pirate ship that went down between them, its colours
- * still flying in the current. Each layer is hazed more than the one in
+ * into the water, and a pirate ship that went down between them. Once in a
+ * while a whale glides past behind it all. Each layer is hazed more than the one in
  * front, and only the ship has any detail, so the tank reads as deep.
  */
 ---
@@ -14,6 +14,24 @@
 	xmlns="http://www.w3.org/2000/svg"
 	focusable="false"
 >
+	<g class="reef-far__whale">
+		<g class="reef-far__whale-roll">
+			<path
+				class="reef-far__flukes"
+				d="M -60 -6 C -80 -4 -92 -3 -100 -4 C -107 -13 -119 -19 -131 -18 C -124 -11 -118 -5 -114 0 C -119 5 -126 11 -132 19 C -119 18 -107 12 -100 5 C -90 6 -78 8 -60 11 Z"
+			></path>
+			<path
+				d="M 106 1 C 102 -11 86 -18 60 -20 C 30 -23 2 -21 -14 -18 C -18 -24 -24 -27 -30 -26 C -28 -21 -29 -16 -34 -13 C -48 -9 -60 -7 -72 -5 L -72 8 C -56 13 -36 19 -10 23 C 24 28 62 26 86 17 C 98 12 106 8 106 1 Z"
+			></path>
+			<path
+				class="reef-far__whale-fin"
+				d="M 54 15 C 46 30 28 45 6 52 C 5 46 14 30 32 15 Z"></path>
+			<path
+				class="reef-far__whale-lines"
+				d="M 105 3 C 94 1 84 2 72 7 M 97 9 C 82 15 62 18 40 18 M 92 13.5 C 78 19 60 22 38 22 M 66 1.5 C 68 3 71 3 73 1.5"
+			></path>
+		</g>
+	</g>
 	<path
 		class="reef-far__ridge"
 		d="M 0 104 C 26 92 44 96 62 108 C 90 124 120 118 150 112 C 190 104 214 116 250 108 C 292 98 318 76 352 80 C 388 84 400 104 430 98 C 452 94 466 82 480 80 L 480 180 L 0 180 Z"
@@ -21,7 +39,7 @@
 	<g class="reef-far__ship" transform="translate(222 122) rotate(-7)">
 		<path
 			class="reef-far__spars"
-			d="M 40 -12 L 40 -86 M 22 -62 L 58 -62 M 27 -38 L 53 -38 M 6 -30 L 4 -62 M -7 -55 L 16 -57 M 76 -18 L 79 -44 L 86 -50 M 94 -22 L 119 -37"
+			d="M 40 -12 L 40 -80 M 22 -62 L 58 -62 M 27 -38 L 53 -38 M 6 -30 L 4 -62 M -7 -55 L 16 -57 M 76 -18 L 79 -44 L 86 -50 M 94 -22 L 119 -37"
 		></path>
 		<path
 			class="reef-far__rigging"
@@ -38,23 +56,6 @@
 		</g>
 		<path class="reef-far__nest" d="M 34 -72 L 46 -72 L 44 -66 L 36 -66 Z"
 		></path>
-		<g class="reef-far__flag">
-			<path
-				class="reef-far__flag-cloth"
-				d="M 40 -88 C 46 -91 52 -85 58 -88 C 61 -89 63 -89 65 -88 L 62 -83 L 66 -80 L 62 -77 L 64 -72 C 58 -71 53 -70 48 -72 C 45 -73 42 -73 40 -72 Z"
-			></path>
-			<path
-				class="reef-far__bones"
-				d="M 45.5 -76 L 57.5 -84.5 M 45.5 -84.5 L 57.5 -76"></path>
-			<path
-				class="reef-far__skull"
-				d="M 51.5 -86.5 C 47.6 -86.5 46.6 -82.4 48.6 -80.4 L 48.8 -77.8 L 54.2 -77.8 L 54.4 -80.4 C 56.4 -82.4 55.4 -86.5 51.5 -86.5 Z"
-			></path>
-			<g class="reef-far__sockets">
-				<circle cx="50" cy="-82.6" r="1.1"></circle>
-				<circle cx="53" cy="-82.6" r="1.1"></circle>
-			</g>
-		</g>
 		<path
 			class="reef-far__hull"
 			d="M -13 -35 L 15 -31 L 16 -21 L 29 -19 L 31 -12 L 66 -12 L 69 -19 L 97 -25 C 101 -26 102 -22 98 -20 C 94 -6 86 6 72 14 L 10 14 C -2 6 -10 -10 -13 -35 Z"
@@ -138,31 +139,71 @@
 	.reef-far__windows {
 		fill: var(--wreck-window);
 	}
-	/* The Jolly Roger, stirring where it is tied to the mast. */
-	.reef-far__flag {
-		transform-box: fill-box;
-		transform-origin: 0% 50%;
-		animation: reef-far-flag 5s ease-in-out infinite alternate;
+	/*
+	 * The whale crosses in 54s and then stays away: one visit every three
+	 * minutes, the first of them just after the shark's first close-up. Its
+	 * resting place is out of sight, so with motion reduced it never appears.
+	 */
+	.reef-far__whale {
+		fill: var(--whale);
+		transform: translate(-130px, 80px);
+		animation: whale-cross 180s linear -128s infinite;
 	}
-	.reef-far__flag-cloth,
-	.reef-far__sockets {
-		fill: var(--wreck-flag);
+	.reef-far__whale-roll {
+		animation: whale-roll 9s ease-in-out infinite;
 	}
-	.reef-far__skull {
-		fill: var(--wreck-skull);
+	/* Whales beat their flukes up and down, not side to side like a shark. */
+	.reef-far__flukes {
+		transform-origin: -66px 2px;
+		animation: whale-flukes 9s ease-in-out infinite;
 	}
-	.reef-far__bones {
+	.reef-far__whale-fin {
+		transform-origin: 44px 14px;
+		animation: whale-fin 9s ease-in-out -2s infinite;
+	}
+	.reef-far__whale-lines {
 		fill: none;
-		stroke: var(--wreck-skull);
-		stroke-width: 1.6;
+		stroke: var(--whale-light);
+		stroke-width: 1;
 		stroke-linecap: round;
 	}
-	@keyframes reef-far-flag {
-		from {
-			transform: skewY(-5deg) scaleX(0.94);
+	@keyframes whale-cross {
+		0% {
+			transform: translate(-130px, 80px);
 		}
-		to {
-			transform: skewY(5deg) scaleX(1.04);
+		15% {
+			transform: translate(235px, 72px);
+		}
+		30%,
+		100% {
+			transform: translate(620px, 78px);
+		}
+	}
+	@keyframes whale-roll {
+		0%,
+		100% {
+			transform: translateY(2px) rotate(1.5deg);
+		}
+		50% {
+			transform: translateY(-3px) rotate(-2deg);
+		}
+	}
+	@keyframes whale-flukes {
+		0%,
+		100% {
+			transform: rotate(-11deg);
+		}
+		50% {
+			transform: rotate(10deg);
+		}
+	}
+	@keyframes whale-fin {
+		0%,
+		100% {
+			transform: rotate(-8deg);
+		}
+		50% {
+			transform: rotate(12deg);
 		}
 	}
 </style>
