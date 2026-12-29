@@ -5,14 +5,14 @@
  * shade at the edges of the glass. Mote positions are scattered by the golden
  * angle, so they look random but are the same in every build.
  */
-const motes = Array.from({ length: 34 }, (_, i) => ({
+const motes = Array.from({ length: 22 }, (_, i) => ({
 	cx: ((i * 137.508 + 23) % 480).toFixed(0),
 	cy: (12 + ((i * 61.803) % 138)).toFixed(0),
 	r: (0.5 + ((i * 7) % 5) * 0.16).toFixed(2),
 	twinkle: i % 3 === 0,
 	delay: `${-((i * 1.7) % 6).toFixed(1)}s`,
 }));
-const depths = [motes.slice(0, 20), motes.slice(20)];
+const depths = [motes.slice(0, 13), motes.slice(13)];
 ---
 
 <svg

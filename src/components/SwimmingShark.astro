@@ -147,7 +147,7 @@ const lowerTeeth = teethRow(
 		<g class="swimming-shark__pelvic">
 			<path
 				class="swimming-shark__fill swimming-shark__ink"
-				d="M 968 536 C 995 560 1025 585 1052 602 C 1058 580 1060 560 1062 536 Z"
+				d="M 950 480 C 975 536 1015 578 1052 602 C 1062 570 1070 530 1074 470 Z"
 			></path>
 		</g>
 		<SwimPath
@@ -183,7 +183,7 @@ const lowerTeeth = teethRow(
 		/>
 		<SwimPath
 			class="swimming-shark__ink swimming-shark__line"
-			d="M 360 322 C 460 298 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 360 396"
+			d="M 374 318 C 466 296 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 362 397"
 		/>
 		<g class="swimming-shark__ink swimming-shark__line swimming-shark__thin">
 			<path d="M 1372 336 C 1250 380 1120 420 1000 440"></path>
@@ -197,6 +197,11 @@ const lowerTeeth = teethRow(
 	The jaw: the mouth's inside and the chin hinge open together at the
 	corner of the mouth, so the chin drops below the head's outline.
 -->
+		<!-- The corner of the mouth stays dark behind the jaw as it opens. -->
+		<path
+			class="swimming-shark__ink-fill"
+			d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428 C 1205 446 1160 450 1118 442 C 1098 438 1078 438 1058 442 Z"
+		></path>
 		<g clip-path="url(#swimming-shark-mouth)">
 			<path
 				class="swimming-shark__jaw swimming-shark__ink-fill"
@@ -207,10 +212,6 @@ const lowerTeeth = teethRow(
 			<path
 				class="swimming-shark__belly"
 				d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428 L 1232 440 C 1202 475 1132 502 1051 517 Z"
-			></path>
-			<path
-				class="swimming-shark__gum"
-				d="M 1090 440 C 1100 439 1110 440 1118 442 C 1160 450 1205 446 1234 428 L 1226 424 C 1200 437 1160 440 1118 434 C 1108 432 1098 432 1090 433 Z"
 			></path>
 			<g class="swimming-shark__tooth">
 				{lowerTeeth.map(d => <path d={d} />)}
@@ -230,12 +231,6 @@ const lowerTeeth = teethRow(
 			class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
 			d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428"
 		></path>
-		<g clip-path="url(#swimming-shark-mouth)">
-			<path
-				class="swimming-shark__gum"
-				d="M 1090 422 C 1098 418 1106 416 1116 416 C 1160 418 1200 424 1234 428 L 1231 440 C 1200 436 1160 430 1116 428 C 1106 428 1098 430 1090 433 Z"
-			></path>
-		</g>
 		<g class="swimming-shark__tooth">
 			{upperTeeth.map(d => <path d={d} />)}
 		</g>
@@ -323,10 +318,6 @@ const lowerTeeth = teethRow(
 	.swimming-shark__line {
 		fill: none;
 	}
-	/* Gums show along each lip inside the open mouth. */
-	.swimming-shark__gum {
-		fill: color-mix(in srgb, var(--theme-coral) 85%, var(--shark-ink));
-	}
 	.swimming-shark__tooth {
 		fill: var(--shark-belly);
 		stroke: var(--shark-ink);
@@ -360,7 +351,7 @@ const lowerTeeth = teethRow(
 		animation: shark-pectoral 4.4s ease-in-out infinite;
 	}
 	.swimming-shark__pelvic {
-		transform-origin: 1010px 540px;
+		transform-origin: 1015px 500px;
 		animation: shark-pectoral 4.4s ease-in-out -1.1s infinite;
 	}
 	.swimming-shark__jaw {

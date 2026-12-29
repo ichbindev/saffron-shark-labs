@@ -2,7 +2,8 @@
 /*
  * The front of the reef, on the same 480 × 180 grid as ReefBack: the pieces
  * the shark swims behind. Branch coral with polyps, swaying seagrass, a
- * scallop shell, an anemone, a cluster of tube coral and a lip of sand.
+ * scallop shell, an anemone, a cluster of tube coral and a lip of sand. They
+ * gather at the two sides, so the middle stays open.
  * Each is outlined in the shark's navy ink: a branch is drawn twice, a wide
  * ink stroke under a narrower coral one.
  */
@@ -18,23 +19,78 @@ const polyps = [
 	[48, 128],
 	[36, 160],
 ];
-const grass = [
-	'M 82 180 C 76 160 88 146 80 128',
-	'M 90 180 C 96 164 86 150 94 138',
-	'M 98 180 C 100 170 96 162 100 154',
-];
+/* A blade of seagrass: broad at the root, curling over to a point. */
+const blade = (x, height, lean) => {
+	const top = 180 - height;
+	const mid = 180 - height * 0.5;
+	return {
+		d: `M ${x - 3} 182 C ${x - 5 - lean} ${mid} ${x + lean * 0.4 - 2} ${mid - 8} ${x + lean} ${top} C ${x + lean * 0.4 + 4} ${mid - 4} ${x + 3 - lean} ${mid + 6} ${x + 3.4} 182 Z`,
+		vein: `M ${x + 0.2} 176 C ${x - 1 - lean} ${mid + 4} ${x + lean * 0.4 + 1} ${mid - 4} ${x + lean * 0.8} ${top + height * 0.2}`,
+	};
+};
+const grass = [blade(82, 56, 5), blade(96, 34, 8), blade(89, 44, -5)];
+
+/* The shell's ribs meet at the hinge and end in the scallops of its lip. */
+const HINGE = [264, 177];
+const rib = (degrees, r) => {
+	const a = (degrees * Math.PI) / 180;
+	return [HINGE[0] + Math.sin(a) * r, HINGE[1] - Math.cos(a) * r * 0.95]
+		.map(n => n.toFixed(1))
+		.join(' ');
+};
+const flutes = [-63, -42, -21, 0, 21, 42, 63];
+const shell = `M ${HINGE.join(' ')} L ${rib(-73.5, 18)} ${flutes
+	.map(
+		a => `Q ${rib(a, 24.5)} ${rib(a + 10.5, 21 - Math.abs(a + 10.5) * 0.04)}`,
+	)
+	.join(' ')} Z`;
+const shellRibs = flutes
+	.slice(1)
+	.map(a => `M ${rib(a - 10.5, 5)} L ${rib(a - 10.5, 18)}`)
+	.join(' ');
+const shellBands = [10, 15]
+	.map(
+		r =>
+			`M ${rib(-62, r)} Q ${rib(-34, r * 1.12)} ${rib(0, r)} Q ${rib(34, r * 1.12)} ${rib(62, r)}`,
+	)
+	.join(' ');
+
+/* Anemone: a far row of tentacles, then a near one, each with a pale tip. */
+const tentacle = (x, dx, height) => {
+	const [tx, ty] = [x + dx, 167 - height];
+	return {
+		d: `M ${x} 168 C ${x + dx * 0.1} ${167 - height * 0.5} ${x + dx * 1.1} ${167 - height * 0.5} ${tx} ${ty}`,
+		tip: [tx, ty],
+	};
+};
 const tentacles = [
-	'M 336 166 C 330 158 328 150 330 144',
-	'M 340 165 C 338 156 338 148 342 142',
-	'M 345 165 C 346 156 348 148 352 143',
-	'M 350 166 C 354 158 358 152 362 149',
-	'M 333 167 C 326 162 322 156 320 150',
+	tentacle(360, -9, 22),
+	tentacle(366, -3, 26),
+	tentacle(372, 4, 25),
+	tentacle(377, 10, 21),
+	tentacle(357, -13, 13),
+	tentacle(363, -6, 17),
+	tentacle(369, 1, 19),
+	tentacle(375, 7, 17),
+	tentacle(380, 13, 12),
 ];
+
+/* Tube coral, flaring to an open mouth; the shortest stands in front. */
 const tubes = [
-	{ x: 418, y: 132, w: 12 },
-	{ x: 432, y: 112, w: 13 },
-	{ x: 447, y: 140, w: 11 },
-];
+	{ x: 443, y: 108, w: 15 },
+	{ x: 426, y: 129, w: 14 },
+	{ x: 459, y: 138, w: 13 },
+].map(({ x, y, w }) => {
+	const [l, r] = [x - w / 2, x + w / 2];
+	return {
+		x,
+		y,
+		rim: w / 2 + 1.2,
+		body: `M ${l - 1.2} ${y} C ${l + 1.6} ${y + 10} ${l + 1} ${y + 24} ${l} 182 L ${r} 182 C ${r - 1} ${y + 24} ${r - 1.6} ${y + 10} ${r + 1.2} ${y} Z`,
+		shade: `M ${x + 2} ${y} C ${x + 2.5} ${y + 14} ${x + 2} ${y + 26} ${x + 2} 182 L ${r} 182 C ${r - 1} ${y + 24} ${r - 1.6} ${y + 10} ${r + 1.2} ${y} Z`,
+		light: `M ${l + 3.2} ${y + 9} C ${l + 4} ${y + 18} ${l + 3.4} ${y + 26} ${l + 3} ${y + 34}`,
+	};
+});
 ---
 
 <svg
@@ -57,10 +113,10 @@ const tubes = [
 
 	<g class="reef-front__grass">
 		{
-			grass.map(d => (
+			grass.map(({ d, vein }) => (
 				<g class="reef-front__blade">
-					<path class="reef-front__blade-ink" d={d} />
-					<path class="reef-front__blade-fill" d={d} />
+					<path class="reef-front__leaf" d={d} />
+					<path class="reef-front__vein" d={vein} />
 				</g>
 			))
 		}
@@ -68,69 +124,63 @@ const tubes = [
 
 	<g class="reef-front__shell">
 		<path
-			class="reef-front__shell-fill"
-			d="M 150 176 C 140 170 138 160 146 154 C 152 150 160 150 166 154 C 174 160 172 170 162 176 Z"
-		></path>
-		<path
-			class="reef-front__shell-ribs"
-			d="M 156 176 L 146 157 M 156 176 L 151 153 M 156 176 L 156 152 M 156 176 L 161 153 M 156 176 L 166 157"
-		></path>
-		<path
 			class="reef-front__shell-hinge"
-			d="M 150 176 L 152 180 L 160 180 L 162 176 Z"></path>
+			d="M 256 178 L 257 171 L 271 171 L 272 178 Z"></path>
+		<path class="reef-front__shell-fill" d={shell}></path>
+		<path class="reef-front__shell-bands" d={shellBands}></path>
+		<path class="reef-front__shell-ribs" d={shellRibs}></path>
 	</g>
 
 	<g class="reef-front__anemone">
 		{
-			tentacles.map(d => (
+			tentacles.map(({ d, tip }) => (
 				<g class="reef-front__tentacle">
 					<path class="reef-front__tentacle-ink" d={d} />
 					<path class="reef-front__tentacle-fill" d={d} />
+					<circle
+						class="reef-front__tentacle-tip"
+						cx={tip[0]}
+						cy={tip[1]}
+						r="1.7"
+					/>
 				</g>
 			))
 		}
 		<path
 			class="reef-front__anemone-base"
-			d="M 330 176 C 330 170 334 164 342 164 C 350 164 354 170 354 176 Z"
+			d="M 354 180 C 356 174 353 170 354 166 C 359 162 378 162 383 166 C 384 170 381 174 383 180 Z"
+		></path>
+		<path
+			class="reef-front__anemone-folds"
+			d="M 361 168 L 361.5 174 M 368.5 167.5 L 368.5 174 M 376 168 L 375.5 174"
 		></path>
 	</g>
 
 	<g class="reef-front__tubes">
 		{
-			tubes.map(({ x, y, w }) => (
+			tubes.map(({ x, y, rim, body, shade, light }) => (
 				<g>
-					<rect
-						class="reef-front__tube"
-						x={x}
-						y={y}
-						width={w}
-						height={182 - y}
-						rx={w / 2}
-					/>
-					<path
-						class="reef-front__tube-light"
-						d={`M ${x + 3} ${y + 8} L ${x + 3} 176`}
+					<path class="reef-front__tube" d={body} />
+					<path class="reef-front__tube-shade" d={shade} />
+					<path class="reef-front__tube-light" d={light} />
+					<path class="reef-front__tube-line" d={body} />
+					<ellipse
+						class="reef-front__tube-rim"
+						cx={x}
+						cy={y}
+						rx={rim}
+						ry="3.4"
 					/>
 					<ellipse
 						class="reef-front__tube-mouth"
-						cx={x + w / 2}
-						cy={y + 4}
-						rx={w / 2 - 2}
-						ry="2"
+						cx={x}
+						cy={y + 0.3}
+						rx={rim - 2.4}
+						ry="1.9"
 					/>
 				</g>
 			))
 		}
-	</g>
-	<g class="reef-front__grass reef-front__grass--slow">
-		<g class="reef-front__blade">
-			<path
-				class="reef-front__blade-ink"
-				d="M 402 180 C 396 164 408 152 400 138"></path>
-			<path
-				class="reef-front__blade-fill"
-				d="M 402 180 C 396 164 408 152 400 138"></path>
-		</g>
 	</g>
 
 	<path
@@ -154,7 +204,6 @@ const tubes = [
 		transform-box: fill-box;
 	}
 	.reef-front__branch path,
-	.reef-front__blade path,
 	.reef-front__tentacle path {
 		fill: none;
 		stroke-linecap: round;
@@ -192,16 +241,21 @@ const tubes = [
 	.reef-front__blade:nth-child(3) {
 		animation-delay: -2.4s;
 	}
-	.reef-front__grass--slow .reef-front__blade {
-		animation-duration: 5.5s;
-	}
-	.reef-front__blade-ink {
+	.reef-front__leaf {
+		fill: var(--theme-seagrass);
 		stroke: var(--reef-ink);
-		stroke-width: 6.5;
+		stroke-width: 1.5;
+		stroke-linejoin: round;
 	}
-	.reef-front__blade-fill {
-		stroke: var(--theme-seagrass);
-		stroke-width: 4;
+	.reef-front__vein {
+		fill: none;
+		stroke: color-mix(
+			in srgb,
+			var(--theme-seagrass) 60%,
+			var(--theme-on-surface-1)
+		);
+		stroke-width: 1.2;
+		stroke-linecap: round;
 	}
 
 	.reef-front__shell-fill {
@@ -215,6 +269,15 @@ const tubes = [
 		stroke: color-mix(in srgb, var(--theme-coral) 70%, var(--reef-ink));
 		stroke-width: 1.1;
 		stroke-linecap: round;
+	}
+	.reef-front__shell-bands {
+		fill: none;
+		stroke: color-mix(
+			in srgb,
+			var(--theme-coral) 65%,
+			var(--theme-on-surface-1)
+		);
+		stroke-width: 2;
 	}
 	.reef-front__shell-hinge {
 		fill: color-mix(in srgb, var(--theme-coral) 60%, var(--theme-on-surface-1));
@@ -238,6 +301,20 @@ const tubes = [
 		stroke: color-mix(in srgb, var(--theme-primary) 55%, var(--theme-coral));
 		stroke-width: 3;
 	}
+	.reef-front__tentacle-tip {
+		fill: color-mix(
+			in srgb,
+			var(--theme-primary) 30%,
+			var(--theme-on-surface-1)
+		);
+	}
+	.reef-front__anemone-folds {
+		fill: none;
+		stroke: var(--reef-ink);
+		stroke-width: 1;
+		stroke-linecap: round;
+		opacity: 0.4;
+	}
 	.reef-front__anemone-base {
 		fill: color-mix(in srgb, var(--theme-coral) 70%, var(--reef-ink));
 		stroke: var(--reef-ink);
@@ -246,6 +323,17 @@ const tubes = [
 
 	.reef-front__tube {
 		fill: var(--theme-coral);
+	}
+	.reef-front__tube-shade {
+		fill: color-mix(in srgb, var(--theme-coral) 86%, var(--reef-ink));
+	}
+	.reef-front__tube-line {
+		fill: none;
+		stroke: var(--reef-ink);
+		stroke-width: 1.5;
+	}
+	.reef-front__tube-rim {
+		fill: color-mix(in srgb, var(--theme-coral) 60%, var(--theme-on-surface-1));
 		stroke: var(--reef-ink);
 		stroke-width: 1.5;
 	}
@@ -260,9 +348,7 @@ const tubes = [
 		stroke-linecap: round;
 	}
 	.reef-front__tube-mouth {
-		fill: color-mix(in srgb, var(--theme-coral) 40%, var(--reef-ink));
-		stroke: var(--reef-ink);
-		stroke-width: 1;
+		fill: color-mix(in srgb, var(--theme-coral) 30%, var(--reef-ink));
 	}
 
 	.reef-front__sand {

@@ -45,8 +45,8 @@ const clock = [
 
 /* Bubbles rise from the back coral and from the eel's rock. */
 const bubbles = [
-	{ left: 69, bottom: 18, width: 1.6, delay: 0 },
-	{ left: 70.5, bottom: 18, width: 1.1, delay: 1.3 },
+	{ left: 79, bottom: 18, width: 1.6, delay: 0 },
+	{ left: 80.5, bottom: 18, width: 1.1, delay: 1.3 },
 	{ left: 34.5, bottom: 21, width: 1.4, delay: 2.4 },
 	{ left: 33.5, bottom: 21, width: 0.9, delay: 3.6 },
 ];
@@ -80,12 +80,6 @@ const beams = [
 		style={`z-index: ${LAYER.sharkFar}; left: 50%; top: 16%; width: 6%`}
 	>
 		<Jellyfish />
-	</div>
-	<div
-		class="shark-tank__jelly shark-tank__jelly--far"
-		style={`z-index: ${LAYER.far}; left: 90%; top: 9%; width: 3.6%`}
-	>
-		<Jellyfish delay="-1.4s" />
 	</div>
 
 	<div class="shark-tank__layer" style={`z-index: ${LAYER.back}`}>
@@ -205,8 +199,8 @@ const beams = [
 		/* Pieces behind the shark are hazed by the water in front of them. */
 		--coral-far: color-mix(
 			in srgb,
-			var(--theme-coral) 58%,
-			var(--theme-surface-1)
+			color-mix(in oklch, var(--theme-coral) 70%, var(--theme-surface-1)) 72%,
+			var(--water-mid)
 		);
 		--kelp-far: color-mix(
 			in srgb,
@@ -283,8 +277,8 @@ const beams = [
 		--glass-edge: color-mix(in srgb, var(--theme-bg) 70%, transparent);
 		--coral-far: color-mix(
 			in srgb,
-			var(--theme-coral) 45%,
-			var(--theme-surface-1)
+			color-mix(in oklch, var(--theme-coral) 70%, var(--theme-surface-1)) 72%,
+			var(--water-mid)
 		);
 		--kelp-far: color-mix(
 			in srgb,
@@ -391,31 +385,26 @@ const beams = [
 		opacity: 0.95;
 		animation: shark-tank-jelly 34s ease-in-out infinite alternate;
 	}
-	.shark-tank__jelly--far {
-		opacity: 0.5;
-		animation-duration: 27s;
-		animation-direction: alternate-reverse;
-	}
 	:global([data-theme='dark']) .shark-tank__jelly {
 		filter: drop-shadow(0 0 5px var(--jelly));
 	}
 
 	/*
-	 * Everything else that swims crosses the tank right to left and is
-	 * clipped by its edges. At rest (reduced motion) each sits at its
+	 * Everything else that swims crosses the tank right to left in the first
+	 * half of its cycle, then stays away, so the water is never crowded. At rest (reduced motion) each sits at its
 	 * --cruise-rest spot instead.
 	 */
 	.shark-tank__cruiser {
 		position: absolute;
 		left: 0;
 		translate: var(--cruise-rest) 0;
-		animation: shark-tank-cross var(--cruise-time) linear var(--cruise-delay)
+		animation: shark-tank-cruise var(--cruise-time) linear var(--cruise-delay)
 			infinite;
 	}
 	.shark-tank__cruiser--clownfish {
 		--cruise-rest: 22cqi;
-		--cruise-time: 18s;
-		--cruise-delay: -3s;
+		--cruise-time: 38s;
+		--cruise-delay: -9s;
 		top: 56%;
 		width: 8.5cqi;
 	}
@@ -424,18 +413,17 @@ const beams = [
 	 * takes about 30s to cross, then is away for the rest of its cycle.
 	 */
 	.shark-tank__cruiser--turtle {
-		--cruise-rest: 74cqi;
+		--cruise-rest: 42cqi;
 		--cruise-time: 60s;
 		--cruise-delay: -48s;
 		top: 30%;
 		width: 13.5cqi;
-		animation-name: shark-tank-cruise;
 	}
 	/* The one in front swims the other way, faster, close to the glass. */
 	.shark-tank__cruiser--wrasse {
 		--cruise-rest: 52cqi;
-		--cruise-time: 13s;
-		--cruise-delay: -7s;
+		--cruise-time: 30s;
+		--cruise-delay: -10s;
 		top: 70%;
 		width: 9cqi;
 		scale: -1 1;
@@ -474,23 +462,6 @@ const beams = [
 		}
 		to {
 			transform: translate(-4cqi, -2cqi) rotate(-6deg);
-		}
-	}
-	@keyframes shark-tank-cross {
-		0% {
-			translate: 105cqi 0;
-		}
-		25% {
-			translate: 76cqi -1.5cqi;
-		}
-		50% {
-			translate: 47cqi 0;
-		}
-		75% {
-			translate: 18cqi 1.5cqi;
-		}
-		100% {
-			translate: -12cqi 0;
 		}
 	}
 	@keyframes shark-tank-cruise {
