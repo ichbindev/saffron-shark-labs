@@ -2,9 +2,18 @@
 /*
  * A kelp plant rooted at (x, y). It is a chain of joints, each growing from
  * the tip of the one before and swaying a beat behind it, so the current runs
- * up the plant as a wave. Leaves alternate sides; the last joint is the tip.
+ * up the plant as a wave. A `near` plant is hazed less, to show up against
+ * what is behind it. Leaves alternate sides; the last joint is the tip.
  */
-const { x, y, joints, scale = 1, delay = 0, joint = 0 } = Astro.props;
+const {
+	x,
+	y,
+	joints,
+	scale = 1,
+	delay = 0,
+	near = false,
+	joint = 0,
+} = Astro.props;
 
 const JOINT = 15;
 const side = joint % 2 ? -1 : 1;
@@ -13,6 +22,7 @@ const root = joint === 0;
 ---
 
 <g
+	class={near ? 'kelp--near' : undefined}
 	transform={root
 		? `translate(${x} ${y}) scale(${scale})`
 		: `translate(0 -${JOINT})`}
@@ -40,6 +50,9 @@ const root = joint === 0;
 </g>
 
 <style>
+	.kelp--near {
+		--kelp-far: var(--kelp-near);
+	}
 	.kelp {
 		animation: kelp-sway 6s ease-in-out infinite alternate;
 	}

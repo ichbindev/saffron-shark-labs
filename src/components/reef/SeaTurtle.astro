@@ -4,6 +4,17 @@
  * that sweep in slow strokes (near and far side out of step), a nodding head.
  * The parent moves it across the scene.
  */
+
+/* The plates of the shell: a row down the back, and one along the side. */
+const SCUTES = [
+	'M 41 21 L 51 12.5 L 58 14 L 60 23 L 50 27 L 42 26 Z',
+	'M 61 13 L 71 10 L 80 10.5 L 83 21 L 76 25.5 L 63 23.5 Z',
+	'M 83 11 L 93 14 L 100 20 L 97 26 L 86 22.5 Z',
+	'M 33 35 L 40 28.5 L 49 29.5 L 53 39 L 44 41 L 33 38 Z',
+	'M 52 29.5 L 62 26 L 74 28 L 76 40 L 56 41 Z',
+	'M 77 28 L 86 25 L 95 28.5 L 97 38 L 79 40 Z',
+	'M 98 28 L 102 23 L 108 31 L 109 37 L 100 38.5 Z',
+];
 ---
 
 <svg
@@ -24,6 +35,9 @@
 			class="sea-turtle__skin sea-turtle__skin--far"
 			d="M 46 40 C 38 48 26 58 16 64 C 30 64 44 56 54 44 Z"></path>
 	</g>
+	<path
+		class="sea-turtle__skin"
+		d="M 106 38 C 112 38 116 40 119 43 C 114 44 109 44 104 42 Z"></path>
 	<g class="sea-turtle__hind">
 		<path
 			class="sea-turtle__skin"
@@ -35,29 +49,39 @@
 			d="M 32 34 C 26 26 14 24 7 28 C 2 31 2 38 7 41 C 14 45 24 43 33 40 Z"
 		></path>
 		<g class="sea-turtle__spots">
-			<circle cx="16" cy="29" r="1.6"></circle>
-			<circle cx="22" cy="31" r="1.3"></circle>
-			<circle cx="19" cy="38" r="1.5"></circle>
-			<circle cx="26" cy="36" r="1.2"></circle>
+			<path
+				d="M 15 26.6 L 20 26.4 L 21.5 29.4 L 17.5 30.6 Z M 22.6 27.4 L 26.4 29.4 L 25.6 32.4 L 22.4 31 Z M 20.5 37 L 24 34.4 L 27.4 36 L 26 39.4 L 21.6 40 Z"
+			></path>
 		</g>
-		<circle class="sea-turtle__eye-white" cx="11.5" cy="32" r="3"></circle>
-		<circle class="sea-turtle__ink-fill" cx="11" cy="32" r="1.9"></circle>
-		<circle class="sea-turtle__eye-white" cx="10.3" cy="31.3" r="0.6"></circle>
-		<path class="sea-turtle__thin" d="M 3.5 37 C 7 38.5 10 38.5 13 37"></path>
+		<ellipse class="sea-turtle__cheek" cx="15.5" cy="37.6" rx="2.2" ry="1.4"
+		></ellipse>
+		<circle class="sea-turtle__eye-white" cx="11.5" cy="32" r="3.4"></circle>
+		<circle class="sea-turtle__ink-fill" cx="11" cy="32.2" r="2.3"></circle>
+		<circle class="sea-turtle__eye-white" cx="10.1" cy="31.2" r="0.8"></circle>
+		<path class="sea-turtle__thin" d="M 8 28.9 C 10 27.6 13 27.8 14.8 29.6"
+		></path>
+		<path class="sea-turtle__thin" d="M 3.6 36.6 C 6 39 10 39.2 12.6 37.4"
+		></path>
 	</g>
 	<path
 		class="sea-turtle__shell"
 		d="M 30 38 C 32 18 52 8 74 8 C 96 8 110 22 110 38 C 98 44 48 46 30 38 Z"
 	></path>
 	<g clip-path="url(#sea-turtle-shell)">
+		<g class="sea-turtle__scutes">
+			{SCUTES.map(d => <path d={d} />)}
+		</g>
 		<path
 			class="sea-turtle__shell-light"
-			d="M 40 22 C 52 12 74 10 92 16 C 74 14 54 16 40 22 Z"></path>
+			d="M 38 25 C 48 13 66 9 86 12 C 68 13 52 17 42 28 Z"></path>
 		<path
-			class="sea-turtle__scute"
-			d="M 54 13 L 61 25 L 77 25 L 85 12 M 61 25 L 56 40 M 77 25 L 84 40 M 61 25 L 40 25 M 77 25 L 106 26 M 45 16 L 50 25 M 96 15 L 92 26"
-		></path>
+			class="sea-turtle__shell-shade"
+			d="M 28 37 C 48 43 94 43 112 33 L 112 48 L 28 48 Z"></path>
 	</g>
+	<path
+		class="sea-turtle__outline"
+		d="M 30 38 C 32 18 52 8 74 8 C 96 8 110 22 110 38 C 98 44 48 46 30 38 Z"
+	></path>
 	<path
 		class="sea-turtle__rim"
 		d="M 28 38 C 48 48 98 46 112 37 C 110 43 100 48 72 48 C 48 48 34 44 28 38 Z"
@@ -71,8 +95,9 @@
 			class="sea-turtle__skin"
 			d="M 46 38 C 36 46 24 60 10 70 C 28 70 46 58 56 42 Z"></path>
 		<path
-			class="sea-turtle__thin"
-			d="M 40 48 C 36 52 32 56 28 60 M 46 46 C 42 52 38 58 34 62"></path>
+			class="sea-turtle__spots"
+			d="M 48 42 L 51.5 43 L 47.5 48 L 44 46.5 Z M 42 48 L 45.5 50 L 40.5 54.6 L 37.5 52.6 Z M 35.5 54.4 L 38.4 56.6 L 32.6 60.8 L 30 59.2 Z M 28 61 L 30.4 62.6 L 24.6 66 L 22.4 65 Z"
+		></path>
 	</g>
 </svg>
 
@@ -113,15 +138,25 @@
 	.sea-turtle__shell {
 		fill: var(--turtle-shell);
 	}
-	.sea-turtle__shell-light {
-		fill: color-mix(in srgb, var(--turtle-shell) 60%, var(--theme-primary));
-	}
-	.sea-turtle__scute {
-		fill: none;
-		stroke: color-mix(in srgb, var(--turtle-shell) 40%, var(--turtle-ink));
-		stroke-width: 1.4;
+	.sea-turtle__scutes {
+		fill: color-mix(in srgb, var(--turtle-shell) 72%, var(--theme-primary));
+		stroke: color-mix(in srgb, var(--turtle-shell) 55%, var(--turtle-ink));
+		stroke-width: 1.2;
 		stroke-linejoin: round;
-		stroke-linecap: round;
+	}
+	.sea-turtle__shell-light {
+		fill: var(--theme-on-surface-1);
+		opacity: 0.35;
+	}
+	.sea-turtle__shell-shade {
+		fill: var(--turtle-ink);
+		opacity: 0.2;
+	}
+	.sea-turtle__outline {
+		fill: none;
+		stroke: var(--turtle-ink);
+		stroke-width: 1.6;
+		stroke-linejoin: round;
 	}
 	.sea-turtle__rim {
 		fill: color-mix(in srgb, var(--theme-primary) 40%, var(--turtle-skin));
@@ -134,6 +169,10 @@
 	}
 	.sea-turtle__spots {
 		fill: color-mix(in srgb, var(--turtle-skin) 60%, var(--turtle-ink));
+	}
+	.sea-turtle__cheek {
+		fill: var(--theme-coral);
+		opacity: 0.55;
 	}
 	.sea-turtle__eye-white {
 		fill: var(--theme-on-surface-1);

@@ -2,8 +2,8 @@
 /*
  * The back of the reef, on a 480 × 180 grid: kelp, branch coral in the
  * distance, the round brain-coral rock with a moray eel living in a hole in
- * its side, and the sand floor with a sea star. The middle is left open for
- * the wreck behind and the swimmers in front.
+ * its side, and the sand floor with a sea star. The water above is left
+ * open for the pirate ship behind and the swimmers in front.
  *
  * Distant pieces are hazed into the water and drawn without outlines; the
  * pieces nearer the shark carry the same navy ink outline it does.
@@ -13,11 +13,12 @@ import Kelp from './Kelp.astro';
 const kelp = [
 	{ x: 112, y: 160, joints: 8, delay: 0 },
 	{ x: 132, y: 160, joints: 6, delay: -2.5 },
+	{ x: 270, y: 160, joints: 4, scale: 0.8, delay: -1, near: true },
 	{ x: 416, y: 158, joints: 7, delay: -4 },
 	{ x: 436, y: 158, joints: 5, scale: 0.85, delay: -3 },
 ];
 const branch =
-	'M 388 158 L 388 112 M 388 136 L 370 119 L 367 100 M 388 126 L 406 108 L 411 88 M 388 112 L 383 90 M 370 119 L 358 112 M 406 108 L 420 103';
+	'M 330 158 L 330 114 M 330 134 L 315 118 L 313 100 M 330 126 L 346 108 L 350 92 M 330 114 L 326 96 M 315 118 L 305 112 M 346 108 L 358 104';
 const sand =
 	'M 0 154 C 70 146 140 162 220 154 C 300 146 380 162 480 150 L 480 180 L 0 180 Z';
 /*
@@ -178,7 +179,7 @@ const eelHeadTilt = frames(
 	<defs>
 		<!-- The eel shows outside the hole in the rock's side, and inside it. -->
 		<clipPath id="reef-back-eel">
-			<path d="M 100 100 H 176 V 131 A 6.5 10.5 0 0 1 176 152 V 180 H 100 Z"
+			<path d="M 100 100 H 176 V 132 A 4.5 9.5 0 0 1 176 151 V 180 H 100 Z"
 			></path>
 		</clipPath>
 		<linearGradient id="reef-back-hole">
@@ -209,7 +210,7 @@ const eelHeadTilt = frames(
 	<path class="reef-back__dome-light" d="M 178 132 C 184 122 194 118 204 118"
 	></path>
 	<path class="reef-back__dome-line" d={dome}></path>
-	<ellipse class="reef-back__hole" cx="176" cy="141.5" rx="6.5" ry="10.5"
+	<ellipse class="reef-back__hole" cx="176" cy="141.5" rx="4.5" ry="9.5"
 	></ellipse>
 
 	<g clip-path="url(#reef-back-eel)">
@@ -312,7 +313,7 @@ const eelHeadTilt = frames(
 	</g>
 
 	<!-- The hole is in shadow, so the eel comes out of the dark. -->
-	<ellipse fill="url(#reef-back-hole)" cx="176" cy="141.5" rx="6.5" ry="10.5"
+	<ellipse fill="url(#reef-back-hole)" cx="176" cy="141.5" rx="4.5" ry="9.5"
 	></ellipse>
 
 	<path class="reef-back__sand" d={sand}></path>

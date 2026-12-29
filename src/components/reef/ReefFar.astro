@@ -1,8 +1,9 @@
 ---
 /*
  * The distance, on the same 480 × 180 grid as ReefBack: two ridges fading
- * into the water, and an old ship that went down between them. Silhouettes
- * only, each layer paler than the one in front, so the tank reads as deep.
+ * into the water, and a pirate ship that went down between them, its colours
+ * still flying in the current. Each layer is hazed more than the one in
+ * front, and only the ship has any detail, so the tank reads as deep.
  */
 ---
 
@@ -17,26 +18,70 @@
 		class="reef-far__ridge"
 		d="M 0 104 C 26 92 44 96 62 108 C 90 124 120 118 150 112 C 190 104 214 116 250 108 C 292 98 318 76 352 80 C 388 84 400 104 430 98 C 452 94 466 82 480 80 L 480 180 L 0 180 Z"
 	></path>
-	<g class="reef-far__wreck" transform="translate(226 122) rotate(-8)">
-		<path
-			d="M -8 -20 L 4 -20 L 6 -12 L 70 -12 L 72 -20 L 98 -22 C 94 -8 86 4 74 12 L 8 12 C -2 4 -8 -8 -8 -20 Z"
-		></path>
+	<g class="reef-far__ship" transform="translate(222 122) rotate(-7)">
 		<path
 			class="reef-far__spars"
-			d="M 26 -12 L 24 -60 M 12 -44 L 38 -47 M 15 -29 L 36 -31 M 54 -12 L 56 -40 L 64 -46 M 46 -30 L 64 -31 M 96 -21 L 116 -32 M 24 -58 L 6 -20 M 24 -58 L 53 -13"
+			d="M 40 -12 L 40 -86 M 22 -62 L 58 -62 M 27 -38 L 53 -38 M 6 -30 L 4 -62 M -7 -55 L 16 -57 M 76 -18 L 79 -44 L 86 -50 M 94 -22 L 119 -37"
 		></path>
 		<path
-			class="reef-far__sail"
-			d="M 14 -43 C 18 -38 17 -34 16 -30 L 26 -31 L 30 -36 L 35 -32 C 37 -37 37 -42 36 -46 Z"
+			class="reef-far__rigging"
+			d="M 40 -78 L 4 -61 M 40 -78 L 78 -43 M 40 -70 L 116 -36 M 28 -14 L 39 -60 M 52 -13 L 41 -60 M 31 -26 L 49 -26 M 34 -38 L 46 -38"
 		></path>
-		<g class="reef-far__ports">
-			<circle cx="20" cy="-3" r="2.2"></circle>
-			<circle cx="34" cy="-3" r="2.2"></circle>
-			<circle cx="48" cy="-3" r="2.2"></circle>
+		<g class="reef-far__sails">
+			<path
+				d="M 23 -61 L 57 -61 C 60 -54 60 -49 57 -42 L 52 -46 L 48 -39 L 43 -45 L 38 -40 L 33 -46 L 28 -41 L 24 -46 C 21 -51 21 -56 23 -61 Z M 46 -56 L 51 -55 L 49 -50 L 45 -51 Z"
+				fill-rule="evenodd"></path>
+			<path
+				d="M -6 -54 L 15 -56 C 17 -50 17 -45 14 -39 L 9 -43 L 5 -37 L 0 -42 L -5 -39 C -8 -44 -8 -49 -6 -54 Z"
+			></path>
+			<path d="M 114 -34 L 98 -26 L 87 -27 L 92 -31 L 90 -35 L 97 -35 Z"></path>
+		</g>
+		<path class="reef-far__nest" d="M 34 -72 L 46 -72 L 44 -66 L 36 -66 Z"
+		></path>
+		<g class="reef-far__flag">
+			<path
+				class="reef-far__flag-cloth"
+				d="M 40 -88 C 46 -91 52 -85 58 -88 C 61 -89 63 -89 65 -88 L 62 -83 L 66 -80 L 62 -77 L 64 -72 C 58 -71 53 -70 48 -72 C 45 -73 42 -73 40 -72 Z"
+			></path>
+			<path
+				class="reef-far__bones"
+				d="M 45.5 -76 L 57.5 -84.5 M 45.5 -84.5 L 57.5 -76"></path>
+			<path
+				class="reef-far__skull"
+				d="M 51.5 -86.5 C 47.6 -86.5 46.6 -82.4 48.6 -80.4 L 48.8 -77.8 L 54.2 -77.8 L 54.4 -80.4 C 56.4 -82.4 55.4 -86.5 51.5 -86.5 Z"
+			></path>
+			<g class="reef-far__sockets">
+				<circle cx="50" cy="-82.6" r="1.1"></circle>
+				<circle cx="53" cy="-82.6" r="1.1"></circle>
+			</g>
 		</g>
 		<path
+			class="reef-far__hull"
+			d="M -13 -35 L 15 -31 L 16 -21 L 29 -19 L 31 -12 L 66 -12 L 69 -19 L 97 -25 C 101 -26 102 -22 98 -20 C 94 -6 86 6 72 14 L 10 14 C -2 6 -10 -10 -13 -35 Z"
+		></path>
+		<path
+			class="reef-far__planks"
+			d="M -10 -19 L 16 -16 L 31 -7 L 68 -7 L 96 -15 M -5 -5 L 28 0 L 70 0 L 90 -6 M 2 6 L 28 7.5 L 78 7.5"
+		></path>
+		<path
+			class="reef-far__rail"
+			d="M -14 -36 L 16 -32 M 30 -13 L 67 -13 M 68 -20 L 98 -26"></path>
+		<path
 			class="reef-far__breach"
-			d="M 60 -8 L 70 -7 L 66 -1 L 71 4 L 61 5 L 57 0 Z"></path>
+			d="M 66 -4 L 76 -6 L 73 0 L 80 3 L 70 8 L 63 4 L 68 1 Z"></path>
+		<g class="reef-far__windows">
+			<path
+				d="M -7 -22 L -7.6 -27 C -6 -30 -3 -29.6 -2.4 -26.4 L -2 -21.4 Z M 3 -20.7 L 2.6 -25.7 C 4 -28.7 7 -28.3 7.6 -25.1 L 8 -20.1 Z"
+			></path>
+			<path
+				d="M 20 -7 H 26 V -1.5 H 20 Z M 34 -5.5 H 40 V 0 H 34 Z M 48 -5.5 H 54 V 0 H 48 Z"
+			></path>
+		</g>
+		<g class="reef-far__cannons">
+			<circle cx="23" cy="-3.6" r="1.8"></circle>
+			<circle cx="37" cy="-2.2" r="1.8"></circle>
+			<circle cx="51" cy="-2.2" r="1.8"></circle>
+		</g>
 	</g>
 	<path
 		class="reef-far__ridge reef-far__ridge--near"
@@ -57,23 +102,67 @@
 	.reef-far__ridge--near {
 		fill: var(--ridge-near);
 	}
-	.reef-far__wreck {
+	.reef-far__hull,
+	.reef-far__nest,
+	.reef-far__cannons {
 		fill: var(--wreck);
 	}
-	.reef-far__spars {
+	.reef-far__spars,
+	.reef-far__rigging,
+	.reef-far__rail,
+	.reef-far__planks {
 		fill: none;
 		stroke: var(--wreck);
-		stroke-width: 1.8;
+		stroke-width: 2.2;
 		stroke-linecap: round;
 	}
-	.reef-far__sail {
-		opacity: 0.55;
+	.reef-far__rigging {
+		stroke-width: 0.7;
+	}
+	.reef-far__planks {
+		stroke: var(--wreck-light);
+		stroke-width: 0.9;
+		opacity: 0.6;
+	}
+	.reef-far__rail {
+		stroke: var(--wreck-light);
+	}
+	.reef-far__sails {
+		fill: var(--wreck-light);
+		opacity: 0.85;
 	}
 	.reef-far__breach {
-		fill: var(--ridge-far);
+		fill: var(--ridge-near);
 	}
 	/* Someone left a light on down there. */
-	.reef-far__ports {
+	.reef-far__windows {
 		fill: var(--wreck-window);
+	}
+	/* The Jolly Roger, stirring where it is tied to the mast. */
+	.reef-far__flag {
+		transform-box: fill-box;
+		transform-origin: 0% 50%;
+		animation: reef-far-flag 5s ease-in-out infinite alternate;
+	}
+	.reef-far__flag-cloth,
+	.reef-far__sockets {
+		fill: var(--wreck-flag);
+	}
+	.reef-far__skull {
+		fill: var(--wreck-skull);
+	}
+	.reef-far__bones {
+		fill: none;
+		stroke: var(--wreck-skull);
+		stroke-width: 1.6;
+		stroke-linecap: round;
+	}
+	@keyframes reef-far-flag {
+		from {
+			transform: skewY(-5deg) scaleX(0.94);
+		}
+		to {
+			transform: skewY(5deg) scaleX(1.04);
+		}
 	}
 </style>

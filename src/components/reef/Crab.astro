@@ -5,7 +5,13 @@
  * keyframes in choreography.js. Drawn on the reef's 480 × 180 grid and
  * clipped at the sand, so digging in hides him.
  */
-const legs = ['M -7 2 L -12 1 L -14 6', 'M -7 4 L -11 5 L -12 9'];
+const legs = [
+	'M -7 1 L -13 -1 L -16 4',
+	'M -7 3 L -13 3 L -15 8',
+	'M -6 5 L -10.5 6.5 L -11.5 10',
+];
+const SHELL =
+	'M -10 0 C -10 -5 -5 -6.6 0 -6.6 C 5 -6.6 10 -5 10 0 C 8.4 5.6 3.6 7.4 0 7.4 C -3.6 7.4 -8.4 5.6 -10 0 Z';
 ---
 
 <svg
@@ -21,33 +27,60 @@ const legs = ['M -7 2 L -12 1 L -14 6', 'M -7 4 L -11 5 L -12 9'];
 	</defs>
 	<g clip-path="url(#crab-sand)">
 		<g class="crab__walk">
-			<g transform="translate(130 162)">
+			<g transform="translate(123 161)">
 				{
 					[1, -1].map(side => (
 						<g transform={`scale(${side} 1)`}>
 							{legs.map(d => (
-								<path class="crab__leg" d={d} />
+								<>
+									<path class="crab__leg" d={d} />
+									<path class="crab__leg crab__leg--fill" d={d} />
+								</>
 							))}
 							<g class="crab__claw">
-								<path class="crab__leg" d="M -7 -1 L -12 -5" />
+								<path class="crab__leg" d="M -7 -1 L -13 -4" />
+								<path class="crab__leg crab__leg--fill" d="M -7 -1 L -13 -4" />
 								<path
 									class="crab__shell"
-									d="M -11 -5 C -16 -6 -17 -12 -13 -14 L -13 -10 L -9 -13 C -7 -10 -8 -6 -11 -5 Z"
+									d="M -11.5 -4 C -17.5 -4.5 -20 -10.5 -15.5 -15 C -15.6 -13 -15.2 -11.4 -14.2 -10.2 C -13 -11.6 -11.4 -13 -9.2 -13.4 C -7 -10 -8 -5.4 -11.5 -4 Z"
+								/>
+								<path
+									class="crab__shine"
+									d="M -16.2 -10.5 C -16.4 -8.6 -15.6 -7.2 -14.4 -6.4"
 								/>
 							</g>
 						</g>
 					))
 				}
-				<path class="crab__leg" d="M -3 -3 L -3.5 -8 M 3 -3 L 3.5 -8"></path>
+				<path class="crab__leg" d="M -3 -4 L -3.8 -9 M 3 -4 L 3.8 -9"></path>
 				<path
-					class="crab__shell"
-					d="M -9 1 C -9 -5 -4 -6 0 -6 C 4 -6 9 -5 9 1 C 7 6 3 7 0 7 C -3 7 -7 6 -9 1 Z"
+					class="crab__leg crab__leg--fill"
+					d="M -3 -4 L -3.8 -9 M 3 -4 L 3.8 -9"></path>
+				<path class="crab__shell" d={SHELL}></path>
+				<path
+					class="crab__shade"
+					d="M -9.6 1.4 C -5 4.6 5 4.6 9.6 1.4 C 7.6 6.2 3.4 7.4 0 7.4 C -3.4 7.4 -7.6 6.2 -9.6 1.4 Z"
 				></path>
-				<circle class="crab__eye" cx="-3.5" cy="-8.5" r="1.9"></circle>
-				<circle class="crab__eye" cx="3.5" cy="-8.5" r="1.9"></circle>
-				<circle class="crab__pupil" cx="-3.2" cy="-8.5" r="0.9"></circle>
-				<circle class="crab__pupil" cx="3.8" cy="-8.5" r="0.9"></circle>
-				<path class="crab__smile" d="M -2.5 2.5 C -1 4 1 4 2.5 2.5"></path>
+				<path class="crab__shine" d="M -7 -2.4 C -5.4 -4.2 -3 -4.9 -0.6 -5"
+				></path>
+				<g class="crab__freckles">
+					<circle cx="3.4" cy="-3.6" r="0.8"></circle>
+					<circle cx="6" cy="-2" r="0.6"></circle>
+					<circle cx="1.2" cy="-2.6" r="0.5"></circle>
+				</g>
+				<path class="crab__outline" d={SHELL}></path>
+				<circle class="crab__eye" cx="-4" cy="-9.6" r="2.3"></circle>
+				<circle class="crab__eye" cx="4" cy="-9.6" r="2.3"></circle>
+				<circle class="crab__pupil" cx="-3.6" cy="-9.4" r="1.3"></circle>
+				<circle class="crab__pupil" cx="4.4" cy="-9.4" r="1.3"></circle>
+				<circle class="crab__glint" cx="-4" cy="-10" r="0.45"></circle>
+				<circle class="crab__glint" cx="4" cy="-10" r="0.45"></circle>
+				<g class="crab__cheeks">
+					<ellipse cx="-5.6" cy="1.4" rx="1.4" ry="0.9"></ellipse>
+					<ellipse cx="5.6" cy="1.4" rx="1.4" ry="0.9"></ellipse>
+				</g>
+				<path class="crab__smile" d="M -2.8 0.8 C -1.4 2.8 1.4 2.8 2.8 0.8"
+				></path>
 			</g>
 		</g>
 	</g>
@@ -56,6 +89,11 @@ const legs = ['M -7 2 L -12 1 L -14 6', 'M -7 4 L -11 5 L -12 9'];
 <style>
 	.crab {
 		--crab-ink: var(--theme-on-primary);
+		--crab-body: color-mix(
+			in srgb,
+			var(--theme-coral) 70%,
+			var(--theme-primary)
+		);
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -66,7 +104,7 @@ const legs = ['M -7 2 L -12 1 L -14 6', 'M -7 4 L -11 5 L -12 9'];
 			infinite;
 	}
 	.crab__shell {
-		fill: color-mix(in srgb, var(--theme-coral) 80%, var(--theme-primary));
+		fill: var(--crab-body);
 		stroke: var(--crab-ink);
 		stroke-width: 1.2;
 		stroke-linejoin: round;
@@ -79,8 +117,36 @@ const legs = ['M -7 2 L -12 1 L -14 6', 'M -7 4 L -11 5 L -12 9'];
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
+	.crab__leg {
+		stroke-width: 3.2;
+	}
+	.crab__leg--fill {
+		stroke: color-mix(in srgb, var(--crab-body) 85%, var(--crab-ink));
+		stroke-width: 1.3;
+	}
 	.crab__smile {
 		stroke-width: 1;
+	}
+	.crab__shade {
+		fill: color-mix(in srgb, var(--crab-body) 82%, var(--crab-ink));
+	}
+	.crab__outline {
+		fill: none;
+		stroke: var(--crab-ink);
+		stroke-width: 1.3;
+	}
+	.crab__shine {
+		fill: none;
+		stroke: color-mix(in srgb, var(--crab-body) 45%, var(--theme-on-surface-1));
+		stroke-width: 1.3;
+		stroke-linecap: round;
+	}
+	.crab__freckles,
+	.crab__glint {
+		fill: color-mix(in srgb, var(--crab-body) 25%, var(--theme-on-surface-1));
+	}
+	.crab__cheeks {
+		fill: var(--theme-coral);
 	}
 	.crab__eye {
 		fill: var(--theme-on-surface-1);
