@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { curve, keyframes, passFrames } from '../../src/utils/keyframes.js';
 import { bendPoint, swimFrames } from '../../src/utils/swim-path.js';
-import { CLOCK, passes } from '../../src/components/reef/choreography.js';
+import {
+	CLOCK,
+	SCHOOL_ARRIVES,
+	passes,
+} from '../../src/components/reef/choreography.js';
 
 describe('curve', () => {
 	const at = curve([
@@ -82,6 +86,10 @@ describe('the shark’s passes', () => {
 			expect(end[0]).toBeLessThan(next ? next.points[0][0] : CLOCK);
 			if (next) expect(next.facing).toBe(-pass.facing);
 		});
+	});
+
+	it('leave before the school arrives, so he never swims through calm fish', () => {
+		expect(passes[0].points.at(-1)[0]).toBeLessThan(SCHOOL_ARRIVES);
 	});
 
 	it('never pitch him past a gentle lean', () => {

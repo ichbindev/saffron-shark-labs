@@ -22,6 +22,13 @@ export const HEAD_START = 3;
 /* Where the shark sits with motion reduced; every move is relative to it. */
 export const REST = { x: 29, y: 12 };
 
+/*
+ * He is drawn at his largest and scaled down for the other passes. Safari
+ * paints a moving layer at its own size and stretches the result, so scaling
+ * up instead would blur him at the glass.
+ */
+export const LARGEST = 2.3;
+
 /* Layers of the tank, back to front; the shark's passes slot between them. */
 export const LAYER = {
 	far: 1,
@@ -80,7 +87,7 @@ export const passes = [
 	},
 	{
 		facing: -1,
-		scale: 2.3,
+		scale: LARGEST,
 		layer: LAYER.sharkNear,
 		points: [
 			[43, 132, 17],
@@ -93,12 +100,14 @@ export const passes = [
 
 const swim = passes.flatMap(pass => passFrames(pass));
 
+const drawn = scale => +(scale / LARGEST).toFixed(4);
+
 const sharkSwim = keyframes(
 	'shark-swim',
 	CLOCK,
 	swim.map(({ time, x, y, pitch, facing, scale, layer, opacity }) => [
 		time,
-		`transform:translate(${+(x - REST.x).toFixed(2)}cqi,${+(y - REST.y).toFixed(2)}cqi) scale(${facing * scale},${scale}) rotate(${pitch}deg);z-index:${layer};opacity:${opacity}`,
+		`transform:translate(${+(x - REST.x).toFixed(2)}cqi,${+(y - REST.y).toFixed(2)}cqi) scale(${facing * drawn(scale)},${drawn(scale)}) rotate(${pitch}deg);z-index:${layer};opacity:${opacity}`,
 	]),
 );
 
@@ -159,38 +168,33 @@ const snapBurst = keyframes('shark-snap', CLOCK, [
 ]);
 
 /*
- * The school crosses high above the first pass, comes back to mill about in
- * open water, and is gone the instant the shark dashes.
+ * The school comes in once the first pass is over, so the shark never swims
+ * through calm fish; it mills about in open water, and is gone the instant
+ * he dashes.
  */
+export const SCHOOL_ARRIVES = 14;
 const schoolX = curve([
-	[22, 118],
-	[29, 68],
-	[33, 61],
+	[SCHOOL_ARRIVES, 104],
+	[22, 78],
+	[30, 65],
 	[SCATTER, 57],
 ]);
 const schoolY = curve([
-	[22, 7],
-	[26, 10],
-	[30, 7],
+	[SCHOOL_ARRIVES, 4],
+	[20, 2],
+	[27, 4],
 	[SCATTER, 8],
 ]);
 const at = (x, y) =>
 	`transform:translate(${x.toFixed(1)}cqi,${y.toFixed(1)}cqi)`;
 const schoolSwim = keyframes('school-swim', CLOCK, [
-	[3, at(104, 1)],
-	[8, at(62, 3)],
-	[12, at(28, 1)],
-	[17, at(-26, 2)],
-	[17.01, at(118, -40)],
-	[21.9, at(118, -40)],
-	...Array.from({ length: 14 }, (_, i) => {
-		const time = 22 + ((SCATTER - 22) * i) / 13;
+	[SCHOOL_ARRIVES, at(104, 4)],
+	...Array.from({ length: 21 }, (_, i) => {
+		const time = SCHOOL_ARRIVES + ((SCATTER - SCHOOL_ARRIVES) * (i + 1)) / 21;
 		return [time, at(schoolX(time), schoolY(time))];
 	}),
 	[39, at(57, 8)],
-	[39.01, at(118, -40)],
-	[59.9, at(118, -40)],
-	[59.95, at(130, 1)],
+	[39.01, at(104, 4)],
 ]);
 const schoolScatter = keyframes('school-scatter', CLOCK, [
 	[
@@ -208,21 +212,24 @@ const schoolFlip = keyframes('school-flip', CLOCK, [
 	[39.3, 'transform:scaleX(1)'],
 ]);
 
-/* The crab sidles about, and is down in the sand before the shark strikes. */
+/*
+ * The crab sidles about, and is down in the sand before the shark strikes.
+ * He keeps left of x = 116: beyond that he would bump into the eel.
+ */
 const crab = (x, y) => `transform:translate(${x}px,${y}px)`;
 const crabWalk = keyframes('crab-walk', CLOCK, [
 	[2, crab(0, 0)],
-	[6, crab(22, 1)],
-	[11, crab(22, 1)],
-	[14, crab(8, 0)],
-	[19, crab(8, 0)],
-	[23, crab(-8, 1)],
-	[30, crab(-8, 1)],
-	[30.5, crab(-8, 16)],
-	[39, crab(-8, 16)],
-	[40.2, crab(-8, 1)],
-	[44, crab(-8, 1)],
-	[48, crab(0, 0)],
+	[5, crab(-14, 1)],
+	[11, crab(-14, 1)],
+	[14, crab(0, 0)],
+	[20, crab(0, 0)],
+	[23, crab(-9, 1)],
+	[30, crab(-9, 1)],
+	[30.5, crab(-9, 17)],
+	[39, crab(-9, 17)],
+	[40.2, crab(-9, 1)],
+	[44, crab(-9, 1)],
+	[47, crab(0, 0)],
 ]);
 
 export const choreography = [

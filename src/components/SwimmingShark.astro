@@ -14,6 +14,7 @@
  * Each body part is its own group so it can move independently; the pivot of
  * each is set as transform-origin in view-box units below.
  */
+import Bubble from './reef/Bubble.astro';
 import SwimPath from './reef/SwimPath.astro';
 
 const BODY =
@@ -22,6 +23,13 @@ const REAR_FINS = [
 	'M 418 318 L 430 272 L 474 304 Z',
 	'M 392 408 L 402 446 L 438 424 Z',
 	'M 448 428 L 458 464 L 498 446 Z',
+];
+
+/* They leave the gills, in percent of his length. */
+const bubbles = [
+	{ left: 60, width: 5, delay: 0 },
+	{ left: 63, width: 3.2, delay: 1 },
+	{ left: 58, width: 4, delay: 2 },
 ];
 
 /* Patches of rippling light; the row repeats every 420 units as it drifts. */
@@ -252,9 +260,14 @@ const lowerTeeth = teethRow(
 				d="M 770 520 C 700 542 640 556 580 566"></path>
 		</g>
 	</svg>
-	<span class="swimming-shark__bubble"></span>
-	<span class="swimming-shark__bubble"></span>
-	<span class="swimming-shark__bubble"></span>
+	{
+		bubbles.map(({ left, width, delay }) => (
+			<Bubble
+				class="swimming-shark__bubble"
+				style={`left: ${left}%; width: ${width}%; animation-delay: ${delay}s`}
+			/>
+		))
+	}
 </div>
 
 <style>
@@ -281,7 +294,7 @@ const lowerTeeth = teethRow(
 	/* On the deep background the navy outline vanishes; a sand halo keeps it. */
 	:global([data-theme='dark']) .swimming-shark__svg {
 		filter: drop-shadow(
-			0 0 3px color-mix(in srgb, var(--theme-on-surface-1) 55%, transparent)
+			0 0 5px color-mix(in srgb, var(--theme-on-surface-1) 55%, transparent)
 		);
 	}
 	.swimming-shark__svg * {
@@ -370,25 +383,12 @@ const lowerTeeth = teethRow(
 
 	/* Bubbles leave the gills and drift back toward the tail as they rise. */
 	.swimming-shark__bubble {
+		--bubble: var(--shark-bubble);
+		--bubble-line: 2.5px;
 		position: absolute;
 		top: 45%;
-		left: 60%;
-		width: 5%;
-		aspect-ratio: 1;
-		border: 1.5px solid var(--shark-bubble);
-		border-radius: 50%;
 		opacity: 0;
 		animation: shark-bubble 3s ease-out infinite;
-	}
-	.swimming-shark__bubble:nth-of-type(2) {
-		width: 3.2%;
-		left: 63%;
-		animation-delay: 1s;
-	}
-	.swimming-shark__bubble:nth-of-type(3) {
-		width: 4%;
-		left: 58%;
-		animation-delay: 2s;
 	}
 
 	@keyframes shark-ripples {

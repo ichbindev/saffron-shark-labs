@@ -25,12 +25,14 @@ import Clownfish from './reef/Clownfish.astro';
 import Wrasse from './reef/Wrasse.astro';
 import Jellyfish from './reef/Jellyfish.astro';
 import Crab from './reef/Crab.astro';
+import Bubble from './reef/Bubble.astro';
 import WaterLight from './reef/WaterLight.astro';
 import {
 	choreography,
 	snapBubbles,
 	CLOCK,
 	HEAD_START,
+	LARGEST,
 	LAYER,
 	REST,
 } from './reef/choreography.js';
@@ -40,6 +42,7 @@ const clock = [
 	`--shark-clock-delay: -${HEAD_START}s`,
 	`--shark-rest-x: ${REST.x}cqi`,
 	`--shark-rest-y: ${REST.y}cqi`,
+	`--shark-largest: ${LARGEST}`,
 	`--shark-rest-layer: ${LAYER.shark}`,
 ].join('; ');
 
@@ -104,7 +107,7 @@ const beams = [
 	</div>
 	{
 		bubbles.map(({ left, bottom, width, delay }) => (
-			<span
+			<Bubble
 				class="shark-tank__bubble"
 				style={`left: ${left}%; bottom: ${bottom}%; width: ${width}cqi; animation-delay: ${delay}s`}
 			/>
@@ -116,7 +119,7 @@ const beams = [
 	</div>
 	{
 		snapBubbles.map(({ x, rise, size, late }) => (
-			<span
+			<Bubble
 				class="shark-tank__snap"
 				style={`z-index: ${LAYER.shark}; margin-left: ${x}cqi; width: ${size}cqi; --rise: ${rise}; animation-delay: ${late - HEAD_START}s`}
 			/>
@@ -234,6 +237,8 @@ const beams = [
 		);
 		position: relative;
 		isolation: isolate;
+		/* A picture, not interface: high-contrast modes would drain its water. */
+		forced-color-adjust: none;
 		container-type: inline-size;
 		width: 100%;
 		max-width: 32rem;
@@ -368,11 +373,12 @@ const beams = [
 	 * sight.
 	 */
 	.shark-tank__swimmer {
-		--shark-width: 26cqi;
+		--shark-width: calc(26cqi * var(--shark-largest));
 		position: absolute;
 		z-index: var(--shark-rest-layer);
-		left: calc(var(--shark-rest-x) - 13cqi);
-		top: calc(var(--shark-rest-y) - 5.6cqi);
+		left: calc(var(--shark-rest-x) - 13cqi * var(--shark-largest));
+		top: calc(var(--shark-rest-y) - 5.6cqi * var(--shark-largest));
+		transform: scale(calc(1 / var(--shark-largest)));
 		animation: shark-swim var(--shark-clock) linear var(--shark-clock-delay)
 			infinite;
 	}
@@ -391,9 +397,7 @@ const beams = [
 		position: absolute;
 		left: 73cqi;
 		top: 13cqi;
-		aspect-ratio: 1;
-		border: 1.5px solid var(--tank-bubble);
-		border-radius: 50%;
+		--bubble: var(--tank-bubble);
 		opacity: 0;
 		animation: shark-snap var(--shark-clock) ease-out infinite;
 	}
@@ -442,7 +446,7 @@ const beams = [
 		--cruise-rest: 42cqi;
 		--cruise-time: 60s;
 		--cruise-delay: -48s;
-		top: 30%;
+		top: 36%;
 		width: 13.5cqi;
 	}
 	/* The one in front swims the other way, faster, close to the glass. */
@@ -459,9 +463,7 @@ const beams = [
 	.shark-tank__bubble {
 		position: absolute;
 		z-index: var(--shark-rest-layer);
-		aspect-ratio: 1;
-		border: 1.5px solid var(--tank-bubble);
-		border-radius: 50%;
+		--bubble: var(--tank-bubble);
 		opacity: 0;
 		animation: shark-tank-bubble 5s ease-in infinite;
 	}
