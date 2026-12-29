@@ -1,0 +1,3 @@
+# Meta's AI crawler. vercel.json also denies it at the edge.
+User-agent: meta-externalagent
+Disallow: /

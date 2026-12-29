@@ -3,6 +3,19 @@
 	"framework": "astro",
 	"buildCommand": "pnpm build",
 	"outputDirectory": "dist",
+	"routes": [
+		{
+			"src": "/(?!robots\\.txt$).*",
+			"has": [
+				{
+					"type": "header",
+					"key": "user-agent",
+					"value": { "re": ".*[Mm]eta-[Ee]xternal[Aa]gent.*" }
+				}
+			],
+			"mitigate": { "action": "deny" }
+		}
+	],
 	"redirects": [
 		{
 			"source": "/sitemap.xml",
