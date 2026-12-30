@@ -15,21 +15,23 @@
 	focusable="false"
 >
 	<g class="reef-far__whale">
-		<g class="reef-far__whale-roll">
-			<path
-				class="reef-far__flukes"
-				d="M -60 -6 C -80 -4 -92 -3 -100 -4 C -107 -13 -119 -19 -131 -18 C -124 -11 -118 -5 -114 0 C -119 5 -126 11 -132 19 C -119 18 -107 12 -100 5 C -90 6 -78 8 -60 11 Z"
-			></path>
-			<path
-				d="M 106 1 C 102 -11 86 -18 60 -20 C 30 -23 2 -21 -14 -18 C -18 -24 -24 -27 -30 -26 C -28 -21 -29 -16 -34 -13 C -48 -9 -60 -7 -72 -5 L -72 8 C -56 13 -36 19 -10 23 C 24 28 62 26 86 17 C 98 12 106 8 106 1 Z"
-			></path>
-			<path
-				class="reef-far__whale-fin"
-				d="M 54 15 C 46 30 28 45 6 52 C 5 46 14 30 32 15 Z"></path>
-			<path
-				class="reef-far__whale-lines"
-				d="M 105 3 C 94 1 84 2 72 7 M 97 9 C 82 15 62 18 40 18 M 92 13.5 C 78 19 60 22 38 22 M 66 1.5 C 68 3 71 3 73 1.5"
-			></path>
+		<g transform="scale(1.1)">
+			<g class="reef-far__whale-roll">
+				<path
+					class="reef-far__flukes"
+					d="M -60 -6 C -80 -4 -92 -3 -100 -4 C -107 -13 -119 -19 -131 -18 C -124 -11 -118 -5 -114 0 C -119 5 -126 11 -132 19 C -119 18 -107 12 -100 5 C -90 6 -78 8 -60 11 Z"
+				></path>
+				<path
+					d="M 106 1 C 102 -11 86 -18 60 -20 C 30 -23 2 -21 -14 -18 C -18 -24 -24 -27 -30 -26 C -28 -21 -29 -16 -34 -13 C -48 -9 -60 -7 -72 -5 L -72 8 C -56 13 -36 19 -10 23 C 24 28 62 26 86 17 C 98 12 106 8 106 1 Z"
+				></path>
+				<path
+					class="reef-far__whale-fin"
+					d="M 54 15 C 46 30 28 45 6 52 C 5 46 14 30 32 15 Z"></path>
+				<path
+					class="reef-far__whale-lines"
+					d="M 105 3 C 94 1 84 2 72 7 M 97 9 C 82 15 62 18 40 18 M 92 13.5 C 78 19 60 22 38 22 M 66 1.5 C 68 3 71 3 73 1.5"
+				></path>
+			</g>
 		</g>
 	</g>
 	<path
@@ -146,7 +148,7 @@
 	 */
 	.reef-far__whale {
 		fill: var(--whale);
-		transform: translate(-130px, 80px);
+		transform: translate(-136px, 80px);
 		animation: whale-cross 180s linear -128s infinite;
 	}
 	.reef-far__whale-roll {
@@ -163,20 +165,20 @@
 	}
 	.reef-far__whale-lines {
 		fill: none;
-		stroke: var(--whale-light);
+		stroke: var(--whale-lines);
 		stroke-width: 1;
 		stroke-linecap: round;
 	}
 	@keyframes whale-cross {
 		0% {
-			transform: translate(-130px, 80px);
+			transform: translate(-136px, 80px);
 		}
 		15% {
 			transform: translate(235px, 72px);
 		}
 		30%,
 		100% {
-			transform: translate(620px, 78px);
+			transform: translate(634px, 78px);
 		}
 	}
 	@keyframes whale-roll {
