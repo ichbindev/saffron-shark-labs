@@ -69,7 +69,7 @@ An image referenced by path from `public/` skips all of that, so `test/build/out
 - **`loading="eager"` / `fetchpriority="high"` on above-the-fold heroes.** They are the largest contentful paint; lazy-loading them makes the page slower, not faster.
 - **Every image needs real `alt` text**, and where a `<picture>` swaps variants, the one `alt` has to describe all of them.
 
-The home hero has two variants that follow the theme. `index.astro` calls `getImage()` for both and renders a `<picture>` whose `<source media="(prefers-color-scheme: dark)">` holds the night one, so no script is needed. Where the theme switcher is enabled, it rewrites that `media` attribute to force a variant.
+The shark art on the home page, below the aquarium hero, has two variants that follow the theme. `index.astro` calls `getImage()` for both and renders a `<picture>` whose `<source media="(prefers-color-scheme: dark)">` holds the night one, so no script is needed. Where the theme switcher is enabled, it rewrites that `media` attribute to force a variant.
 
 ## `public/`
 

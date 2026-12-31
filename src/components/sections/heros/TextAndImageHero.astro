@@ -1,11 +1,12 @@
 ---
 import { Container } from '@components/odyssey-theme';
 
-const { reversed } = Astro.props;
+const { reversed, compact } = Astro.props;
 
 const classList = [
 	'text-and-image__section',
 	reversed && 'text-and-image__section--reversed',
+	compact && 'text-and-image__section--compact',
 ]
 	.filter(Boolean)
 	.join(' ');
@@ -33,6 +34,10 @@ const classList = [
 		grid-template-columns: 1fr 1fr;
 		align-items: center;
 		gap: 1rem;
+	}
+	/* For use further down a page, where it need not fill the screen. */
+	.text-and-image__section--compact {
+		min-height: 0;
 	}
 	.text-and-image__section--reversed .text-and-image__text {
 		order: 2;

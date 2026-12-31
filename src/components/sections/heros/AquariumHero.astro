@@ -1,0 +1,84 @@
+---
+/*
+ * The home page hero: the aquarium across the full container, with the
+ * headline and the call to action on the "sea floor" beneath it. This only
+ * frames SharkTank; how the tank looks and moves is its own business.
+ */
+import { Container } from '@components/odyssey-theme';
+import SharkTank from '../../SharkTank.astro';
+---
+
+<Container>
+	<section class="aquarium-hero__section">
+		<div class="aquarium-hero__window">
+			<SharkTank />
+		</div>
+		<div class="aquarium-hero__caption">
+			<slot name="heading-container" />
+			<div class="aquarium-hero__text">
+				<slot name="text-container" />
+				<slot name="btns-container" />
+			</div>
+		</div>
+	</section>
+</Container>
+
+<style>
+	.aquarium-hero__section {
+		/* Room the caption needs under the tank for both to fit on one screen. */
+		--caption-room: 13rem;
+		/*
+		 * The tank is always 8:3, so on a short window it has to get narrower for
+		 * the headline to stay in view, but never so narrow that it stops being
+		 * the main thing on the page.
+		 */
+		width: min(
+			100%,
+			max(46rem, (100vh - var(--navbar-height) - var(--caption-room)) * 8 / 3)
+		);
+		margin: 0.5rem auto var(--section-margin);
+	}
+	.aquarium-hero__window {
+		overflow: hidden;
+		border-radius: var(--theme-shape-radius);
+		box-shadow: var(--theme-shadow-md);
+	}
+	/* The window does the framing, so the tank fills it edge to edge. */
+	.aquarium-hero__window :global(.shark-tank) {
+		max-width: none;
+		margin: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.aquarium-hero__caption {
+		margin-top: 2rem;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+		column-gap: 3rem;
+	}
+	.aquarium-hero__text {
+		max-width: 32rem;
+	}
+	@media (max-width: 768px) {
+		.aquarium-hero__caption {
+			margin-top: 1.5rem;
+			grid-template-columns: 1fr;
+		}
+	}
+	/*
+	 * On a phone the whole tank would be a thin strip. Look through a taller
+	 * window at the middle of it instead: the tank is drawn 1.6 times as wide as
+	 * the window (8:3 against 5:3), and set a little left of centre so the shark
+	 * is whole at his resting spot, where reduced motion leaves him.
+	 */
+	@media (max-width: 600px) {
+		.aquarium-hero__window {
+			aspect-ratio: 5 / 3;
+		}
+		.aquarium-hero__window :global(.shark-tank) {
+			width: 160%;
+			margin-left: -24%;
+		}
+	}
+</style>
