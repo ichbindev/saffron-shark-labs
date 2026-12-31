@@ -5,6 +5,7 @@ import {
 	CLOCK,
 	SCHOOL_ARRIVES,
 	passes,
+	turtle,
 } from '../../src/components/reef/choreography.js';
 
 describe('curve', () => {
@@ -90,6 +91,19 @@ describe('the shark’s passes', () => {
 
 	it('leave before the school arrives, so he never swims through calm fish', () => {
 		expect(passes[0].points.at(-1)[0]).toBeLessThan(SCHOOL_ARRIVES);
+	});
+
+	it('pass below the turtle on the hunt, never through her', () => {
+		const x = curve(turtle.map(([t, left]) => [t, left]));
+		const y = curve(turtle.map(([t, , top]) => [t, top]));
+		const sameSize = passes.filter(({ scale }) => scale === 1);
+		for (const frame of sameSize.flatMap(pass => passFrames(pass))) {
+			const [left, top] = [x(frame.time), y(frame.time)];
+			const across =
+				left < 100 && frame.x + 13 > left && frame.x - 13 < left + 13.5;
+			/* His dorsal fin reaches about 5.6 above his centre. */
+			if (across) expect(frame.y - 5.6).toBeGreaterThan(top + 8);
+		}
 	});
 
 	it('never pitch him past a gentle lean', () => {

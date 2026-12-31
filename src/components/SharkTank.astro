@@ -93,10 +93,7 @@ const beams = [
 	<div class="shark-tank__school" style={`z-index: ${LAYER.swimmers}`}>
 		<FishSchool />
 	</div>
-	<div
-		class="shark-tank__cruiser shark-tank__cruiser--turtle"
-		style={`z-index: ${LAYER.swimmers}`}
-	>
+	<div class="shark-tank__turtle" style={`z-index: ${LAYER.swimmers}`}>
 		<SeaTurtle />
 	</div>
 	<div
@@ -406,6 +403,15 @@ const beams = [
 		animation: school-swim var(--shark-clock) linear var(--shark-clock-delay)
 			infinite;
 	}
+	.shark-tank__turtle {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 13.5cqi;
+		transform: translate(42cqi, 13.5cqi);
+		animation: turtle-swim var(--shark-clock) linear var(--shark-clock-delay)
+			infinite;
+	}
 	.shark-tank__jelly {
 		position: absolute;
 		opacity: 0.95;
@@ -416,9 +422,9 @@ const beams = [
 	}
 
 	/*
-	 * Everything else that swims crosses the tank right to left in the first
-	 * half of its cycle, then stays away, so the water is never crowded. At rest (reduced motion) each sits at its
-	 * --cruise-rest spot instead.
+	 * The small fish cross the tank right to left in the first half of their
+	 * cycle, then stay away, so the water is never crowded. At rest (reduced
+	 * motion) each sits at its --cruise-rest spot instead.
 	 */
 	.shark-tank__cruiser {
 		position: absolute;
@@ -433,17 +439,6 @@ const beams = [
 		--cruise-delay: -9s;
 		top: 56%;
 		width: 8.5cqi;
-	}
-	/*
-	 * The turtle is the rarest visitor (once a minute) and the slowest: it
-	 * takes about 30s to cross, then is away for the rest of its cycle.
-	 */
-	.shark-tank__cruiser--turtle {
-		--cruise-rest: 42cqi;
-		--cruise-time: 60s;
-		--cruise-delay: -48s;
-		top: 36%;
-		width: 13.5cqi;
 	}
 	/* The one in front swims the other way, faster, close to the glass. */
 	.shark-tank__cruiser--wrasse {

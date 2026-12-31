@@ -1,6 +1,6 @@
 /*
- * The tank's story, on one clock that the shark, his shadow, the school and
- * the crab all share. The shark makes four passes at four depths and turns
+ * The tank's story, on one clock that the shark, his shadow, the school, the
+ * turtle and the crab all share. The shark makes four passes at four depths and turns
  * around out of sight between them:
  *
  *    0–13s   a cruise through the middle of the reef
@@ -213,6 +213,28 @@ const schoolFlip = keyframes('school-flip', CLOCK, [
 ]);
 
 /*
+ * The turtle is the slowest of them all. She passes below the school, then
+ * climbs for the surface, so the shark hunts underneath her rather than
+ * through her. These are her top left corner; she is 13.5 wide and 8 tall.
+ */
+export const turtle = [
+	[15, 105, 13.5],
+	[25, 60, 15],
+	[32, 29, 3],
+	[45, -25, 2],
+];
+const turtleX = curve(turtle.map(([t, x]) => [t, x]));
+const turtleY = curve(turtle.map(([t, , y]) => [t, y]));
+const turtleSwim = keyframes(
+	'turtle-swim',
+	CLOCK,
+	Array.from({ length: 31 }, (_, i) => [
+		15 + i,
+		at(turtleX(15 + i), turtleY(15 + i)),
+	]),
+);
+
+/*
  * The crab sidles about, and is down in the sand before the shark strikes.
  * He keeps left of x = 116: beyond that he would bump into the eel.
  */
@@ -242,5 +264,6 @@ export const choreography = [
 	schoolSwim,
 	schoolScatter,
 	schoolFlip,
+	turtleSwim,
 	crabWalk,
 ].join('\n');

@@ -29,7 +29,6 @@ const [day, night] = await Promise.all([
 <Layout {seo}>
 	<TextAndImageHero reversed>
 		<div slot="text-container">
-			<SharkTank />
 			<h1>Saffron Shark Labs</h1>
 			<p>
 				Need help getting your startup off the ground? We provide expert
@@ -43,6 +42,7 @@ const [day, night] = await Promise.all([
 				</Fragment></Button
 			>
 		</div>
+		<SharkTank slot="art-container" />
 		<picture slot="image-container">
 			<source
 				id="home-hero-dark"
