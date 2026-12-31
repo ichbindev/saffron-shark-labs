@@ -1,19 +1,63 @@
 ---
 /*
- * The back of the reef, on a 480 × 180 grid: a hazy far ridge, kelp and a sea
- * fan in the distance, branch coral, the round brain-coral rock with a moray
- * eel living in a hole in its side, and the sand floor. Everything behind the shark.
+ * The back of the reef, on a 480 × 180 grid: kelp, branch coral in the
+ * distance, the round brain-coral rock with a moray eel living in a hole in
+ * its side, and the sand floor with a sea star. The water above is left
+ * open for the pirate ship behind and the swimmers in front.
  *
  * Distant pieces are hazed into the water and drawn without outlines; the
  * pieces nearer the shark carry the same navy ink outline it does.
  */
+import Kelp from './Kelp.astro';
+
 const kelp = [
-	'M 118 160 C 110 130 126 110 116 80 C 110 62 120 48 116 34',
-	'M 132 160 C 138 132 124 112 134 86 C 140 70 130 58 136 46',
-	'M 416 156 C 408 130 422 112 414 90 C 410 78 418 68 414 58',
+	{ x: 112, y: 160, joints: 8, delay: 0 },
+	{ x: 132, y: 160, joints: 6, delay: -2.5 },
+	{ x: 270, y: 160, joints: 4, scale: 0.8, delay: -1, near: true },
+	{ x: 416, y: 158, joints: 7, delay: -4 },
+	{ x: 436, y: 158, joints: 5, scale: 0.85, delay: -3 },
 ];
 const branch =
-	'M 330 156 L 330 114 M 330 134 L 315 118 L 313 100 M 330 126 L 346 108 L 350 92 M 330 114 L 326 96 M 315 118 L 305 112 M 346 108 L 358 104';
+	'M 330 158 L 330 114 M 330 134 L 315 118 L 313 100 M 330 126 L 346 108 L 350 92 M 330 114 L 326 96 M 315 118 L 305 112 M 346 108 L 358 104';
+const sand =
+	'M 0 154 C 70 146 140 162 220 154 C 300 146 380 162 480 150 L 480 180 L 0 180 Z';
+/*
+ * Pools of light on the sand: soft crescents, wider toward the front, spread
+ * by a fixed stride so that they look scattered.
+ */
+const pools = (count, stride, offset) =>
+	Array.from({ length: count }, (_, i) => {
+		const x = ((i * stride + offset) % 500) - 10;
+		const depth = (i * 0.37) % 1;
+		const y = 157 + depth * 13;
+		const w = 16 + depth * 14;
+		const h = 1.6 + depth * 1.6;
+		const at = (dx, dy) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`;
+		return `M${at(0, 0)}C${at(w * 0.3, -h)} ${at(w * 0.7, -h)} ${at(w, 0)}C${at(w * 0.75, h * 0.9)} ${at(w * 0.35, h * 1.1)} ${at(0, 0)}Z`;
+	}).join('');
+
+/*
+ * The sea star: five plump arms with rounded tips, drawn flat and then laid
+ * down on the sand. Rows of beads shrink along each arm toward the tip.
+ */
+const STAR_ARMS = [0, 1, 2, 3, 4].map(i => (i * 2 * Math.PI) / 5 - Math.PI / 2);
+const polar = (angle, r) =>
+	`${(Math.cos(angle) * r).toFixed(2)} ${(Math.sin(angle) * r).toFixed(2)}`;
+const starOutline = `M ${polar(STAR_ARMS[0] - Math.PI / 5, 5.6)} ${STAR_ARMS.map(
+	a =>
+		`Q ${polar(a - 0.33, 8)} ${polar(a - 0.17, 11.6)} Q ${polar(a, 14.2)} ${polar(a + 0.17, 11.6)} Q ${polar(a + 0.33, 8)} ${polar(a + Math.PI / 5, 5.6)}`,
+).join(' ')} Z`;
+/* The side of each arm away from the light. */
+const starShade = STAR_ARMS.map(
+	a =>
+		`M 0 0 L ${polar(a, 12.4)} Q ${polar(a + 0.14, 12.6)} ${polar(a + 0.17, 11.6)} Q ${polar(a + 0.33, 8)} ${polar(a + Math.PI / 5, 5.6)} Z`,
+).join(' ');
+const starBeads = STAR_ARMS.flatMap(a =>
+	[3.1, 5.4, 7.5, 9.4, 11].map((r, i) => ({
+		at: polar(a, r).split(' '),
+		r: (0.95 - i * 0.14).toFixed(2),
+	})),
+);
 const dome = 'M 166 158 C 164 130 184 114 206 114 C 230 114 248 132 248 158 Z';
 /*
  * The eel's body undulates: a wave runs along it from the head back into
@@ -138,36 +182,20 @@ const eelHeadTilt = frames(
 			<path d="M 100 100 H 176 V 132 A 4.5 9.5 0 0 1 176 151 V 180 H 100 Z"
 			></path>
 		</clipPath>
+		<linearGradient id="reef-back-hole">
+			<stop class="reef-back__dark" offset="0.1" stop-opacity="0"></stop>
+			<stop class="reef-back__dark" offset="0.85"></stop>
+		</linearGradient>
+		<clipPath id="reef-back-sand">
+			<path d={sand}></path>
+		</clipPath>
 	</defs>
 
-	<path
-		class="reef-back__ridge"
-		d="M 0 132 C 60 112 120 130 180 118 C 260 102 320 128 400 112 C 440 104 465 114 480 108 L 480 180 L 0 180 Z"
-	></path>
-
-	<g class="reef-back__kelp">
-		{kelp.map(d => <path d={d} />)}
-	</g>
-
-	<g class="reef-back__fan">
-		<path
-			class="reef-back__fan-web"
-			d="M 380 152 C 350 140 344 108 360 92 C 372 80 392 80 402 92 C 416 108 410 140 380 152 Z"
-		></path>
-		<path
-			class="reef-back__fan-ribs"
-			d="M 380 152 L 358 100 M 380 152 L 370 88 M 380 152 L 384 86 M 380 152 L 398 92 M 380 152 L 406 112 M 356 116 C 370 108 392 108 406 118 M 352 102 C 370 94 394 94 404 100"
-		></path>
-	</g>
+	{kelp.map(plant => <Kelp {...plant} />)}
 
 	<g class="reef-back__branch">
 		<path class="reef-back__branch-shade" d={branch}></path>
 		<path class="reef-back__branch-light" d={branch}></path>
-	</g>
-
-	<g class="reef-back__grass">
-		<path d="M 268 158 C 262 136 274 120 266 100"></path>
-		<path d="M 276 158 C 282 140 272 126 280 112"></path>
 	</g>
 
 	<path class="reef-back__dome" d={dome}></path>
@@ -177,7 +205,7 @@ const eelHeadTilt = frames(
 	></path>
 	<path
 		class="reef-back__grooves"
-		d="M 178 152 C 182 142 190 148 194 138 C 198 130 206 136 210 130 M 196 155 C 200 146 210 150 214 142 C 218 136 228 140 232 134 M 214 156 C 220 150 228 154 234 146 C 238 142 242 146 244 150 M 186 128 C 190 124 196 126 200 122 M 226 122 C 232 124 236 128 240 134"
+		d="M 190 154 C 188 146 196 146 197 139 C 198 132 189 131 192 124 M 203 156 C 200 149 208 147 207 140 C 206 133 200 131 203 124 C 205 120 212 121 211 127 C 210 133 217 134 217 141 C 217 147 211 149 213 156 M 223 156 C 220 150 228 148 227 141 C 226 134 220 132 222 126 M 232 131 C 231 137 237 139 236 146 C 235 151 240 152 240 156"
 	></path>
 	<path class="reef-back__dome-light" d="M 178 132 C 184 122 194 118 204 118"
 	></path>
@@ -187,10 +215,13 @@ const eelHeadTilt = frames(
 
 	<g clip-path="url(#reef-back-eel)">
 		<g class="reef-back__eel">
-			<path class="reef-back__eel-body" d={eel}>
+			<path
+				class="reef-back__eel-ridge reef-back__eel-ridge--ink"
+				d={eelRidge(0)}
+			>
 				<animate
 					attributeName="d"
-					values={eelBodyFrames}
+					values={eelRidgeFrames}
 					dur="2.8s"
 					repeatCount="indefinite"></animate>
 			</path>
@@ -198,6 +229,13 @@ const eelHeadTilt = frames(
 				<animate
 					attributeName="d"
 					values={eelRidgeFrames}
+					dur="2.8s"
+					repeatCount="indefinite"></animate>
+			</path>
+			<path class="reef-back__eel-body" d={eel}>
+				<animate
+					attributeName="d"
+					values={eelBodyFrames}
 					dur="2.8s"
 					repeatCount="indefinite"></animate>
 			</path>
@@ -274,10 +312,16 @@ const eelHeadTilt = frames(
 		</g>
 	</g>
 
-	<path
-		class="reef-back__sand"
-		d="M 0 154 C 70 146 140 162 220 154 C 300 146 380 162 480 150 L 480 180 L 0 180 Z"
-	></path>
+	<!-- The hole is in shadow, so the eel comes out of the dark. -->
+	<ellipse fill="url(#reef-back-hole)" cx="176" cy="141.5" rx="4.5" ry="9.5"
+	></ellipse>
+
+	<path class="reef-back__sand" d={sand}></path>
+	<!-- Light through the waves: two sets of pools, sliding past each other. -->
+	<g class="reef-back__pools" clip-path="url(#reef-back-sand)">
+		<path d={pools(15, 137, 20)}></path>
+		<path d={pools(12, 173, 90)}></path>
+	</g>
 	<path
 		class="reef-back__ripples"
 		d="M 110 166 C 120 162 130 162 140 166 M 300 168 C 312 164 322 164 334 168 M 380 164 C 388 161 396 161 404 164 M 40 164 C 48 161 56 161 64 164"
@@ -294,17 +338,19 @@ const eelHeadTilt = frames(
 	<ellipse class="reef-back__pebble" cx="160" cy="170" rx="5" ry="3"></ellipse>
 	<ellipse class="reef-back__pebble" cx="354" cy="160" rx="4" ry="2.5"
 	></ellipse>
-	<g class="reef-back__starfish">
-		<path
-			d="M 270 157 L 272.2 162.9 L 278.6 163.2 L 273.6 167.2 L 275.3 173.3 L 270 169.8 L 264.7 173.3 L 266.4 167.2 L 261.4 163.2 L 267.8 162.9 Z"
-		></path>
-		<g class="reef-back__starfish-dots">
-			<circle cx="270" cy="161" r="0.7"></circle>
-			<circle cx="274.5" cy="164.5" r="0.7"></circle>
-			<circle cx="272.6" cy="169.6" r="0.7"></circle>
-			<circle cx="267.4" cy="169.6" r="0.7"></circle>
-			<circle cx="265.5" cy="164.5" r="0.7"></circle>
+	<ellipse class="reef-back__star-shadow" cx="311" cy="165" rx="15" ry="5.5"
+	></ellipse>
+	<g
+		class="reef-back__star"
+		transform="translate(310 161) scale(1.22 0.9) rotate(14)"
+	>
+		<path class="reef-back__star-body" d={starOutline}></path>
+		<path class="reef-back__star-shade" d={starShade}></path>
+		<g class="reef-back__star-beads">
+			<circle r="1.3"></circle>
+			{starBeads.map(({ at, r }) => <circle cx={at[0]} cy={at[1]} r={r} />)}
 		</g>
+		<path class="reef-back__star-line" d={starOutline}></path>
 	</g>
 </svg>
 
@@ -318,32 +364,6 @@ const eelHeadTilt = frames(
 	}
 	.reef-back * {
 		transform-box: fill-box;
-	}
-	.reef-back__ridge {
-		fill: var(--reef-far);
-	}
-	.reef-back__kelp path {
-		fill: none;
-		stroke: var(--kelp-far);
-		stroke-width: 5;
-		stroke-linecap: round;
-		transform-origin: 50% 100%;
-		animation: reef-sway 7s ease-in-out infinite alternate;
-	}
-	.reef-back__kelp path:nth-child(2) {
-		animation-delay: -2.5s;
-	}
-	.reef-back__kelp path:nth-child(3) {
-		animation-delay: -4s;
-	}
-	.reef-back__fan-web {
-		fill: color-mix(in srgb, var(--coral-far) 45%, transparent);
-	}
-	.reef-back__fan-ribs {
-		fill: none;
-		stroke: var(--coral-far);
-		stroke-width: 2;
-		stroke-linecap: round;
 	}
 	.reef-back__branch path {
 		fill: none;
@@ -359,15 +379,6 @@ const eelHeadTilt = frames(
 		stroke-width: 5;
 		translate: -0.8px -0.8px;
 	}
-	.reef-back__grass path {
-		fill: none;
-		stroke: var(--kelp-far);
-		stroke-width: 4;
-		stroke-linecap: round;
-		transform-origin: 50% 100%;
-		animation: reef-sway 4s ease-in-out -1.5s infinite alternate;
-	}
-
 	.reef-back__dome {
 		fill: var(--brain-coral);
 	}
@@ -396,6 +407,9 @@ const eelHeadTilt = frames(
 		stroke-width: 1.6;
 		stroke-linejoin: round;
 	}
+	.reef-back__dark {
+		stop-color: var(--reef-ink);
+	}
 	.reef-back__hole {
 		fill: var(--reef-ink);
 	}
@@ -410,8 +424,12 @@ const eelHeadTilt = frames(
 			var(--theme-seagrass) 40%,
 			var(--theme-on-surface-1)
 		);
-		stroke-width: 2;
+		stroke-width: 2.6;
 		stroke-linecap: round;
+	}
+	.reef-back__eel-ridge--ink {
+		stroke: var(--reef-ink);
+		stroke-width: 5;
 	}
 	.reef-back__eel-spots {
 		fill: color-mix(in srgb, var(--theme-seagrass) 50%, var(--reef-ink));
@@ -481,6 +499,14 @@ const eelHeadTilt = frames(
 	.reef-back__sand {
 		fill: var(--sand);
 	}
+	.reef-back__pools path {
+		fill: var(--caustic);
+		animation: reef-pools 9s ease-in-out infinite alternate;
+	}
+	.reef-back__pools path + path {
+		animation-duration: 13s;
+		animation-direction: alternate-reverse;
+	}
 	.reef-back__ripples {
 		fill: none;
 		stroke: var(--sand-shade);
@@ -491,22 +517,35 @@ const eelHeadTilt = frames(
 	.reef-back__pebble {
 		fill: var(--sand-shade);
 	}
-	.reef-back__starfish path {
-		fill: var(--theme-primary);
+	.reef-back__star-shadow {
+		fill: color-mix(in srgb, var(--reef-ink) 22%, transparent);
+	}
+	.reef-back__star-body {
+		fill: color-mix(in srgb, var(--theme-coral) 72%, var(--theme-primary));
+	}
+	.reef-back__star-shade {
+		fill: color-mix(in srgb, var(--theme-coral) 88%, var(--reef-ink));
+	}
+	.reef-back__star-beads {
+		fill: color-mix(
+			in srgb,
+			var(--theme-primary) 35%,
+			var(--theme-on-surface-1)
+		);
+	}
+	.reef-back__star-line {
+		fill: none;
 		stroke: var(--reef-ink);
-		stroke-width: 1.2;
+		stroke-width: 1.5;
 		stroke-linejoin: round;
 	}
-	.reef-back__starfish-dots {
-		fill: var(--theme-on-surface-1);
-	}
 
-	@keyframes reef-sway {
+	@keyframes reef-pools {
 		from {
-			rotate: -5deg;
+			transform: translate(-14px, 0);
 		}
 		to {
-			rotate: 5deg;
+			transform: translate(14px, 1px);
 		}
 	}
 	@keyframes reef-eel-jaw {
