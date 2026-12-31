@@ -3,6 +3,10 @@
  * The home page hero: the aquarium across the full container, with the
  * headline and the call to action on the "sea floor" beneath it. This only
  * frames SharkTank; how the tank looks and moves is its own business.
+ *
+ * The tank sits above the caption but comes last in the markup. It is a lot of
+ * SVG, and on a slow connection the caption would otherwise wait for all of it.
+ * The window's shape is set here so its space is held before the tank arrives.
  */
 import { Container } from '@components/odyssey-theme';
 import SharkTank from '../../SharkTank.astro';
@@ -10,9 +14,6 @@ import SharkTank from '../../SharkTank.astro';
 
 <Container>
 	<section class="aquarium-hero__section">
-		<div class="aquarium-hero__window">
-			<SharkTank />
-		</div>
 		<div class="aquarium-hero__caption">
 			<slot name="heading-container" />
 			<div class="aquarium-hero__text">
@@ -20,11 +21,16 @@ import SharkTank from '../../SharkTank.astro';
 				<slot name="btns-container" />
 			</div>
 		</div>
+		<div class="aquarium-hero__window">
+			<SharkTank />
+		</div>
 	</section>
 </Container>
 
 <style>
 	.aquarium-hero__section {
+		display: flex;
+		flex-direction: column;
 		/* Room the caption needs under the tank for both to fit on one screen. */
 		--caption-room: 13rem;
 		/*
@@ -39,6 +45,8 @@ import SharkTank from '../../SharkTank.astro';
 		margin: 0.5rem auto var(--section-margin);
 	}
 	.aquarium-hero__window {
+		order: -1;
+		aspect-ratio: 8 / 3;
 		overflow: hidden;
 		border-radius: var(--theme-shape-radius);
 		box-shadow: var(--theme-shadow-md);

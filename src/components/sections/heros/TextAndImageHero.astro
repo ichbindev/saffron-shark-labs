@@ -14,14 +14,14 @@ const classList = [
 
 <Container>
 	<section class={classList}>
+		<div class="text-and-image__image">
+			<slot name="image-container" />
+		</div>
 		<div class="text-and-image__text">
 			<slot name="text-container" />
 			<div class="text-and-image__btns">
 				<slot name="btns-container" />
 			</div>
-		</div>
-		<div class="text-and-image__image">
-			<slot name="image-container" />
 		</div>
 	</section>
 </Container>
@@ -39,12 +39,17 @@ const classList = [
 	.text-and-image__section--compact {
 		min-height: 0;
 	}
+	.text-and-image__image {
+		order: 1;
+	}
 	.text-and-image__section--reversed .text-and-image__text {
 		order: 2;
 	}
 	.text-and-image__text {
 		padding: 2rem 0;
 		justify-self: center;
+		/* Full width from the start, so it can't grow as its content loads. */
+		width: 100%;
 		max-width: 25rem;
 	}
 	.text-and-image__image {
