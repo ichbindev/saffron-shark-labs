@@ -1,0 +1,31 @@
+# Scheduled version updates only. Security updates and alerts are switched on in
+# the repository's GitHub settings, not here, and do not wait for this schedule.
+#
+# Nothing auto-merges: main deploys straight to production, and CI cannot see a
+# visual regression, so look at the Vercel preview before merging.
+version: 2
+updates:
+  # `npm` is also the ecosystem name for pnpm; it updates pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      # Majors are left out on purpose, so each one gets its own pull request.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns:
+          - '*'

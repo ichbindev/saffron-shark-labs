@@ -26,17 +26,17 @@
 		"prepare": "simple-git-hooks"
 	},
 	"devDependencies": {
-		"@astrojs/check": "^0.9.10",
-		"@astrojs/sitemap": "^3.7.3",
+		"@astrojs/check": "^0.9.12",
+		"@astrojs/sitemap": "^3.7.8",
 		"@iconify-json/ic": "^1.2.4",
 		"@iconify-json/mdi": "^1.2.3",
-		"astro": "^7.2.9",
+		"astro": "^7.5.3",
 		"astro-icon": "^1.2.0",
-		"linkedom": "^0.18.13",
-		"prettier": "^3.9.6",
+		"linkedom": "^0.18.15",
+		"prettier": "^3.10.3",
 		"prettier-plugin-astro": "^0.14.1",
 		"pretty-quick": "^4.2.2",
-		"sharp": "^0.35.4",
+		"sharp": "^0.35.6",
 		"simple-git-hooks": "^2.14.0",
 		"typescript": "^5.9.3",
 		"vitest": "^4.1.11"
