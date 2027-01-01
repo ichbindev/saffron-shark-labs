@@ -26,8 +26,9 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Majors and security updates are in no group, so they never match. The
-      # update-type test is a second guard in case the group is ever widened.
+      # Majors are in no group and security updates are in their own, so neither
+      # matches. The update-type test is a second guard in case the group is ever
+      # widened.
       - name: Enable auto-merge
         if: >-
           steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&

@@ -1,6 +1,6 @@
-# Scheduled version updates only. Security updates and alerts are switched on in
-# the repository's GitHub settings, not here, and do not wait for this schedule
-# or for the cooldown.
+# The schedules and cooldowns below are for version updates. Security updates are
+# switched on in the repository's GitHub settings and wait for neither; this file
+# only decides how they are grouped.
 #
 # Only the `tooling` group auto-merges, once CI passes — see
 # workflows/dependabot-auto-merge.yml. Everything else waits for a person: main
@@ -38,6 +38,15 @@ updates:
           - patch
       # Reviewed by hand.
       site:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      # Reviewed by hand. The groups above cover version updates only, so a
+      # security fix lands here even for a `tooling` package, and never auto-merges.
+      security:
+        applies-to: security-updates
         patterns:
           - '*'
         update-types:
