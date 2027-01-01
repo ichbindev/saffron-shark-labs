@@ -1,5 +1,6 @@
-# Scheduled version updates only. Security updates and alerts are switched on in
-# the repository's GitHub settings, not here, and do not wait for this schedule.
+# The schedules below are for version updates. Security updates are switched on in
+# the repository's GitHub settings and do not wait for a schedule; this file only
+# decides how they are grouped.
 #
 # Nothing auto-merges: main deploys straight to production, and CI cannot see a
 # visual regression, so look at the Vercel preview before merging.
@@ -13,8 +14,14 @@ updates:
     commit-message:
       prefix: chore
     groups:
-      # Majors are left out on purpose, so each one gets its own pull request.
+      # Majors are left out of both on purpose, so each one gets its own pull
+      # request. A group covers version updates unless `applies-to` says otherwise.
       minor-and-patch:
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
         update-types:
           - minor
           - patch
