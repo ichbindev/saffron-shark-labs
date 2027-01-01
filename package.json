@@ -30,7 +30,7 @@
 		"@astrojs/sitemap": "^3.7.8",
 		"@iconify-json/ic": "^1.2.4",
 		"@iconify-json/mdi": "^1.2.3",
-		"astro": "^7.5.3",
+		"astro": "^7.5.4",
 		"astro-icon": "^1.2.0",
 		"linkedom": "^0.18.15",
 		"prettier": "^3.10.3",
