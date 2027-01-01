@@ -1,9 +1,11 @@
-# The schedules below are for version updates. Security updates are switched on in
-# the repository's GitHub settings and do not wait for a schedule; this file only
-# decides how they are grouped.
+# The schedules and cooldowns below are for version updates. Security updates are
+# switched on in the repository's GitHub settings and wait for neither; this file
+# only decides how they are grouped.
 #
-# Nothing auto-merges: main deploys straight to production, and CI cannot see a
-# visual regression, so look at the Vercel preview before merging.
+# Only the `tooling` group auto-merges, once CI passes — see
+# workflows/dependabot-auto-merge.yml. Everything else waits for a person: main
+# deploys straight to production, and CI cannot see a visual regression, so look
+# at the Vercel preview before merging.
 version: 2
 updates:
   # `npm` is also the ecosystem name for pnpm; it updates pnpm-lock.yaml.
@@ -11,17 +13,42 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: chore
+    # A dependency joins the first group it matches, so `tooling` must stay first.
+    # Majors are left out on purpose, so each one gets its own pull request.
     groups:
-      # Majors are left out of both on purpose, so each one gets its own pull
-      # request. A group covers version updates unless `applies-to` says otherwise.
-      minor-and-patch:
+      # Auto-merges. List packages by name, and only ones that cannot change the
+      # built site. Everything here is a devDependency, so type cannot tell them
+      # apart, and a new package should default to `site` and be reviewed.
+      tooling:
+        patterns:
+          - '@astrojs/check'
+          - linkedom
+          - prettier
+          - prettier-plugin-astro
+          - pretty-quick
+          - simple-git-hooks
+          - typescript
+          - vitest
         update-types:
           - minor
           - patch
+      # Reviewed by hand.
+      site:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      # Reviewed by hand. The groups above cover version updates only, so a
+      # security fix lands here even for a `tooling` package, and never auto-merges.
       security:
         applies-to: security-updates
+        patterns:
+          - '*'
         update-types:
           - minor
           - patch
@@ -30,6 +57,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
     groups:
