@@ -38,7 +38,6 @@ Use `astro-icon`, not inline SVG:
 
 ```astro
 import {Icon} from 'astro-icon/components';
-
 <Icon name="ic:baseline-chevron-right" />
 <Icon name="mdi:github" width={24} height={24} />
 ```

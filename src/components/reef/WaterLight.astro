@@ -22,21 +22,19 @@ const depths = [motes.slice(0, 13), motes.slice(13)];
 	xmlns="http://www.w3.org/2000/svg"
 	focusable="false"
 >
-	{
-		depths.map(group => (
-			<g class="water-light__drift">
-				{group.map(({ cx, cy, r, twinkle, delay }) => (
-					<circle
-						class:list={[twinkle && 'water-light__twinkle']}
-						style={twinkle ? `animation-delay: ${delay}` : undefined}
-						cx={cx}
-						cy={cy}
-						r={r}
-					/>
-				))}
-			</g>
-		))
-	}
+	{depths.map(group => (
+		<g class="water-light__drift">
+			{group.map(({ cx, cy, r, twinkle, delay }) => (
+				<circle
+					class:list={[twinkle && 'water-light__twinkle']}
+					style={twinkle ? `animation-delay: ${delay}` : undefined}
+					cx={cx}
+					cy={cy}
+					r={r}
+				/>
+			))}
+		</g>
+	))}
 </svg>
 
 <style>

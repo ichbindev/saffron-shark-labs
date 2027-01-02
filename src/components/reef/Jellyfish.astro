@@ -21,15 +21,13 @@ const { delay = '0s' } = Astro.props;
 	focusable="false"
 >
 	<g class="jellyfish__lift">
-		{
-			arms.map((d, i) => (
-				<path
-					class="jellyfish__arm"
-					style={`animation-delay: calc(var(--jelly-delay) - ${i * 0.4}s)`}
-					d={d}
-				/>
-			))
-		}
+		{arms.map((d, i) => (
+			<path
+				class="jellyfish__arm"
+				style={`animation-delay: calc(var(--jelly-delay) - ${i * 0.4}s)`}
+				d={d}
+			/>
+		))}
 		<g class="jellyfish__bell">
 			<path
 				class="jellyfish__dome"

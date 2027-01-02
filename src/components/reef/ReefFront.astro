@@ -104,48 +104,43 @@ const tubes = [
 		<path class="reef-front__branch-ink" d={branch}></path>
 		<path class="reef-front__branch-fill" d={branch}></path>
 		<path class="reef-front__branch-light" d={branch}></path>
-		{
-			polyps.map(([cx, cy]) => (
-				<circle class="reef-front__polyp" cx={cx} cy={cy} r="1.6" />
-			))
-		}
+		{polyps.map(([cx, cy]) => (
+			<circle class="reef-front__polyp" cx={cx} cy={cy} r="1.6" />
+		))}
 	</g>
 
 	<g class="reef-front__grass">
-		{
-			grass.map(({ d, vein }) => (
-				<g class="reef-front__blade">
-					<path class="reef-front__leaf" d={d} />
-					<path class="reef-front__vein" d={vein} />
-				</g>
-			))
-		}
+		{grass.map(({ d, vein }) => (
+			<g class="reef-front__blade">
+				<path class="reef-front__leaf" d={d} />
+				<path class="reef-front__vein" d={vein} />
+			</g>
+		))}
 	</g>
 
 	<g class="reef-front__shell">
 		<path
 			class="reef-front__shell-hinge"
-			d="M 256 178 L 257 171 L 271 171 L 272 178 Z"></path>
+			d="M 256 178 L 257 171 L 271 171 L 272 178 Z"
+		></path>
 		<path class="reef-front__shell-fill" d={shell}></path>
 		<path class="reef-front__shell-bands" d={shellBands}></path>
 		<path class="reef-front__shell-ribs" d={shellRibs}></path>
 	</g>
 
 	<g class="reef-front__anemone">
-		{
-			tentacles.map(({ d, tip }) => (
-				<g class="reef-front__tentacle">
-					<path class="reef-front__tentacle-ink" d={d} />
-					<path class="reef-front__tentacle-fill" d={d} />
-					<circle
-						class="reef-front__tentacle-tip"
-						cx={tip[0]}
-						cy={tip[1]}
-						r="1.7"
-					/>
-				</g>
-			))
-		}
+		{tentacles.map(({ d, tip }) => (
+			<g class="reef-front__tentacle">
+				<path class="reef-front__tentacle-ink" d={d} />
+				<path class="reef-front__tentacle-fill" d={d} />
+				<circle
+					class="reef-front__tentacle-tip"
+					cx={tip[0]}
+					cy={tip[1]}
+					r="1.7"
+				/>
+			</g>
+		))}
 		<path
 			class="reef-front__anemone-base"
 			d="M 354 180 C 356 174 353 170 354 166 C 359 162 378 162 383 166 C 384 170 381 174 383 180 Z"
@@ -157,30 +152,22 @@ const tubes = [
 	</g>
 
 	<g class="reef-front__tubes">
-		{
-			tubes.map(({ x, y, rim, body, shade, light }) => (
-				<g>
-					<path class="reef-front__tube" d={body} />
-					<path class="reef-front__tube-shade" d={shade} />
-					<path class="reef-front__tube-light" d={light} />
-					<path class="reef-front__tube-line" d={body} />
-					<ellipse
-						class="reef-front__tube-rim"
-						cx={x}
-						cy={y}
-						rx={rim}
-						ry="3.4"
-					/>
-					<ellipse
-						class="reef-front__tube-mouth"
-						cx={x}
-						cy={y + 0.3}
-						rx={rim - 2.4}
-						ry="1.9"
-					/>
-				</g>
-			))
-		}
+		{tubes.map(({ x, y, rim, body, shade, light }) => (
+			<g>
+				<path class="reef-front__tube" d={body} />
+				<path class="reef-front__tube-shade" d={shade} />
+				<path class="reef-front__tube-light" d={light} />
+				<path class="reef-front__tube-line" d={body} />
+				<ellipse class="reef-front__tube-rim" cx={x} cy={y} rx={rim} ry="3.4" />
+				<ellipse
+					class="reef-front__tube-mouth"
+					cx={x}
+					cy={y + 0.3}
+					rx={rim - 2.4}
+					ry="1.9"
+				/>
+			</g>
+		))}
 	</g>
 
 	<path
@@ -189,7 +176,8 @@ const tubes = [
 	></path>
 	<path
 		class="reef-front__sand-edge"
-		d="M 0 174 C 100 168 200 178 300 172 C 380 168 440 176 480 171"></path>
+		d="M 0 174 C 100 168 200 178 300 172 C 380 168 440 176 480 171"
+	></path>
 </svg>
 
 <style>

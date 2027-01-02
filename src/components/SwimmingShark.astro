@@ -116,9 +116,7 @@ const lowerTeeth = teethRow(
 		<defs>
 			<!-- The mouth's dark inside shows only below the upper lip. -->
 			<clipPath id="swimming-shark-mouth">
-				<path
-					d="M 1040 450 L 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428 L 1300 400 L 1300 620 L 1040 620 Z"
-				></path>
+				<path d="M 1040 450 L 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428 L 1300 400 L 1300 620 L 1040 620 Z"></path>
 			</clipPath>
 			<clipPath id="swimming-shark-body">
 				<SwimPath d={BODY} />
@@ -147,11 +145,9 @@ const lowerTeeth = teethRow(
 				d="M 300 330 C 240 290 180 250 130 210 M 290 372 C 262 400 240 425 220 452"
 			/>
 		</g>
-		{
-			REAR_FINS.map(d => (
-				<SwimPath class="swimming-shark__fill swimming-shark__ink" d={d} />
-			))
-		}
+		{REAR_FINS.map(d => (
+			<SwimPath class="swimming-shark__fill swimming-shark__ink" d={d} />
+		))}
 		<g class="swimming-shark__pelvic">
 			<path
 				class="swimming-shark__fill swimming-shark__ink"
@@ -170,15 +166,13 @@ const lowerTeeth = teethRow(
 		<SwimPath fill="url(#swimming-shark-light)" d={BODY} />
 		<g clip-path="url(#swimming-shark-body)">
 			<g class="swimming-shark__ripples" style={`--ripple: -${RIPPLE}px`}>
-				{
-					ripples.map(x => (
-						<g transform={`translate(${x} 0)`}>
-							<path d="M 0 262 C 40 232 100 236 130 262 C 160 288 210 276 236 246 C 214 300 150 318 112 288 C 82 264 40 262 0 262 Z" />
-							<path d="M 190 330 C 226 300 270 304 296 326 C 322 346 356 338 376 316 C 360 362 306 370 278 348 C 252 328 222 326 190 330 Z" />
-							<path d="M 292 236 C 326 216 366 222 384 242 C 356 236 326 238 292 236 Z" />
-						</g>
-					))
-				}
+				{ripples.map(x => (
+					<g transform={`translate(${x} 0)`}>
+						<path d="M 0 262 C 40 232 100 236 130 262 C 160 288 210 276 236 246 C 214 300 150 318 112 288 C 82 264 40 262 0 262 Z" />
+						<path d="M 190 330 C 226 300 270 304 296 326 C 322 346 356 338 376 316 C 360 362 306 370 278 348 C 252 328 222 326 190 330 Z" />
+						<path d="M 292 236 C 326 216 366 222 384 242 C 356 236 326 238 292 236 Z" />
+					</g>
+				))}
 			</g>
 		</g>
 		<SwimPath
@@ -222,7 +216,9 @@ const lowerTeeth = teethRow(
 				d="M 1058 442 C 1078 438 1098 438 1118 442 C 1160 450 1205 446 1234 428 L 1232 440 C 1202 475 1132 502 1051 517 Z"
 			></path>
 			<g class="swimming-shark__tooth">
-				{lowerTeeth.map(d => <path d={d} />)}
+				{lowerTeeth.map(d => (
+					<path d={d} />
+				))}
 			</g>
 			<path
 				class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
@@ -230,23 +226,35 @@ const lowerTeeth = teethRow(
 			></path>
 			<path
 				class="swimming-shark__ink swimming-shark__line"
-				d="M 1234 428 L 1232 440 C 1202 475 1132 502 1051 517"></path>
+				d="M 1234 428 L 1232 440 C 1202 475 1132 502 1051 517"
+			></path>
 		</g>
 		<path
 			class="swimming-shark__ink swimming-shark__line"
-			d="M 1276 411 C 1262 421 1250 426 1234 428"></path>
+			d="M 1276 411 C 1262 421 1250 426 1234 428"
+		></path>
 		<path
 			class="swimming-shark__ink swimming-shark__line swimming-shark__thin"
 			d="M 1058 442 C 1072 424 1092 416 1116 416 C 1160 418 1200 424 1234 428"
 		></path>
 		<g class="swimming-shark__tooth">
-			{upperTeeth.map(d => <path d={d} />)}
+			{upperTeeth.map(d => (
+				<path d={d} />
+			))}
 		</g>
 		<g class="swimming-shark__eye">
-			<circle class="swimming-shark__ink-fill" cx="1135" cy="342" r="21"
+			<circle
+				class="swimming-shark__ink-fill"
+				cx="1135"
+				cy="342"
+				r="21"
 			></circle>
 			<g class="swimming-shark__glance">
-				<circle class="swimming-shark__belly" cx="1142" cy="335" r="6.5"
+				<circle
+					class="swimming-shark__belly"
+					cx="1142"
+					cy="335"
+					r="6.5"
 				></circle>
 			</g>
 		</g>
@@ -257,17 +265,16 @@ const lowerTeeth = teethRow(
 			></path>
 			<path
 				class="swimming-shark__ink swimming-shark__line swimming-shark__crease"
-				d="M 770 520 C 700 542 640 556 580 566"></path>
+				d="M 770 520 C 700 542 640 556 580 566"
+			></path>
 		</g>
 	</svg>
-	{
-		bubbles.map(({ left, width, delay }) => (
-			<Bubble
-				class="swimming-shark__bubble"
-				style={`left: ${left}%; width: ${width}%; animation-delay: ${delay}s`}
-			/>
-		))
-	}
+	{bubbles.map(({ left, width, delay }) => (
+		<Bubble
+			class="swimming-shark__bubble"
+			style={`left: ${left}%; width: ${width}%; animation-delay: ${delay}s`}
+		/>
+	))}
 </div>
 
 <style>

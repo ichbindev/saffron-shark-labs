@@ -67,14 +67,12 @@ const beams = [
 
 <style is:inline set:html={choreography}></style>
 <div class="shark-tank" style={clock} aria-hidden="true">
-	{
-		beams.map(({ left, width, lean, time, delay }) => (
-			<span
-				class="shark-tank__beam"
-				style={`left: ${left}%; width: ${width}%; rotate: ${lean}deg; animation-duration: ${time}s; animation-delay: ${delay}s`}
-			/>
-		))
-	}
+	{beams.map(({ left, width, lean, time, delay }) => (
+		<span
+			class="shark-tank__beam"
+			style={`left: ${left}%; width: ${width}%; rotate: ${lean}deg; animation-duration: ${time}s; animation-delay: ${delay}s`}
+		/>
+	))}
 	<div class="shark-tank__layer" style={`z-index: ${LAYER.far}`}>
 		<ReefFar />
 	</div>
@@ -102,26 +100,22 @@ const beams = [
 	>
 		<Clownfish />
 	</div>
-	{
-		bubbles.map(({ left, bottom, width, delay }) => (
-			<Bubble
-				class="shark-tank__bubble"
-				style={`left: ${left}%; bottom: ${bottom}%; width: ${width}cqi; animation-delay: ${delay}s`}
-			/>
-		))
-	}
+	{bubbles.map(({ left, bottom, width, delay }) => (
+		<Bubble
+			class="shark-tank__bubble"
+			style={`left: ${left}%; bottom: ${bottom}%; width: ${width}cqi; animation-delay: ${delay}s`}
+		/>
+	))}
 
 	<div class="shark-tank__swimmer">
 		<SwimmingShark />
 	</div>
-	{
-		snapBubbles.map(({ x, rise, size, late }) => (
-			<Bubble
-				class="shark-tank__snap"
-				style={`z-index: ${LAYER.shark}; margin-left: ${x}cqi; width: ${size}cqi; --rise: ${rise}; animation-delay: ${late - HEAD_START}s`}
-			/>
-		))
-	}
+	{snapBubbles.map(({ x, rise, size, late }) => (
+		<Bubble
+			class="shark-tank__snap"
+			style={`z-index: ${LAYER.shark}; margin-left: ${x}cqi; width: ${size}cqi; --rise: ${rise}; animation-delay: ${late - HEAD_START}s`}
+		/>
+	))}
 
 	<div class="shark-tank__layer" style={`z-index: ${LAYER.close}`}>
 		<Crab />

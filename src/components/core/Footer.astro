@@ -26,54 +26,48 @@ const {
 					<slot name="tagline" />
 				</div>
 				<ul class="footer-socials__list">
-					{
-						footerSocials.map(social => (
-							<li class="footer-socials__item">
-								<a
-									href={social.url}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="footer-socials__link"
-									title={`Open ${social.name} profile`}
-								>
-									<Icon name={social.icon} width={24} height={24} />
-								</a>
-							</li>
-						))
-					}
+					{footerSocials.map(social => (
+						<li class="footer-socials__item">
+							<a
+								href={social.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="footer-socials__link"
+								title={`Open ${social.name} profile`}
+							>
+								<Icon name={social.icon} width={24} height={24} />
+							</a>
+						</li>
+					))}
 				</ul>
 			</div>
-			{
-				footerLists.map(list => (
-					<div>
-						<p>
-							<strong>{list.title}</strong>
-						</p>
-						<ul class="footer-link__list">
-							{list.items.map(item => (
-								<li>
-									<a href={item.slug}>{item.title}</a>
-								</li>
-							))}
-						</ul>
-					</div>
-				))
-			}
-			{
-				themeSwitcher && (
-					<div>
-						<p>
-							<strong>Theme</strong>
-						</p>
-						<ThemeSwitcher />
-					</div>
-				)
-			}
+			{footerLists.map(list => (
+				<div>
+					<p>
+						<strong>{list.title}</strong>
+					</p>
+					<ul class="footer-link__list">
+						{list.items.map(item => (
+							<li>
+								<a href={item.slug}>{item.title}</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))}
+			{themeSwitcher && (
+				<div>
+					<p>
+						<strong>Theme</strong>
+					</p>
+					<ThemeSwitcher />
+				</div>
+			)}
 		</div>
 		<div class="footer-copyright__container">
 			<p>
-				&copy; {new Date().getFullYear()}{' '}
-				{copyrightName} · Made with 🧡 and a little saltwater
+				&copy; {new Date().getFullYear()} {copyrightName} · Made with 🧡 and a
+				little saltwater
 			</p>
 		</div>
 	</Container>
