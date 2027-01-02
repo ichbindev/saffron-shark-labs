@@ -22,7 +22,7 @@ Because the site is small and static, the bar for changes is different from an a
 
 ```bash
 pnpm install       # Install dependencies (also installs the pre-commit hook)
-                   # Needs Node >=22.12 — see `engines` and `.nvmrc`
+                   # Needs Node >=22.23.4 — see `engines` and `.nvmrc`
 pnpm dev           # Dev server (localhost:4321)
 pnpm build         # Production build to dist/
 pnpm preview       # Serve the built dist/ locally (localhost:4322)

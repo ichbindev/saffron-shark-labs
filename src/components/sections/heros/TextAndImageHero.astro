@@ -1,20 +1,15 @@
 ---
 import { Container } from '@components/odyssey-theme';
 
-const { reversed } = Astro.props;
+const { reversed, compact } = Astro.props;
 
 const classList = [
 	'text-and-image__section',
 	reversed && 'text-and-image__section--reversed',
+	compact && 'text-and-image__section--compact',
 ]
 	.filter(Boolean)
 	.join(' ');
-
-/*
- * The art sits above the text but comes last in the markup. It is a lot of SVG,
- * and on a slow connection the browser paints before all of it has arrived; if
- * anything came after it, the column would jump as that turned up.
- */
 ---
 
 <Container>
@@ -27,7 +22,6 @@ const classList = [
 			<div class="text-and-image__btns">
 				<slot name="btns-container" />
 			</div>
-			<slot name="art-container" />
 		</div>
 	</section>
 </Container>
@@ -41,6 +35,10 @@ const classList = [
 		align-items: center;
 		gap: 1rem;
 	}
+	/* For use further down a page, where it need not fill the screen. */
+	.text-and-image__section--compact {
+		min-height: 0;
+	}
 	.text-and-image__image {
 		order: 1;
 	}
@@ -48,16 +46,11 @@ const classList = [
 		order: 2;
 	}
 	.text-and-image__text {
-		display: flex;
-		flex-direction: column;
 		padding: 2rem 0;
 		justify-self: center;
 		/* Full width from the start, so it can't grow as its content loads. */
 		width: 100%;
 		max-width: 25rem;
-	}
-	.text-and-image__text > :global(.shark-tank) {
-		order: -1;
 	}
 	.text-and-image__image {
 		position: relative;
