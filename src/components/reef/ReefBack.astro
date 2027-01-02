@@ -10,6 +10,8 @@
  */
 import Kelp from './Kelp.astro';
 
+type Point = [x: number, y: number];
+
 const kelp = [
 	{ x: 112, y: 160, joints: 8, delay: 0 },
 	{ x: 132, y: 160, joints: 6, delay: -2.5 },
@@ -25,14 +27,15 @@ const sand =
  * Pools of light on the sand: soft crescents, wider toward the front, spread
  * by a fixed stride so that they look scattered.
  */
-const pools = (count, stride, offset) =>
+const pools = (count: number, stride: number, offset: number) =>
 	Array.from({ length: count }, (_, i) => {
 		const x = ((i * stride + offset) % 500) - 10;
 		const depth = (i * 0.37) % 1;
 		const y = 157 + depth * 13;
 		const w = 16 + depth * 14;
 		const h = 1.6 + depth * 1.6;
-		const at = (dx, dy) => `${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`;
+		const at = (dx: number, dy: number) =>
+			`${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}`;
 		return `M${at(0, 0)}C${at(w * 0.3, -h)} ${at(w * 0.7, -h)} ${at(w, 0)}C${at(w * 0.75, h * 0.9)} ${at(w * 0.35, h * 1.1)} ${at(0, 0)}Z`;
 	}).join('');
 
@@ -41,7 +44,7 @@ const pools = (count, stride, offset) =>
  * down on the sand. Rows of beads shrink along each arm toward the tip.
  */
 const STAR_ARMS = [0, 1, 2, 3, 4].map(i => (i * 2 * Math.PI) / 5 - Math.PI / 2);
-const polar = (angle, r) =>
+const polar = (angle: number, r: number) =>
 	`${(Math.cos(angle) * r).toFixed(2)} ${(Math.sin(angle) * r).toFixed(2)}`;
 const starOutline = `M ${polar(STAR_ARMS[0] - Math.PI / 5, 5.6)} ${STAR_ARMS.map(
 	a =>
@@ -71,18 +74,18 @@ const dome = 'M 166 158 C 164 130 184 114 206 114 C 230 114 248 132 248 158 Z';
  */
 const EEL_WAVE_FRAMES = 12;
 const EEL_NECK = 152;
-const eelWave = (x, phase) => {
+const eelWave = (x: number, phase: number) => {
 	const reach = Math.min(1, Math.max(0, (182 - x) / 30));
 	const fade = reach * reach * (3 - 2 * reach);
 	return 2.6 * fade * Math.sin((2 * Math.PI * x) / 30 - phase);
 };
-const eelPose = phase => {
+const eelPose = (phase: number) => {
 	const lift = eelWave(EEL_NECK, phase);
 	const slope =
 		(eelWave(EEL_NECK + 0.5, phase) - eelWave(EEL_NECK - 0.5, phase)) / 1;
 	return { lift, tilt: 0.35 * Math.atan(slope) };
 };
-const bend = ([x, y], phase) => {
+const bend = ([x, y]: Point, phase: number): Point => {
 	if (x >= EEL_NECK) return [x, y + eelWave(x, phase)];
 	const { lift, tilt } = eelPose(phase);
 	const dx = x - EEL_NECK;
@@ -92,19 +95,25 @@ const bend = ([x, y], phase) => {
 		142 + dx * Math.sin(tilt) + dy * Math.cos(tilt) + lift,
 	];
 };
-const pt = (p, phase) =>
+const pt = (p: Point, phase: number) =>
 	bend(p, phase)
 		.map(n => n.toFixed(2))
 		.join(' ');
-const range = (from, to, step) =>
+const range = (from: number, to: number, step: number) =>
 	Array.from(
 		{ length: Math.round((to - from) / step) + 1 },
 		(_, i) => from + i * step,
 	);
-const eelBody = phase => {
-	const top = range(200, 154, -2).map(x => [x, 136.5 + ((200 - x) / 46) * 0.5]);
-	const bottom = range(166, 200, 2).map(x => [x, 148 - ((x - 166) / 34) * 0.5]);
-	const curves = [
+const eelBody = (phase: number) => {
+	const top = range(200, 154, -2).map((x): Point => [
+		x,
+		136.5 + ((200 - x) / 46) * 0.5,
+	]);
+	const bottom = range(166, 200, 2).map((x): Point => [
+		x,
+		148 - ((x - 166) / 34) * 0.5,
+	]);
+	const curves: Point[][] = [
 		[
 			[148, 132],
 			[141, 131],
@@ -134,7 +143,7 @@ const eelBody = phase => {
 		'Z',
 	].join(' ');
 };
-const eelRidge = phase =>
+const eelRidge = (phase: number) =>
 	range(154, 192, 2)
 		.map(
 			(x, i) =>
@@ -145,7 +154,7 @@ const eelPhases = Array.from(
 	{ length: EEL_WAVE_FRAMES + 1 },
 	(_, i) => (2 * Math.PI * i) / EEL_WAVE_FRAMES,
 );
-const frames = fn => eelPhases.map(fn).join(';');
+const frames = (fn: (phase: number) => string) => eelPhases.map(fn).join(';');
 const eel = eelBody(0);
 const eelBodyFrames = frames(eelBody);
 const eelRidgeFrames = frames(eelRidge);

@@ -1,7 +1,7 @@
 ---
 const { url, rounded, loading = 'lazy' } = Astro.props;
 
-function getYouTubeId(url) {
+function getYouTubeId(url: string) {
 	const regExp =
 		/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
 	const match = url.match(regExp);

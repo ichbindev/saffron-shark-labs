@@ -17,6 +17,8 @@
 import Bubble from './reef/Bubble.astro';
 import SwimPath from './reef/SwimPath.astro';
 
+type Point = [x: number, y: number];
+
 const BODY =
 	'M 345 326 C 450 300 600 252 760 230 C 960 205 1200 250 1386 316 C 1350 362 1292 402 1232 440 C 1182 498 1022 534 880 530 C 700 526 520 470 345 392 Z';
 const REAR_FINS = [
@@ -41,21 +43,21 @@ const ripples = [0, 1, 2, 3, 4].map(i => i * RIPPLE + 200);
  * corner of the mouth, smallest at the corner and largest toward the snout,
  * each with a serrated edge. Each lip is one cubic Bézier, sampled at t.
  */
-const onCurve = ([p0, p1, p2, p3], t) => {
-	const along = i =>
+const onCurve = ([p0, p1, p2, p3]: Point[], t: number): Point => {
+	const along = (i: number) =>
 		(1 - t) ** 3 * p0[i] +
 		3 * (1 - t) ** 2 * t * p1[i] +
 		3 * (1 - t) * t ** 2 * p2[i] +
 		t ** 3 * p3[i];
 	return [along(0), along(1)];
 };
-const tooth = (base, width, height, dir) => {
+const tooth = (base: Point, width: number, height: number, dir: number) => {
 	const [x, y] = base;
 	const rake = height * 0.28;
-	const tip = [x - rake, y + dir * height];
-	const left = [x - width / 2, y];
-	const right = [x + width / 2, y];
-	const notch = (a, b, f, out) => [
+	const tip: Point = [x - rake, y + dir * height];
+	const left: Point = [x - width / 2, y];
+	const right: Point = [x + width / 2, y];
+	const notch = (a: Point, b: Point, f: number, out: number): Point => [
 		a[0] + (b[0] - a[0]) * f + out,
 		a[1] + (b[1] - a[1]) * f,
 	];
@@ -70,7 +72,7 @@ const tooth = (base, width, height, dir) => {
 	];
 	return `M ${pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L ')} Z`;
 };
-const teethRow = (curve, ts, size, dir) =>
+const teethRow = (curve: Point[], ts: number[], size: number[], dir: number) =>
 	ts.map((t, i) => {
 		const grow = i / (ts.length - 1);
 		return tooth(
@@ -80,13 +82,13 @@ const teethRow = (curve, ts, size, dir) =>
 			dir,
 		);
 	});
-const upperLip = [
+const upperLip: Point[] = [
 	[1116, 416],
 	[1160, 418],
 	[1200, 424],
 	[1234, 428],
 ];
-const lowerLip = [
+const lowerLip: Point[] = [
 	[1118, 442],
 	[1160, 450],
 	[1205, 446],

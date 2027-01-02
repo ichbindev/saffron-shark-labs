@@ -3,6 +3,15 @@ import { Icon } from 'astro-icon/components';
 import Container from '../core/Container.astro';
 import ThemeSwitcher from '../theme-switcher/ThemeSwitcher.astro';
 
+export interface Props {
+	footerSocials: { name: string; url: string; icon: string }[];
+	footerLists: { title: string; items: { title: string; slug: string }[] }[];
+	copyrightName: string;
+	background?: string;
+	color?: string;
+	themeSwitcher?: boolean;
+}
+
 const {
 	footerSocials,
 	footerLists,

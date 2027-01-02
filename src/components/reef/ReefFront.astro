@@ -20,7 +20,7 @@ const polyps = [
 	[36, 160],
 ];
 /* A blade of seagrass: broad at the root, curling over to a point. */
-const blade = (x, height, lean) => {
+const blade = (x: number, height: number, lean: number) => {
 	const top = 180 - height;
 	const mid = 180 - height * 0.5;
 	return {
@@ -32,7 +32,7 @@ const grass = [blade(74, 56, 5), blade(88, 34, 8), blade(81, 44, -5)];
 
 /* The shell's ribs meet at the hinge and end in the scallops of its lip. */
 const HINGE = [264, 177];
-const rib = (degrees, r) => {
+const rib = (degrees: number, r: number) => {
 	const a = (degrees * Math.PI) / 180;
 	return [HINGE[0] + Math.sin(a) * r, HINGE[1] - Math.cos(a) * r * 0.95]
 		.map(n => n.toFixed(1))
@@ -56,7 +56,7 @@ const shellBands = [10, 15]
 	.join(' ');
 
 /* Anemone: a far row of tentacles, then a near one, each with a pale tip. */
-const tentacle = (x, dx, height) => {
+const tentacle = (x: number, dx: number, height: number) => {
 	const [tx, ty] = [x + dx, 167 - height];
 	return {
 		d: `M ${x} 168 C ${x + dx * 0.1} ${167 - height * 0.5} ${x + dx * 1.1} ${167 - height * 0.5} ${tx} ${ty}`,

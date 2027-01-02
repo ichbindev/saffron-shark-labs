@@ -1,15 +1,14 @@
 {
 	"extends": "astro/tsconfigs/base",
 	"compilerOptions": {
-		"baseUrl": "src",
 		"types": ["astro/client"],
 		"paths": {
-			"@components/*": ["components/*"],
-			"@config/*": ["config/*"],
-			"@layouts/*": ["layouts/*"],
-			"@pages/*": ["pages/*"],
-			"@styles/*": ["styles/*"],
-			"@utils/*": ["utils/*"]
+			"@components/*": ["./src/components/*"],
+			"@config/*": ["./src/config/*"],
+			"@layouts/*": ["./src/layouts/*"],
+			"@pages/*": ["./src/pages/*"],
+			"@styles/*": ["./src/styles/*"],
+			"@utils/*": ["./src/utils/*"]
 		}
 	},
 	"include": [".astro/types.d.ts", "**/*"],
