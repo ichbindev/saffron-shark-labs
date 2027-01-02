@@ -1,5 +1,11 @@
 ---
 import { Icon } from 'astro-icon/components';
+
+export interface Props {
+	navData?: { title: string; slug: string }[];
+	rightMenu?: boolean;
+}
+
 const { navData, rightMenu } = Astro.props;
 ---
 
