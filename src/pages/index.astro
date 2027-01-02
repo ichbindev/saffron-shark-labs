@@ -3,8 +3,8 @@ import { getImage } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import { Button } from '@components/odyssey-theme';
 import Layout from '../layouts/Page.astro';
+import AquariumHero from '../components/sections/heros/AquariumHero.astro';
 import TextAndImageHero from '../components/sections/heros/TextAndImageHero.astro';
-import SharkTank from '../components/SharkTank.astro';
 import dayImage from '../assets/images/home/day.jpeg';
 import nightImage from '../assets/images/home/night.jpeg';
 
@@ -14,7 +14,7 @@ const seo = {
 };
 
 /*
- * The hero art follows the theme. The browser picks the variant from the system
+ * The shark art follows the theme. The browser picks the variant from the system
  * preference through <source media>, with no script involved; where the theme
  * switcher is enabled, it overrides that media query to force a variant.
  */
@@ -27,22 +27,27 @@ const [day, night] = await Promise.all([
 ---
 
 <Layout {seo}>
-	<TextAndImageHero reversed>
+	<AquariumHero>
+		<h1 slot="heading-container">Saffron Shark Labs</h1>
+		<p slot="text-container">
+			Need help getting your startup off the ground? We provide expert guidance
+			and innovative solutions to turn your ideas into reality.
+		</p>
+		<Button slot="btns-container" href="/company/contact" customIcon
+			>Reach out today <Fragment slot="icon">
+				<Icon name="ic:baseline-chevron-right" />
+			</Fragment></Button
+		>
+	</AquariumHero>
+	<TextAndImageHero reversed compact>
 		<div slot="text-container">
-			<h1>Saffron Shark Labs</h1>
+			<h2>Navigate the digital ocean</h2>
 			<p>
-				Need help getting your startup off the ground? We provide expert
-				guidance and innovative solutions to turn your ideas into reality.
+				Our team of experienced developers and consultants work closely with
+				clients to deliver tailored solutions that drive growth and innovation.
 			</p>
+			<p><a href="/company/about">More about us</a></p>
 		</div>
-		<div slot="btns-container">
-			<Button href="/company/contact" customIcon
-				>Reach out today <Fragment slot="icon">
-					<Icon name="ic:baseline-chevron-right" />
-				</Fragment></Button
-			>
-		</div>
-		<SharkTank slot="art-container" />
 		<picture slot="image-container">
 			<source
 				id="home-hero-dark"
@@ -55,7 +60,7 @@ const [day, night] = await Promise.all([
 				alt="Swimming shark"
 				width={day.attributes.width}
 				height={day.attributes.height}
-				fetchpriority="high"
+				loading="lazy"
 				decoding="async"
 			/>
 		</picture>
