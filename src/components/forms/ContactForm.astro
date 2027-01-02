@@ -10,7 +10,9 @@ import settings from '@config/settings.js';
 const selectOptions = [
 	'Google Search',
 	'LinkedIn',
-	'Referral (include details in message!)',
+	'Referral (tell us who in your message!)',
+	'Word of mouth (or fin)',
+	'Other',
 ];
 
 // Web3Forms access keys are public by design — they only route to our inbox.
@@ -65,9 +67,9 @@ const redirect = new URL('/company/thanks', settings.url).href;
 		name="Message"
 		id="Message"
 		required
-		placeholder="Your message here..."
+		placeholder="Tell us about your project, timeline and anything else on your mind..."
 	/>
-	<Button>Submit</Button>
+	<Button>Send it swimming 🦈</Button>
 	<p class="form-status" role="alert" hidden></p>
 </form>
 
