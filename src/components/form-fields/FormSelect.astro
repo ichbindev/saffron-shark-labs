@@ -5,8 +5,12 @@ const { id, label, name, options, required } = Astro.props;
 <div class="form-field__container">
 	{label && <label for={id}>{label}</label>}
 	<select name={name} id={id} required={required}>
-		<option disabled selected value="">Select an option</option>
-		{options?.map(option => <option value={option}>{option}</option>)}
+		<option disabled selected value="">
+			Select an option
+		</option>
+		{options?.map(option => (
+			<option value={option}>{option}</option>
+		))}
 	</select>
 </div>
 <style>

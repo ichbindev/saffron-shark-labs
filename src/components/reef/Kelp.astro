@@ -23,9 +23,9 @@ const root = joint === 0;
 
 <g
 	class={near ? 'kelp--near' : undefined}
-	transform={root
-		? `translate(${x} ${y}) scale(${scale})`
-		: `translate(0 -${JOINT})`}
+	transform={
+		root ? `translate(${x} ${y}) scale(${scale})` : `translate(0 -${JOINT})`
+	}
 >
 	<g
 		class="kelp"
@@ -35,17 +35,16 @@ const root = joint === 0;
 		<path
 			class="kelp__leaf"
 			transform={`scale(${side * Number(size)} ${size})`}
-			d="M0-5C5-7 11-13 13-22C6-20 0-14 0-5Z"></path>
-		{
-			joint + 1 < joints ? (
-				<Astro.self joints={joints} delay={delay} joint={joint + 1} />
-			) : (
-				<path
-					class="kelp__leaf"
-					d={`M0-${JOINT - 1}C5-${JOINT + 6} 3-${JOINT + 14} 0-${JOINT + 20}C-4-${JOINT + 13}-4-${JOINT + 5} 0-${JOINT - 1}Z`}
-				/>
-			)
-		}
+			d="M0-5C5-7 11-13 13-22C6-20 0-14 0-5Z"
+		></path>
+		{joint + 1 < joints ? (
+			<Astro.self joints={joints} delay={delay} joint={joint + 1} />
+		) : (
+			<path
+				class="kelp__leaf"
+				d={`M0-${JOINT - 1}C5-${JOINT + 6} 3-${JOINT + 14} 0-${JOINT + 20}C-4-${JOINT + 13}-4-${JOINT + 5} 0-${JOINT - 1}Z`}
+			/>
+		)}
 	</g>
 </g>
 
