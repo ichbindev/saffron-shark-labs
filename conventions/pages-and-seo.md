@@ -41,7 +41,7 @@ const seo = {
 Rules:
 
 - **Declare `seo` as a const in frontmatter** and pass it as `<Layout {seo}>`. Don't inline the object into the tag.
-- **`title` is `Page Name | Saffron Shark Labs`**, except the home page, which is just `Saffron Shark Labs`. `description` is a real sentence about the page, not boilerplate repeated across pages.
+- **`title` is `Page Name | Saffron Shark Labs`**, except the home page, which leads with the brand and adds the tagline: `Saffron Shark Labs | Websites with bite`. `description` is a real sentence about the page, not boilerplate repeated across pages.
 - **Exactly one `<h1>` per page**, and it is the page's real heading.
 - **Compose from section components**; a page's frontmatter should be imports and content data, not logic.
 - **Page-specific CSS goes in a `<style>` block at the bottom of the page file**, after the markup.

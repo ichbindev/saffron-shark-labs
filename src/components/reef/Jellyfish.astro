@@ -1,0 +1,110 @@
+---
+/*
+ * A moon jelly: the bell squeezes and spreads, and each squeeze lifts it a
+ * little before it sinks back. The arms trail a beat behind. At night it
+ * glows, from the colours the tank sets.
+ */
+const arms = [
+	'M 14 25 C 10 36 18 44 13 58',
+	'M 20 27 C 24 40 16 50 21 66',
+	'M 27 27 C 23 40 31 52 26 70',
+	'M 34 25 C 38 38 31 46 36 58',
+];
+const { delay = '0s' } = Astro.props;
+---
+
+<svg
+	class="jellyfish"
+	style={`--jelly-delay: ${delay}`}
+	viewBox="0 0 48 74"
+	xmlns="http://www.w3.org/2000/svg"
+	focusable="false"
+>
+	<g class="jellyfish__lift">
+		{
+			arms.map((d, i) => (
+				<path
+					class="jellyfish__arm"
+					style={`animation-delay: calc(var(--jelly-delay) - ${i * 0.4}s)`}
+					d={d}
+				/>
+			))
+		}
+		<g class="jellyfish__bell">
+			<path
+				class="jellyfish__dome"
+				d="M 4 24 C 3 10 12 2 24 2 C 36 2 45 10 44 24 C 41 29 38 24 34 28 C 31 31 28 26 24 29 C 20 26 17 31 14 28 C 10 24 7 29 4 24 Z"
+			></path>
+			<path
+				class="jellyfish__rings"
+				d="M 13 20 C 14 14 17 12 19 11 M 24 20 L 24 11 M 35 20 C 34 14 31 12 29 11"
+			></path>
+			<path class="jellyfish__shine" d="M 9 16 C 10 10 14 7 19 5"></path>
+		</g>
+	</g>
+</svg>
+
+<style>
+	.jellyfish {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.jellyfish * {
+		transform-box: fill-box;
+	}
+	.jellyfish__dome {
+		fill: color-mix(in srgb, var(--jelly) 55%, transparent);
+		stroke: var(--jelly);
+		stroke-width: 1.4;
+		stroke-linejoin: round;
+	}
+	.jellyfish__rings,
+	.jellyfish__shine,
+	.jellyfish__arm {
+		fill: none;
+		stroke: var(--jelly);
+		stroke-width: 1.4;
+		stroke-linecap: round;
+	}
+	.jellyfish__arm {
+		opacity: 0.75;
+		transform-origin: 50% 0%;
+		animation: jellyfish-trail 3.6s ease-in-out infinite;
+	}
+	.jellyfish__bell {
+		transform-origin: 50% 40%;
+		animation: jellyfish-pulse 3.6s ease-in-out var(--jelly-delay) infinite;
+	}
+	.jellyfish__lift {
+		animation: jellyfish-lift 3.6s ease-in-out var(--jelly-delay) infinite;
+	}
+	@keyframes jellyfish-pulse {
+		0%,
+		100% {
+			transform: scale(1.08, 0.9);
+		}
+		30% {
+			transform: scale(0.8, 1.12);
+		}
+	}
+	@keyframes jellyfish-lift {
+		0%,
+		100% {
+			transform: translateY(5px);
+		}
+		45% {
+			transform: translateY(-5px);
+		}
+	}
+	@keyframes jellyfish-trail {
+		0%,
+		100% {
+			transform: skewX(-7deg) scaleY(0.92);
+		}
+		50% {
+			transform: skewX(7deg) scaleY(1.08);
+		}
+	}
+</style>

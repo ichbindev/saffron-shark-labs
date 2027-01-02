@@ -3,8 +3,8 @@ import { getImage } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import { Button } from '@components/odyssey-theme';
 import Layout from '../layouts/Page.astro';
+import AquariumHero from '../components/sections/heros/AquariumHero.astro';
 import TextAndImageHero from '../components/sections/heros/TextAndImageHero.astro';
-import SharkTank from '../components/SharkTank.astro';
 import dayImage from '../assets/images/home/day.jpeg';
 import nightImage from '../assets/images/home/night.jpeg';
 
@@ -15,7 +15,7 @@ const seo = {
 };
 
 /*
- * The hero art follows the theme. The browser picks the variant from the system
+ * The shark art follows the theme. The browser picks the variant from the system
  * preference through <source media>, with no script involved; where the theme
  * switcher is enabled, it overrides that media query to force a variant.
  */
@@ -28,22 +28,28 @@ const [day, night] = await Promise.all([
 ---
 
 <Layout {seo}>
-	<TextAndImageHero reversed>
+	<AquariumHero>
+		<h1 slot="heading-container">Websites with bite.</h1>
+		<p slot="text-container">
+			We’re a small, sharp crew of designers and developers who build sites that
+			look great, load fast and bring in business. No fishy business, no jargon,
+			just results you can see.
+		</p>
+		<Button slot="btns-container" href="/company/contact" customIcon
+			>Let’s make a splash <Fragment slot="icon">
+				<Icon name="ic:baseline-chevron-right" />
+			</Fragment></Button
+		>
+	</AquariumHero>
+	<TextAndImageHero reversed compact>
 		<div slot="text-container">
-			<SharkTank />
-			<h1>Websites with bite.</h1>
+			<h2>A small web studio with big teeth</h2>
 			<p>
-				We’re a small, sharp crew of designers and developers who build sites
-				that look great, load fast and bring in business. No fishy business, no
-				jargon, just results you can see.
+				You talk to the people doing the work, not a chain of account managers.
+				We keep things simple, explain our choices in plain English, and care
+				about the details that make a site feel sharp.
 			</p>
-		</div>
-		<div slot="btns-container">
-			<Button href="/company/contact" customIcon
-				>Let’s make a splash <Fragment slot="icon">
-					<Icon name="ic:baseline-chevron-right" />
-				</Fragment></Button
-			>
+			<p><a href="/company/about">Meet the school</a></p>
 		</div>
 		<picture slot="image-container">
 			<source
@@ -57,7 +63,7 @@ const [day, night] = await Promise.all([
 				alt="Swimming shark"
 				width={day.attributes.width}
 				height={day.attributes.height}
-				fetchpriority="high"
+				loading="lazy"
 				decoding="async"
 			/>
 		</picture>

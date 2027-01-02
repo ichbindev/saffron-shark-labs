@@ -1,0 +1,34 @@
+---
+/*
+ * One piece of the shark's body, bending as it swims. The bend is an SVG path
+ * animation, which needs no script but, unlike CSS, does not stop for reduced
+ * motion; so the still drawing is here too, and a media query picks one.
+ */
+import { swimFrames } from '../../utils/swim-path.js';
+
+const { d, class: className, ...rest } = Astro.props;
+const frames = swimFrames(d);
+---
+
+<path class:list={['swim-path', className]} d={frames[0]} {...rest}>
+	<animate
+		attributeName="d"
+		values={frames.join(';')}
+		dur="2.2s"
+		repeatCount="indefinite"></animate>
+</path>
+<path class:list={['swim-path--still', className]} d={d} {...rest}></path>
+
+<style>
+	.swim-path--still {
+		display: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.swim-path {
+			display: none;
+		}
+		.swim-path--still {
+			display: inline;
+		}
+	}
+</style>

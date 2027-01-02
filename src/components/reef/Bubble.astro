@@ -1,0 +1,22 @@
+---
+/*
+ * A bubble: a thin ring. Drawn as SVG because a CSS box this small is snapped
+ * to whole pixels and comes out oval. The parent sizes, places and moves it.
+ */
+---
+
+<svg viewBox="0 0 10 10" focusable="false" {...Astro.props}>
+	<circle cx="5" cy="5" r="4"></circle>
+</svg>
+
+<style>
+	svg {
+		overflow: visible;
+		fill: none;
+		stroke: var(--bubble);
+	}
+	circle {
+		stroke-width: var(--bubble-line, 1.5px);
+		vector-effect: non-scaling-stroke;
+	}
+</style>
